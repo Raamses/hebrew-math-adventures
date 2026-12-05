@@ -978,12 +978,16 @@
       "comingSoon": "בקרוב",
       "hebrewOnly": "האזור הזה בעברית, כמו המבחן",
       "niqqudOn": "קריאה עם ניקוד",
-      "niqqudOff": "קריאה בלי ניקוד"
+      "niqqudOff": "קריאה בלי ניקוד",
+      "stageB": "הכנה לשלב ב׳"
     },
     "sections": {
       "reading": "הבנת הנקרא",
       "language": "שפה",
-      "math": "חשבון"
+      "math": "חשבון",
+      "verbal": "חשיבה מילולית",
+      "quant": "חשיבה כמותית",
+      "figural": "חשיבה צורנית"
     },
     "toggle": {
       "label": "אקדמיית החשיבה",
@@ -1083,7 +1087,11 @@
       "sequence": "סדר אירועים",
       "word-meaning": "משמעות מילים",
       "sentence-completion": "השלמת משפטים",
-      "verbal-analogy": "יחסי מילים"
+      "verbal-analogy": "יחסי מילים",
+      "figure-series": "סדרות צורות",
+      "figure-matrix": "מטריצות צורות",
+      "figure-odd": "צורה שלא שייכת",
+      "figure-analogy": "יחסי צורות"
     }
   }
 }
