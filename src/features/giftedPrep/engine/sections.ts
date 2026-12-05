@@ -1,6 +1,18 @@
 import type { Difficulty, PrepItem, PrepSection } from '../types';
 import { mathItem } from './arithmetic';
 import { ANALOGY_ITEMS, LANGUAGE_ITEMS, READING_PASSAGES, languageItems, readingItems, type BankAnalogyItem, type BankLanguageItem, type BankPassage } from './bank';
+import { exerciseItem, missingItem, wordItem } from './arithmetic';
+import { balanceItem, compareItem } from './mathCompare';
+import { doubleHalfItem, placeValueItem } from './mathNumberSense';
+import { oddOneOutItem, sequenceItem } from './mathPatterns';
+import { moneyItem, storyItem } from './mathWorld';
+import { backwardsItem, countingItem, positionItem, sumDifferenceItem } from './mathReasoning';
+import { calendarItem, parityItem, pyramidItem } from './mathReasoning2';
+import { cluesItem, hiddenDigitItem, machineItem } from './mathReasoning3';
+import { scalesItem, triangleItem } from './mathReasoning4';
+import { logicItem } from './mathReasoning5';
+import { equalizeItem, legsItem } from './mathReasoning6';
+import { numberPictureItem } from './pictures';
 import { intBetween, type Rng } from './prng';
 import { pyramidText, triangleText } from './mistakeDetails';
 
@@ -10,10 +22,16 @@ export type SectionBuilder = (rng: Rng, count: number, seen: ReadonlySet<string>
 /** Order matches the Stage-A booklet: reading first, then math. Language is practice-only. */
 export const SECTION_ORDER: readonly PrepSection[] = ['reading', 'language', 'math'];
 
+/** Stage-B track (ADR 2026-12-gifted-prep-stage-b §2); a tile shows only when its builder exists. */
+export const STAGE_B_ORDER: readonly PrepSection[] = ['verbal', 'quant', 'figural'];
+
 export const SECTION_EMOJI: Readonly<Record<PrepSection, string>> = {
     reading: '📖',
     language: '🔤',
     math: '🔢',
+    verbal: '🗣️',
+    quant: '🧮',
+    figural: '🔷',
 };
 
 /** Easy → harder within a session: first third difficulty 1, last quarter difficulty 3. */
@@ -69,6 +87,25 @@ export function buildGuarded(
 export const buildMath: SectionBuilder = (rng, count) =>
     buildGuarded(rng, count, (seed, difficulty) => mathItem(seed, difficulty));
 
+type Maker = (seed: number, difficulty: Difficulty) => PrepItem;
+const NUMBER_SENSE: readonly Maker[] = [compareItem, oddOneOutItem, placeValueItem, doubleHalfItem, moneyItem];
+const REASONING: readonly Maker[] = [
+    backwardsItem, sumDifferenceItem, positionItem, countingItem, parityItem, pyramidItem, calendarItem,
+    machineItem, hiddenDigitItem, cluesItem, scalesItem, triangleItem, logicItem, equalizeItem, legsItem,
+];
+const pickBy = (list: readonly Maker[], seed: number): Maker => list[seed % list.length];
+
+/** Per 10 items (ADR Stage B §2): 2 series, 2 arithmetic, 2 word, 1 number picture (never a shape puzzle), 3 reasoning. */
+const QUANT_SLOTS: readonly Maker[] = [
+    sequenceItem, exerciseItem, wordItem, numberPictureItem, (s, d) => pickBy(NUMBER_SENSE, s)(s, d),
+    sequenceItem, (s, d) => (s % 2 === 0 ? missingItem : balanceItem)(s, d), storyItem,
+    (s, d) => pickBy(REASONING, s)(s, d), (s, d) => pickBy(REASONING, s >> 4)(s, d),
+];
+
+/** Quant: procedural math minus shape puzzles, with the repetition guard. Items carry `section: 'quant'`. */
+export const buildQuant: SectionBuilder = (rng, count) =>
+    buildGuarded(rng, count, (seed, difficulty, i) => ({ ...QUANT_SLOTS[i % QUANT_SLOTS.length](seed, difficulty), section: 'quant' }));
+
 /**
  * Builder map for the given banks: a bank section lights up only once Ram's review promoted at least one
  * item into content/he/ (empty pool -> section absent -> "soon" in the hub). Exported for tests.
@@ -81,6 +118,9 @@ export function makeBuilders(
     const combinedLanguage: readonly (BankLanguageItem | BankAnalogyItem)[] = [...items, ...analogies];
     return {
         math: buildMath,
+        quant: buildQuant,
+        // figural is not registered until B2: no tile, no placeholder
+        ...(combinedLanguage.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, combinedLanguage, 'verbal') } : {}),
         ...(passages.length > 0 ? { reading: (rng: Rng, n: number, seen: ReadonlySet<string>) => readingItems(rng, n, seen, passages) } : {}),
         ...(combinedLanguage.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, combinedLanguage) } : {}),
     };
