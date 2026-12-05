@@ -1,0 +1,97 @@
+---
+type: decision
+status: proposed
+date: 2026-12-05
+updated: 2026-12-05
+project: hebrew-math-adventures
+decision: "Gifted-prep Stage B: verbal / quant / figural sections, Stage-B mock, RTL series order, figural v2 oracles, read-aloud, strategy lessons, content targets"
+related: [decisions/2026-11-gifted-prep-stage-a, decisions/2026-11-creative-math-part-4, rules/rtl-hebrew, rules/math-curriculum, rules/architecture, rules/quality-gates, rules/game-flow]
+tags: [gifted-prep, stage-b, mock, figural, rtl, tts, content-policy, decision]
+---
+
+# ADR: Gifted-prep Stage B
+
+**Date:** 2026-12-05 · **Status:** Proposed, awaiting Ram `/approve-plan`. No B1+ card is promoted before approval.
+**Builds on:** [[decisions/2026-11-gifted-prep-stage-a]] (§5 PrepItem contract, §6 determinism, §7 storage, §8 original content, §9 wellbeing, Niqqud, Content pipeline). Everything there still binds unless changed below.
+**Sources:** Ram's D0–D5 (vault `Fleet/SDLC/Decisions.md`, 2026-12-05); fleet `HMA-StageB-GOAL-agy-win-2026-12-05.md` (Part 3 §4 graph, §5 node specs); format brief `vault-docs/hma-giftedness-format-brief.md` (§2 sections, §3 timing, §4 RTL); Stage B 1/4 contract [`../plans/2026-11-stage-b-1-verbal-analogies-spec.md`](../plans/2026-11-stage-b-1-verbal-analogies-spec.md) (moved there by U3; until U3 merges it is `STAGE-B-SPEC.md` at the repo root).
+
+## Context
+Stage B (שלב ב׳) runs at national centres in March–April 2027: three 4-option sections (verbal, quantitative, figural), each preceded by an example read aloud, a strict per-section timer, no going back to an earlier section, no negative marking, series and matrix rows read right to left. Stage A is done (2026-11-30). Today `PrepSection` is `reading | language | math`, shape puzzles ride inside `math` (`pictures.ts` FIGURE_MAKERS), matrices are Latin squares only, there is no Stage-B mock and no TTS. Target: Stage B live by 2027-02-28.
+
+## 1. Binding decisions (Ram, 2026-12-05)
+| Id | Decision |
+|---|---|
+| D0 | Build all of Stage B now, the mock (B5) included; not gated on the referral letter (due by 2026-12-22). If the child is not referred, agy-win asks Ram whether to finish or stop. |
+| D1 | agy-win orchestrates the track; AmosBot hands over gifted-prep cards by the HOLD protocol (card 99012cc1). HMA v3 cards stay with AmosBot. agy-win is blind solver and advisory reviewer, never the binding gate. |
+| D2 | `PrepSection` gains `verbal`, `quant`, `figural`. Stage-A sections untouched. |
+| D3 | Difficulty stays `1 \| 2 \| 3`; Stage-B d3 = combined rules. **No storage schema bump:** `schemaVersion: 1` stays. New stored fields are optional (G7.2 precedent); a bump needs its own ADR amendment approved by Ram. |
+| D4 | agy-win drives each card with a goal and one Claude subagent; the Pi builder is not the default lane. Every card is still a board card and every PR goes through the gate. |
+| D5 | Hebrew review: at most 30 items per round, one round in flight. |
+
+## 2. Sections (B1)
+- `type PrepSection = 'reading' | 'language' | 'math' | 'verbal' | 'quant' | 'figural'`. `SECTION_ORDER` (Stage A) stays `['reading', 'language', 'math']`; new `STAGE_B_ORDER = ['verbal', 'quant', 'figural']`. `SECTION_EMOJI` gains `verbal 🗣️`, `quant 🧮`, `figural 🔷`. `prep.sections.{verbal,quant,figural}` keys land in he.json and en.json together.
+- **verbal** = one bag deck over the reviewed bank items of kinds `verbal-analogy`, `verbal-odd-one-out` (C4), `word-meaning`, `sentence-completion` (synonym/antonym pairs from C6 ship as `word-meaning` items; no new kind). `section: 'verbal'`, skill = the item's own tag.
+- **quant** = the procedural math kinds minus shape puzzles: arithmetic (`math-exercise`, `math-missing`), `math-word`, number-picture puzzles only (`numberPictureItem`, never `figureItem`), number sense, the C3/C5/C7 reasoning kinds, and number series v2 (§6). Per 10 items: 2 series (≥ 1 interleaved from d2), 2 arithmetic, 2 word problems, 1 number-picture, 3 reasoning; difficulty by `difficultyAt`; repetition guard (`buildGuarded`) as today.
+- **figural** = the shape-puzzle makers only: series v1+v2, matrices v1+v2, odd-one-out, figural analogies. Items get `section: 'figural'` and a new skill tag per family: `figure-series`, `figure-matrix`, `figure-odd`, `figure-analogy` (SKILL_TAGS + `prep.skills` locale keys). Per 8 items: 3 series, 3 matrices, 1 odd, 1 analogy.
+- **Stage-A unchanged:** `math` keeps its mix (shape puzzles 1 in 5 via `pictures.ts`, skill `picture-puzzle`), `language` keeps its pool (incl. #323 analogies), `MOCK_PLAN` and `mock.ts` are not edited. Stage-A hub, mock and e2e behave byte-for-byte as before (existing e2e unchanged and green is the evidence).
+- **Hub:** PrepHub gets a separate "Stage B" track (heading `prep.hub.stageB`) below the Stage-A sections. A Stage-B section tile shows only when its builder exists and returns ≥ 1 item (empty bank → no tile, no "soon" placeholder); the track and its mock button hide when no Stage-B section has content.
+- **Storage:** `PrepAttempt.section` and `PrepMockResult.sections` take the new values through the widened union; no migration. Stage-B mocks are recognised by their section keys (any of verbal/quant/figural), so no `track` field is added.
+
+## 3. Stage-B mock (B5): `MOCK_PLAN_B` in `engine/mockB.ts`
+| Order | Section | Items | Seconds | Pace |
+|---|---|---|---|---|
+| 1 | verbal | 10 | 7 × 60 | 42 s/item |
+| 2 | quant | 10 | 8 × 60 | 48 s/item |
+| 3 | figural | 8 | 7 × 60 | 52 s/item |
+Total 28 items, 22 min timed (within 20–25 min for age 7–8); example screens are untimed and extra. `buildMockB` mirrors `buildMock`: a section without content is left out, not faked.
+- **Example first:** before each section's timer starts, one example item (difficulty 1, drawn with that section's builder from a fixed per-section seed and excluded from the timed items). The child answers, sees the key and the explanation, then taps "start" (`prep.mockB.start`). Not scored, not stored. Read aloud automatically when B6 is on and a he-IL voice exists; otherwise text only.
+- **Timer:** strict per section, calm (neutral colours throughout, no red, no flashing, no ticking sound, no countdown animation), `aria-live="off"`. Pause → Quit is the 2-step exit from [[rules/game-flow]]; pausing stops the timer. On expiry the section ends at once and the next section's example screen opens; unanswered items count blank (0).
+- **Within a section:** free skip and return. A numbered strip (RTL, item 1 rightmost) shows answered / blank; any item can be opened and its choice changed until the section ends. "Finish section" with blanks left shows one gentle reminder ("never leave a blank, guessing costs nothing", `prep.mockB.blanksLeft`) with "go back" and "finish anyway".
+- **No backtracking across sections:** a finished section's answers are frozen; no UI path leads back to it (Q1 tests this).
+- **End report:** per section answered / correct / total and time used, plus the strategy tip of §8. **No** "gifted" wording, percentiles, pass/fail, grades or rank. Result stored with `recordMock` in the same `mocks` list as Stage A (cap `MAX_MOCKS` 20 shared), `schemaVersion: 1`.
+- New component `MockSectionB.tsx` (Stage-A `MockSection.tsx` keeps its one-way flow); every file < 200 lines.
+
+## 4. RTL and bidi order (B2, B3, B4)
+- Per brief §4, figural series, number series and matrix rows read **right to left**. Generators emit logical order `[0, 1, 2, …]`, `null` / `'?'` last. Renderers pin `dir="rtl"` on the row or grid element itself (not inherited, as the analogy row does today): item 0 rightmost, `?` leftmost on series; matrix rows top to bottom, each right to left.
+- **Number series:** B4 adds `PrepStem.series?: readonly string[]` (terms in logical order, `'?'` for the asked term), rendered as an RTL row in which every term is its own `dir="ltr"` `unicode-bidi-isolate` span (`BidiText` / `ltr()` convention), so `125` never reads `521` while the flow stays RTL. Stage-B quant series use `series`; Stage-A `math-sequence` keeps its LTR `equation` line (Stage A unchanged; switching it is a follow-up for Ram).
+- Explanations keep isolating every number run with `ltr()`. Each renderer gets a layout test like `analogyLayout.test.tsx` asserting DOM order, `dir`, and isolation.
+
+## 5. Figural v2 and oracle guarantees (B2, B3)
+**Figure extensions (optional fields, absent = today's figure):** `fill?: 'solid' | 'outline' | 'striped'` and `marks?: readonly ('top' | 'right' | 'bottom' | 'left')[]` (small dots drawn on the cell frame, physical sides, stored sorted). `canon` and `label` include both, so `label` stays the equivalence key; `figureSymmetry.test.ts` extends to them. Stage-A makers never set them.
+**Rules count invariants:** "attribute X is constant across the grid/row" is a rule, so a distractor may break an invariant.
+- **Matrices v2** (`figureGrid2.ts`, `figureGridOracle.ts`; `figureGrid.ts` untouched): rules = count progression (+1 or −1 along each row), element addition/removal (one mark added or removed per step), union overlay (`marks(row r, col 3) = marks(col 1) ∪ marks(col 2)`, cols counted from the right), plus the existing Latin squares (shape, colour). d1 = 1 changing rule (rows only, everything else constant); d2 = 2 changing rules on different attributes, one along rows and one along columns; d3 = combined: union overlay or count progression together with a Latin square on another attribute, both changing within each row.
+- **Series v2** (`figureSeries2.ts`, `figureSeriesOracle.ts`; `figureSeries.ts` untouched): rules = size cycle, fill cycle (period 3), element addition/removal, rotation. d1 = 1 rule; d2 = 2 rules with the same period; d3 = combined: 2 rules with different periods (e.g. rotation every step + fill period 3) or 3 rules. 4 or 5 shown cells, then `?`.
+- **Sweep guarantees** (one test file per family, **10,000 seeds × 3 difficulties**): an independent oracle with a wider rule catalog than the generator (pattern of `analogies.test.ts`) finds exactly one completion and exactly one matching option, the key; no two options share a `label` after `canon`; every distractor breaks exactly one rule (oracle-checked, not trusted from the generator); answer index uniform over 0–3 (χ² with 3 df below 11.34, p = 0.01); mean < 5 ms per item, measured in the sweep.
+- **Mix:** the figural section uses v1 + v2 makers; v2 stays out of the Stage-A math mix.
+
+## 6. Quant series v2 (B4)
+- New rule `interleaved`: two independent series alternate (odd positions one arithmetic series, even positions another, e.g. `2, 20, 4, 18, 6, 16, ?`), 7 shown terms, numbers 0–100 for d2, 0–200 for d3; d1 stays constant step. Distractors: the other series' next term, a step slip, an off-by-one. Exactly one answer, proven by a brute-force rule search over 3,000 seeds × 3 difficulties (picture-puzzle precedent). Stage-B difficulty mix per §2. RTL layout test per §4.
+
+## 7. Read-aloud / TTS (B6)
+- Web Speech API, `lang: 'he-IL'`, a voice whose `lang` starts with `he`. The read-aloud button renders only when such a voice is listed (re-checked on `voiceschanged`); none → no button, no error.
+- Behind a per-profile flag `readAloud?: boolean` in `PrepProgressState` (optional, schema v1, absent = off), switched in the hub next to the niqqud switch. Off by default, so mobile-chrome and webkit e2e never touch speech.
+- Reads the plain (or niqqud) stem and options; never sends text off the device. Unit tests mock `window.speechSynthesis` for voice present (button shown, `speak` called with he-IL) and voice absent (button hidden).
+
+## 8. Strategy mini-lessons (B7) and parent / adaptive (B8)
+- **B7:** 4 one-minute cards, kid Hebrew, original wording: (1) eliminate the options that cannot be right; (2) skip and come back, inside the section only; (3) check the rule on every row and column; (4) never leave a blank, no points are taken off. Reachable from the Stage-B hub at any time; shown once before the first Stage-B mock, remembered in `strategySeen?: boolean` (optional, schema v1). Locale keys in both files.
+- **B8:** `PrepParentProgress` groups attempts by Stage-B section (verbal / quant / figural) next to the Stage-A groups. The adaptive selector (G7.3) weights types within each Stage-B section by weakness, with a floor of 1 item per type per session (G7.3 `ORIGINAL_FLOOR` pattern; every Stage-B section has more slots than types), proven by a seed-sweep test. Stage-A adaptive math unchanged.
+
+## 9. Content targets and pipeline (C1p–C8)
+- Carried over unchanged: original only (Stage-A ADR §8: never copy, scrape or paraphrase Ministry / Szold / Karni items); niqqud twins that strip to the plain text exactly, `niqqudProvenance` ("not been human-reviewed") in every bank file, Dicta Nakdan cross-check with counts logged in this ADR per round; content-word overlap ≤ 0.14 vs shipped items; agy-win blind-solves every draft and each disagreement or "two options fit" is a reviewer `flag` shown on Ram's phone review page; Ram approves the plain text; only `reviewStatus: "reviewed"` ships (`bank.test.ts`); promote passes **every** round's `decisions.json` (`node scripts/prep-content-promote.mjs r1 … rN`), or earlier rounds drop.
+- **Targets:** verbal analogies ≥ 50 reviewed (round 1 va-001..024 + round 2 va-025..060, C3p/C5/C8); `verbal-odd-one-out` ≥ 20 reviewed (C4: kind + 30 drafts, bank empty until approval, #323 pattern); language round 3 ≥ 30 reviewed (C6: synonym/antonym pairs + harder sentence completion, 40 drafts); reading round 6 promoted with rounds 1–5 and `rc-055-q2` decided (C1p, `KEY_REPEAT_REVIEWED` empty if approved).
+- **Dicta log:** per round, words checked / agreed / disagreements / fields corrected, appended under "Content log" below.
+
+## 10. Kid wellbeing and quality gates (Q1–Q3)
+- No "gifted" labels, no percentiles, no pass/fail anywhere in UI copy; calm timers; the parent toggle (`giftedPrepEnabled`) stays the only entry to the section.
+- **Q1:** `e2e/gifted-prep-stageb-mock.spec.ts`, Playwright clock API (no real waits): expiry advances the section, no back navigation, blanks counted; 7/7 green and listed in `e2e/pr-smoke.list`.
+- **Q2:** screenshots at 375 and 768 of a matrix, a series, a verbal odd-one-out and an analogy; RTL checked by eye; Hermes `mac-e2e` green on B1, B5, B6.
+- **Q3:** prep stays a lazy chunk; main bundle within ± 2 kB of main @ 503827a; golden-seed review page (~20 seeds per new figural rule) for Ram's one-time visual check.
+- Every PR: lint, `tsc -b`, `verify.sh`, `raamses-claude-reviewer` APPROVE; Opus review on B2, B3, B5; no `any`; files < 200 lines; he.json / en.json parity; ≤ 6 files, ≤ ~400 lines; this ADR updated in the PR that changes behaviour.
+
+## Consequences
+- Stage-B code is additive: new files (`mockB.ts`, `figureGrid2.ts`, `figureSeries2.ts`, oracles, `MockSectionB.tsx`) plus one-line wiring in `types.ts`, `sections.ts`, `PrepHub.tsx`, `figures.ts`, locales. B1 and B5 both touch hub files: serialize them.
+- Shared `mocks` cap (20) now holds both tracks.
+- Open for Ram (not blocking): switch Stage-A `math-sequence` to the RTL `series` row after Stage B ships.
+
+## Content log
+(Dicta cross-checks and round outcomes, appended per round.)
