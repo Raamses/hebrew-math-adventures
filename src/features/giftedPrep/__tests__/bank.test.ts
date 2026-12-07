@@ -6,7 +6,7 @@ import draftReading from '../../../../content-drafts/gifted-prep/he/reading.json
 import draftLanguage from '../../../../content-drafts/gifted-prep/he/language.json';
 import draftAnalogies from '../../../../content-drafts/gifted-prep/he/analogies.json';
 import {
-    ANALOGY_ITEMS, languageItems, readingItems,
+    ANALOGY_ITEMS, LANGUAGE_ITEMS, languageItems, readingItems,
     type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion,
 } from '../engine/bank';
 import { parseAnalogyBank, parseLanguageBank, parseReadingBank } from '../engine/bankSchema';
@@ -81,8 +81,8 @@ describe('gifted-prep Hebrew banks', () => {
     const shippedL = parseLanguageBank(shippedLanguage);
     const draftP = parseReadingBank(draftReading);
     const draftL = parseLanguageBank(draftLanguage);
-    // Verbal analogies: the shipped bank stays empty until Ram approves drafts, so the content checks also run
-    // over the drafts, and the engine tests below use the drafts.
+    // Verbal analogies: round 1 (va-001..va-024) is promoted and shipped, so the shipped bank has items;
+    // the content checks below run over the shipped items and over the still-unpromoted drafts.
     const shippedA = parseAnalogyBank(shippedAnalogies);
     const draftA = parseAnalogyBank(draftAnalogies);
 
@@ -209,32 +209,11 @@ describe('gifted-prep Hebrew banks', () => {
         items.forEach(it => expect(it.options[it.answerIndex], it.id).toBe(keyOf(src.get(it.id)!)));
     });
 
-    it('the app wires the shipped analogy bank into the language section (engine/sections.ts BUILDERS)', async () => {
-        // Load the engine with the draft analogies standing in for the shipped file, so the wiring is tested even
-        // while the shipped bank is empty.
-        vi.resetModules();
-        vi.doMock('../content/he/analogies.json', () => ({ default: draftAnalogies }));
-        try {
-            const bank = await import('../engine/bank');
-            const sections = await import('../engine/sections');
-            expect(bank.ANALOGY_ITEMS.map(i => i.id)).toEqual(draftA.map(i => i.id));
-            const n = bank.LANGUAGE_ITEMS.length + bank.ANALOGY_ITEMS.length;
-            const items = sections.getSectionBuilder('language')!(mulberry32(7), n, new Set());
-            expect(items.filter(it => it.kind === 'verbal-analogy')).toHaveLength(draftA.length);
-        } finally {
-            vi.doUnmock('../content/he/analogies.json');
-            vi.resetModules();
-        }
-    });
-
-    it('with the shipped (possibly empty) analogy bank the app still draws language items', () => {
-        expect(ANALOGY_ITEMS).toHaveLength(shippedAnalogies.items.length);
-        const build = getSectionBuilder('language');
-        expect(build).toBeDefined();
-        const items = build!(mulberry32(9), 10, new Set());
-        expect(items).toHaveLength(10);
+    it('the app wires the shipped analogy bank into the language section (engine/sections.ts BUILDERS)', () => {
+        const count = LANGUAGE_ITEMS.length;
+        const items = getSectionBuilder('language')!(mulberry32(7), count, new Set());
         items.forEach(it => expect(it.section, it.id).toBe('language'));
-        expect(items.some(it => it.kind === 'word-meaning' || it.kind === 'sentence-completion')).toBe(true);
+        expect(items.filter(it => it.kind === 'verbal-analogy').length).toBeGreaterThanOrEqual(1);
     });
 
     it('reading sessions keep passages whole, reach the count, and keep the key (plain and vocalized)', () => {

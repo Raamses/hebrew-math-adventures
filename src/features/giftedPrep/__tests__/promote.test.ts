@@ -9,7 +9,8 @@ import shippedLanguage from '../content/he/language.json';
 import shippedAnalogiesJson from '../content/he/analogies.json';
 import { parseAnalogyBank, type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion } from '../engine/bankSchema';
 
-// The shipped analogy bank may be empty (no item approved yet), which JSON typing reads as `never[]`.
+// The shipped analogy bank carries the round-1 promoted items (ids va-001..va-024, reviewStatus reviewed);
+// JSON typing still reads the field, so keep the light cast for the plain promote() inputs below.
 const shippedAnalogies = shippedAnalogiesJson as { schemaVersion: number; niqqudProvenance?: string; items: { id: string }[] };
 
 const q = (id: string) => ({ id, stem: 's', options: ['a', 'b', 'c', 'd'], answerIndex: 0, explanation: 'e', skill: 'literal', flag: 'x' });
@@ -126,8 +127,8 @@ describe('prep-content-promote on the real banks', () => {
 });
 
 describe('prep-content-promote on the verbal-analogy drafts', () => {
-    // The shipped analogy bank can be empty, so these run over the drafts: approve every draft item, then promote
-    // again with that result as the shipped bank (the next review round) and expect the same bank back.
+    // These cover the still-unpromoted draft side per item (the draft bank stays draft), so they keep running
+    // over the drafts: approve every draft item, promote, then re-promote with that result as the shipped bank.
     const approveAll = Object.fromEntries(draftAnalogies.items.map(i => [i.id, { status: 'approve' }]));
     const base = { reading: { passages: [] }, language: { items: [] }, analogies: draftAnalogies };
     const first = promote(base, approveAll, { reviewer: 'Ram', today: '2099-01-01' }).analogies;
