@@ -82,11 +82,12 @@ export const buildMath: SectionBuilder = (rng, count) =>
     buildGuarded(rng, count, (seed, difficulty) => mathItem(seed, difficulty));
 
 type Maker = (seed: number, difficulty: Difficulty) => PrepItem;
-const NUMBER_SENSE: readonly Maker[] = NUMBER_SENSE_TAGS.map(t => NUMBER_SENSE_MAKERS[t]);
+const NUMBER_SENSE: readonly Maker[] = NUMBER_SENSE_TAGS.filter(t => t !== 'number-pattern')
+    .map(t => NUMBER_SENSE_MAKERS[t]);   // F2.2: byte-identical with the reviewed 8dfb76d mix ('number-pattern' stays a series slot)
 const REASONING: readonly Maker[] = REASONING_TAGS.map(t => REASONING_MAKERS[t]);
 const pickBy = (list: readonly Maker[], seed: number): Maker => list[seed % list.length];
 
-/** Per 10 items (ADR §2): 2 series, 2 arithmetic, 2 word, 1 picture, 1 number sense, 2 reasoning. */
+/** Per 10 items (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, PR #335): 2 series, 2 arithmetic, 2 word, 1 picture, 1 number sense, 2 reasoning. */
 const QUANT_SLOTS: readonly Maker[] = [
     sequenceItem, exerciseItem, wordItem, numberPictureItem, (s, d) => pickBy(NUMBER_SENSE, s)(s, d),
     sequenceItem, (s, d) => (s % 2 === 0 ? missingItem : balanceItem)(s, d), storyItem,
@@ -100,21 +101,23 @@ export const buildQuant: SectionBuilder = (rng, count) =>
 /**
  * Builder map for the given banks: a bank section lights up only once Ram's review promoted at least one
  * item into content/he/ (empty pool -> section absent -> "soon" in the hub). Exported for tests.
- * The verbal section draws only the language items pool; analogies stay hidden until the stage-a
- * analogies promotion (ADR vault/decisions/2026-12-gifted-prep-stage-b.md PR #335).
+ * Pooling per ADR 2026-12-gifted-prep-stage-b §2 (PR #335, D2: "shared, not moved"): `verbal` and
+ * `language` draw the SAME Stage-A pool (word-meaning + sentence-completion + analogies); only the
+ * recorded `section` differs, and B8 splits Stage-A/Stage-B attempts by `attempt.section`.
  */
 export function makeBuilders(
     passages: readonly BankPassage[],
     items: readonly BankLanguageItem[],
-    _analogies: readonly BankAnalogyItem[] = [],
+    analogies: readonly BankAnalogyItem[] = [],
 ): Partial<Record<PrepSection, SectionBuilder>> {
+    const sharedPool: readonly (BankLanguageItem | BankAnalogyItem)[] = [...items, ...analogies];
     return {
         math: buildMath,
         quant: buildQuant,
         // figural is not registered until B2: no tile, no placeholder
-        ...(items.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, items, 'verbal') } : {}),
+        ...(sharedPool.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool, 'verbal') } : {}),
         ...(passages.length > 0 ? { reading: (rng: Rng, n: number, seen: ReadonlySet<string>) => readingItems(rng, n, seen, passages) } : {}),
-        ...(items.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, items) } : {}),
+        ...(sharedPool.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool) } : {}),
     };
 }
 

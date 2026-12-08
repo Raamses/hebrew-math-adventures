@@ -189,27 +189,29 @@ describe('gifted-prep Hebrew banks', () => {
         expect(full.reading).toBeDefined();
         expect(full.language).toBeDefined();
         expect(full.reading!(mulberry32(1), 5, new Set()).length).toBeGreaterThanOrEqual(5);
-        // F1.1: the analogy bank stays hidden until promoted; alone it lights up neither language nor verbal.
+        // Verbal analogies alone light up the shared language pool (stage-a ADR: one pool, both sections draw it).
         const analogiesOnly = makeBuilders([], [], draftA);
         expect(analogiesOnly.reading).toBeUndefined();
-        expect(analogiesOnly.language).toBeUndefined();
-        expect(analogiesOnly.verbal).toBeUndefined();
+        expect(analogiesOnly.language).toBeDefined();
+        const drawn = analogiesOnly.language!(mulberry32(5), 6, new Set());
+        expect(drawn).toHaveLength(6);
+        drawn.forEach(it => expect(it.kind).toBe('verbal-analogy'));
     });
 
-    it('the language section draws word-meaning and sentence-completion items from the language pool only (F1.1)', () => {
-        const pool = draftL.length;
+    it('the language section draws word-meaning, sentence-completion and verbal-analogy items from one pool', () => {
+        const pool = draftL.length + draftA.length;
         const items = makeBuilders([], draftL, draftA).language!(mulberry32(6), pool, new Set());
         expect(items).toHaveLength(pool);
-        expect(new Set(items.map(it => it.kind))).toEqual(new Set(['word-meaning', 'sentence-completion']));
+        expect(new Set(items.map(it => it.kind))).toEqual(new Set(['word-meaning', 'sentence-completion', 'verbal-analogy']));
         items.forEach(it => expect(it.section, it.id).toBe('language'));
         // each item keeps its key through the option shuffle
-        const src = new Map(draftL.map(i => [i.id, i]));
+        const src = new Map([...draftL, ...draftA].map(i => [i.id, i]));
         items.forEach(it => expect(it.options[it.answerIndex], it.id).toBe(keyOf(src.get(it.id)!)));
     });
 
-    it('the app keeps the shipped analogy bank out of the language section (F1.1; engine/sections.ts BUILDERS)', async () => {
-        // Load the engine with the draft analogies standing in for the shipped file, to prove the hub still
-        // hides verbal-analogy items even once the shipped bank is non-empty.
+    it('the app wires the shipped analogy bank into the language section (engine/sections.ts BUILDERS)', async () => {
+        // Load the engine with the draft analogies standing in for the shipped file, so the wiring is tested even
+        // while the shipped bank is empty.
         vi.resetModules();
         vi.doMock('../content/he/analogies.json', () => ({ default: draftAnalogies }));
         try {
@@ -218,7 +220,7 @@ describe('gifted-prep Hebrew banks', () => {
             expect(bank.ANALOGY_ITEMS.map(i => i.id)).toEqual(draftA.map(i => i.id));
             const n = bank.LANGUAGE_ITEMS.length + bank.ANALOGY_ITEMS.length;
             const items = sections.getSectionBuilder('language')!(mulberry32(7), n, new Set());
-            expect(items.filter(it => it.kind === 'verbal-analogy')).toHaveLength(0);
+            expect(items.filter(it => it.kind === 'verbal-analogy')).toHaveLength(draftA.length);
         } finally {
             vi.doUnmock('../content/he/analogies.json');
             vi.resetModules();

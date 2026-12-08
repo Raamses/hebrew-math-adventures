@@ -43,11 +43,11 @@ describe('buildQuant', () => {
             'math-calendar', 'math-machine', 'math-hidden-digit', 'math-clues', 'math-scales', 'math-triangle', 'math-logic', 'math-equalize', 'math-legs'];
         expect(items.some(i => reasoning.includes(i.kind))).toBe(true);
     });
-    it('follows the 10-slot mix: 2 series slots + 1 number-sense slot that can also land on series, 2 word, 1 number picture per 10 items', () => {
+    it('follows the 10-slot mix: 2 series, 2 word, 1 number picture per 10 items', () => {
         const ten = buildQuant(mulberry32(7), 10, noSeen);
-        // slots 0 and 5 are always sequence; slot 4 (number-sense) draws from NUMBER_SENSE_TAGS, which
-        // includes 'number-pattern' (sequenceItem) — for this seed it lands there too, so 2 + 1 = 3.
-        expect(ten.filter(i => i.kind === 'math-sequence')).toHaveLength(3);
+        // slots 0 and 5 are always sequence; slot 4 (number-sense) excludes 'number-pattern'
+        // (F2.2: the series slots already cover it, ADR §2), so the series count stays 2.
+        expect(ten.filter(i => i.kind === 'math-sequence')).toHaveLength(2);
         expect(ten.filter(i => i.kind === 'math-picture')).toHaveLength(1);
         expect(ten.filter(i => i.kind === 'math-word')).toHaveLength(2);
     });
@@ -86,19 +86,20 @@ describe('makeBuilders', () => {
 describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
     it('keeps the 10-slot family mix over LEARN_COUNT items', () => {
         // Slot 4 (number-sense) is item-seed dependent: pickBy(list, seed) =
-        // NUMBER_SENSE_MAKERS[NUMBER_SENSE_TAGS[seed % 6]]; for seed 7 that is 'number-pattern' ->
-        // sequenceItem, so the drawn kind is math-sequence. Verified seed-7 LEARN_COUNT=12 layout:
-        // 0 sequence, 1 exercise, 2 word, 3 picture, 4 sequence (number-pattern), 5 sequence,
+        // NUMBER_SENSE_MAKERS[NUMBER_SENSE_TAGS_WITHOUT_NUMBER_PATTERN[seed % 5]]; for seed 7 that is
+        // 'odd-one-out' -> math-odd-one-out (F2.2: the reviewed mix, no series from the number-sense slot).
+        // Verified seed-7 LEARN_COUNT=12 layout:
+        // 0 sequence, 1 exercise, 2 word, 3 picture, 4 odd-one-out, 5 sequence,
         // 6 missing (math-missing), 7 word (story), 8 hidden-digit, 9 triangle,
         // 10 = slot 0 again (sequence), 11 = slot 1 again (exercise).
         const twelve = buildQuant(mulberry32(7), LEARN_COUNT, noSeen);
         expect(twelve).toHaveLength(LEARN_COUNT);
         expect(twelve.map(i => i.kind)).toEqual([
-            'math-sequence', 'math-exercise', 'math-word', 'math-picture', 'math-sequence', 'math-sequence',
+            'math-sequence', 'math-exercise', 'math-word', 'math-picture', 'math-odd-one-out', 'math-sequence',
             'math-missing', 'math-word', 'math-hidden-digit', 'math-triangle', 'math-sequence', 'math-exercise',
         ]);
-        // math-sequence: slots 0 and 5 twice each + slot 4 landing on number-pattern = 4
-        expect(twelve.filter(i => i.kind === 'math-sequence')).toHaveLength(4);
+        // math-sequence: slots 0 and 5, plus slot 0 again on wrap = 3
+        expect(twelve.filter(i => i.kind === 'math-sequence')).toHaveLength(3);
         // arithmetic family: slot 1 (exercise) twice + slot 6 (missing or balance, both kind math-missing)
         expect(twelve.filter(i => i.kind === 'math-exercise' || i.kind === 'math-missing')).toHaveLength(3);
         expect(twelve.filter(i => i.kind === 'math-word')).toHaveLength(2);

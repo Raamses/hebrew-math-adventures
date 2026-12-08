@@ -7,12 +7,10 @@ import { derivePrepTypeProgress } from './progress';
 import { type Rng } from './prng';
 import { buildGuarded } from './sections';
 import {
-    NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS,
-    type NumberSenseTag, type ReasoningTag,
+    NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS, type ReasoningTag,
 } from './mathMakers';
-
-export { NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS };
-export type { NumberSenseTag, ReasoningTag };
+// F2.4 (PR #337 r2): the shared maker/tag records live only in engine/mathMakers.ts now;
+// the re-exports that widened this module's public API are gone (adaptive.test.ts reads mathMakers).
 
 /**
  * G7.3 adaptive math learning selector: draws more from the kid's weak Stage-A types, weighted by
