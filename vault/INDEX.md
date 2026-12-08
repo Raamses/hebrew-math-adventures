@@ -2,7 +2,7 @@
 type: moc
 purpose: "Map of Content — single entry point to the whole project"
 project: hebrew-math-adventures
-updated: 2026-08-09
+updated: 2026-12-05
 tags: [index, moc]
 ---
 
@@ -45,6 +45,7 @@ Everything about this project, one place. **Start here.**
 - [[decisions/2026-11-gifted-prep-stage-a]] — gifted-prep section (Stage A): Hebrew-only, parent toggle, PrepItem contract, original content only
 - [[decisions/2026-11-israel-midnight-day]] — the day rolls over at Israel midnight (Asia/Jerusalem), not UTC; one-time migration of saved progress
 - [[decisions/2026-11-creative-math-part-4]] — creative math part 4 (C7): who has what, fair sharing, heads and legs; matchsticks and grid paths left for later
+- [[decisions/2026-12-gifted-prep-stage-b]] — gifted-prep Stage B (PROPOSED, awaiting Ram `/approve-plan`): verbal/quant/figural sections, `MOCK_PLAN_B`, RTL series order, figural v2 + 10k-seed oracles, read-aloud, strategy lessons, content targets
 
 ## 🔧 Related projects
 - **[[projects/hebrew-math-adventures]]** — main project (this vault)
