@@ -8,7 +8,7 @@ import { storyItem } from './mathWorld';
 import { numberPictureItem } from './pictures';
 import { intBetween, type Rng } from './prng';
 import { pyramidText, triangleText } from './mistakeDetails';
-import { NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS } from './adaptive';
+import { NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS } from './mathMakers';
 
 /** Builds `count` items for one section. `seen` holds bank ids the child answered recently. */
 export type SectionBuilder = (rng: Rng, count: number, seen: ReadonlySet<string>) => PrepItem[];

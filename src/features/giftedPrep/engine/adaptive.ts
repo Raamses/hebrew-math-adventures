@@ -1,19 +1,18 @@
 import type { Difficulty, PrepItem, PrepProgressState, SkillTag } from '../types';
 import { exerciseItem, missingItem, wordItem } from './arithmetic';
-import { balanceItem, compareItem } from './mathCompare';
-import { doubleHalfItem, placeValueItem } from './mathNumberSense';
-import { oddOneOutItem, sequenceItem } from './mathPatterns';
-import { moneyItem, storyItem } from './mathWorld';
-import { backwardsItem, countingItem, positionItem, sumDifferenceItem } from './mathReasoning';
-import { calendarItem, parityItem, pyramidItem } from './mathReasoning2';
-import { cluesItem, hiddenDigitItem, machineItem } from './mathReasoning3';
-import { scalesItem, triangleItem } from './mathReasoning4';
-import { logicItem } from './mathReasoning5';
-import { equalizeItem, legsItem } from './mathReasoning6';
+import { balanceItem } from './mathCompare';
+import { storyItem } from './mathWorld';
 import { pictureItem } from './pictures';
 import { derivePrepTypeProgress } from './progress';
 import { type Rng } from './prng';
 import { buildGuarded } from './sections';
+import {
+    NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS,
+    type NumberSenseTag, type ReasoningTag,
+} from './mathMakers';
+
+export { NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS };
+export type { NumberSenseTag, ReasoningTag };
 
 /**
  * G7.3 adaptive math learning selector: draws more from the kid's weak Stage-A types, weighted by
@@ -23,18 +22,6 @@ import { buildGuarded } from './sections';
 
 export const MATH_ORIGINAL_TYPES = ['exercise', 'missing-number', 'word-problem', 'picture-puzzle'] as const;
 export type MathOriginalType = typeof MATH_ORIGINAL_TYPES[number];
-
-export const NUMBER_SENSE_TAGS = [
-    'number-pattern', 'compare', 'odd-one-out', 'place-value', 'double-half', 'money',
-] as const;
-type NumberSenseTag = typeof NUMBER_SENSE_TAGS[number];
-
-/** C3 non-routine reasoning types: REASONING_PER_SESSION of them per session, weighted by weakness. */
-export const REASONING_TAGS = [
-    'work-backwards', 'sum-difference', 'position', 'counting', 'parity', 'number-wall', 'calendar',
-    'number-machine', 'hidden-digit', 'clues', 'scales', 'magic-triangle', 'logic-grid', 'fair-share', 'heads-legs',
-] as const;
-export type ReasoningTag = typeof REASONING_TAGS[number];
 
 export const ORIGINAL_TOTAL = 10;
 export const ORIGINAL_FLOOR = 2;
@@ -49,35 +36,6 @@ const MEMBER_TAGS: Readonly<Record<MathOriginalType, readonly SkillTag[]>> = {
     'missing-number': ['missing-number'],
     'word-problem': ['word-problem'],
     'picture-puzzle': ['picture-puzzle'],
-};
-
-/** Maker for each number-sense tag; also drives sections.ts quant slots. */
-export const NUMBER_SENSE_MAKERS: Readonly<Record<NumberSenseTag, Maker>> = {
-    'number-pattern': sequenceItem,
-    compare: compareItem,
-    'odd-one-out': oddOneOutItem,
-    'place-value': placeValueItem,
-    'double-half': doubleHalfItem,
-    money: moneyItem,
-};
-
-/** Maker for each reasoning tag; also drives sections.ts quant slots. */
-export const REASONING_MAKERS: Readonly<Record<ReasoningTag, Maker>> = {
-    'work-backwards': backwardsItem,
-    'sum-difference': sumDifferenceItem,
-    position: positionItem,
-    counting: countingItem,
-    parity: parityItem,
-    'number-wall': pyramidItem,
-    calendar: calendarItem,
-    'number-machine': machineItem,
-    'hidden-digit': hiddenDigitItem,
-    clues: cluesItem,
-    scales: scalesItem,
-    'magic-triangle': triangleItem,
-    'logic-grid': logicItem,
-    'fair-share': equalizeItem,
-    'heads-legs': legsItem,
 };
 
 /** 1 - accuracy of one skill; 0.5 when it has no attempts yet. */

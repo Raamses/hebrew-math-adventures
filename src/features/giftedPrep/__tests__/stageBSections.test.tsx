@@ -43,9 +43,11 @@ describe('buildQuant', () => {
             'math-calendar', 'math-machine', 'math-hidden-digit', 'math-clues', 'math-scales', 'math-triangle', 'math-logic', 'math-equalize', 'math-legs'];
         expect(items.some(i => reasoning.includes(i.kind))).toBe(true);
     });
-    it('follows the 10-slot mix: 2 series, 2 word, 1 number picture per 10 items', () => {
+    it('follows the 10-slot mix: 2 series slots + 1 number-sense slot that can also land on series, 2 word, 1 number picture per 10 items', () => {
         const ten = buildQuant(mulberry32(7), 10, noSeen);
-        expect(ten.filter(i => i.kind === 'math-sequence')).toHaveLength(2);
+        // slots 0 and 5 are always sequence; slot 4 (number-sense) draws from NUMBER_SENSE_TAGS, which
+        // includes 'number-pattern' (sequenceItem) — for this seed it lands there too, so 2 + 1 = 3.
+        expect(ten.filter(i => i.kind === 'math-sequence')).toHaveLength(3);
         expect(ten.filter(i => i.kind === 'math-picture')).toHaveLength(1);
         expect(ten.filter(i => i.kind === 'math-word')).toHaveLength(2);
     });
@@ -83,22 +85,30 @@ describe('makeBuilders', () => {
 
 describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
     it('keeps the 10-slot family mix over LEARN_COUNT items', () => {
-        // LEARN_COUNT = 12 items = slot indices 0..9 once, plus slots 0 and 1 again at positions 10, 11:
-        // 0 sequence, 1 exercise, 2 word, 3 picture, 4 number-sense, 5 sequence,
-        // 6 missing|balance (always kind math-missing), 7 word (story), 8 reasoning, 9 reasoning,
+        // Slot 4 (number-sense) is item-seed dependent: pickBy(list, seed) =
+        // NUMBER_SENSE_MAKERS[NUMBER_SENSE_TAGS[seed % 6]]; for seed 7 that is 'number-pattern' ->
+        // sequenceItem, so the drawn kind is math-sequence. Verified seed-7 LEARN_COUNT=12 layout:
+        // 0 sequence, 1 exercise, 2 word, 3 picture, 4 sequence (number-pattern), 5 sequence,
+        // 6 missing (math-missing), 7 word (story), 8 hidden-digit, 9 triangle,
         // 10 = slot 0 again (sequence), 11 = slot 1 again (exercise).
         const twelve = buildQuant(mulberry32(7), LEARN_COUNT, noSeen);
         expect(twelve).toHaveLength(LEARN_COUNT);
-        const reasoningKinds = ['math-backwards', 'math-sum-difference', 'math-position', 'math-counting', 'math-parity', 'math-pyramid',
-            'math-calendar', 'math-machine', 'math-hidden-digit', 'math-clues', 'math-scales', 'math-triangle', 'math-logic', 'math-equalize', 'math-legs'];
-        const numberSenseKinds = ['math-compare', 'math-odd-one-out', 'math-place-value', 'math-double-half', 'math-money'];
-        expect(twelve.filter(i => i.kind === 'math-sequence')).toHaveLength(3);
-        expect(twelve.filter(i => i.kind === 'math-word')).toHaveLength(2);
-        expect(twelve.filter(i => i.kind === 'math-picture')).toHaveLength(1);
+        expect(twelve.map(i => i.kind)).toEqual([
+            'math-sequence', 'math-exercise', 'math-word', 'math-picture', 'math-sequence', 'math-sequence',
+            'math-missing', 'math-word', 'math-hidden-digit', 'math-triangle', 'math-sequence', 'math-exercise',
+        ]);
+        // math-sequence: slots 0 and 5 twice each + slot 4 landing on number-pattern = 4
+        expect(twelve.filter(i => i.kind === 'math-sequence')).toHaveLength(4);
         // arithmetic family: slot 1 (exercise) twice + slot 6 (missing or balance, both kind math-missing)
         expect(twelve.filter(i => i.kind === 'math-exercise' || i.kind === 'math-missing')).toHaveLength(3);
-        expect(twelve.filter(i => numberSenseKinds.includes(i.kind))).toHaveLength(1);
-        expect(twelve.filter(i => reasoningKinds.includes(i.kind))).toHaveLength(2);
+        expect(twelve.filter(i => i.kind === 'math-word')).toHaveLength(2);
+        expect(twelve.filter(i => i.kind === 'math-picture')).toHaveLength(1);
+        const numberSenseKinds = ['math-sequence', 'math-compare', 'math-missing', 'math-odd-one-out', 'math-place-value', 'math-double-half', 'math-money'];
+        expect(numberSenseKinds).toContain(twelve[4].kind);
+        const reasoningKinds = ['math-backwards', 'math-sum-difference', 'math-position', 'math-counting', 'math-parity', 'math-pyramid',
+            'math-calendar', 'math-machine', 'math-hidden-digit', 'math-clues', 'math-scales', 'math-triangle', 'math-logic', 'math-equalize', 'math-legs'];
+        expect(reasoningKinds).toContain(twelve[8].kind);
+        expect(reasoningKinds).toContain(twelve[9].kind);
     });
 });
 
