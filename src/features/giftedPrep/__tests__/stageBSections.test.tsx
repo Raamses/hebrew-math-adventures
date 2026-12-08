@@ -7,6 +7,7 @@ import { buildMock } from '../engine/mock';
 import { buildMath, buildQuant, getSectionBuilder, makeBuilders, SECTION_EMOJI, SECTION_ORDER, STAGE_B_ORDER } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
 import { SKILL_TAGS } from '../types';
+import { LEARN_COUNT } from '../components/LearnRoute';
 
 const noSeen = new Set<string>();
 
@@ -51,12 +52,16 @@ describe('buildQuant', () => {
 });
 
 describe('makeBuilders', () => {
-    it('registers verbal drawing from the combined pool with section verbal, and quant', () => {
+    it('registers verbal drawing from the language pool only (F1.1), and quant', () => {
         const b = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS);
         expect(b.quant).toBe(buildQuant);
         const verbal = b.verbal!(mulberry32(3), 6, noSeen);
         expect(verbal.length).toBeGreaterThan(0);
         verbal.forEach(i => expect(i.section).toBe('verbal'));
+        const languageIds = new Set(LANGUAGE_ITEMS.map(i => i.id));
+        const analogyIds = new Set(ANALOGY_ITEMS.map(i => i.id));
+        verbal.forEach(i => expect(languageIds.has(i.id)).toBe(true));
+        expect(verbal.some(i => analogyIds.has(i.id))).toBe(false);
         expect(b.figural).toBeUndefined();
     });
     it('omits verbal when language and analogy pools are empty, still has quant, never figural', () => {
@@ -65,6 +70,35 @@ describe('makeBuilders', () => {
         expect(b.language).toBeUndefined();
         expect(b.quant).toBeDefined();
         expect(b.figural).toBeUndefined();
+    });
+    it('verbal pool excludes the hidden analogy bank (F1.1)', () => {
+        const builder = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS).verbal!;
+        const drawn = builder(mulberry32(11), 40, noSeen);
+        const languageIds = new Set(LANGUAGE_ITEMS.map(i => i.id));
+        const analogyIds = new Set(ANALOGY_ITEMS.map(i => i.id));
+        drawn.forEach(i => expect(languageIds.has(i.id)).toBe(true));
+        expect(drawn.some(i => analogyIds.has(i.id))).toBe(false);
+    });
+});
+
+describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
+    it('keeps the 10-slot family mix over LEARN_COUNT items', () => {
+        // LEARN_COUNT = 12 items = slot indices 0..9 once, plus slots 0 and 1 again at positions 10, 11:
+        // 0 sequence, 1 exercise, 2 word, 3 picture, 4 number-sense, 5 sequence,
+        // 6 missing|balance (always kind math-missing), 7 word (story), 8 reasoning, 9 reasoning,
+        // 10 = slot 0 again (sequence), 11 = slot 1 again (exercise).
+        const twelve = buildQuant(mulberry32(7), LEARN_COUNT, noSeen);
+        expect(twelve).toHaveLength(LEARN_COUNT);
+        const reasoningKinds = ['math-backwards', 'math-sum-difference', 'math-position', 'math-counting', 'math-parity', 'math-pyramid',
+            'math-calendar', 'math-machine', 'math-hidden-digit', 'math-clues', 'math-scales', 'math-triangle', 'math-logic', 'math-equalize', 'math-legs'];
+        const numberSenseKinds = ['math-compare', 'math-odd-one-out', 'math-place-value', 'math-double-half', 'math-money'];
+        expect(twelve.filter(i => i.kind === 'math-sequence')).toHaveLength(3);
+        expect(twelve.filter(i => i.kind === 'math-word')).toHaveLength(2);
+        expect(twelve.filter(i => i.kind === 'math-picture')).toHaveLength(1);
+        // arithmetic family: slot 1 (exercise) twice + slot 6 (missing or balance, both kind math-missing)
+        expect(twelve.filter(i => i.kind === 'math-exercise' || i.kind === 'math-missing')).toHaveLength(3);
+        expect(twelve.filter(i => numberSenseKinds.includes(i.kind))).toHaveLength(1);
+        expect(twelve.filter(i => reasoningKinds.includes(i.kind))).toHaveLength(2);
     });
 });
 

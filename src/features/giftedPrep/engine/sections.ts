@@ -2,19 +2,13 @@ import type { Difficulty, PrepItem, PrepSection } from '../types';
 import { mathItem } from './arithmetic';
 import { ANALOGY_ITEMS, LANGUAGE_ITEMS, READING_PASSAGES, languageItems, readingItems, type BankAnalogyItem, type BankLanguageItem, type BankPassage } from './bank';
 import { exerciseItem, missingItem, wordItem } from './arithmetic';
-import { balanceItem, compareItem } from './mathCompare';
-import { doubleHalfItem, placeValueItem } from './mathNumberSense';
-import { oddOneOutItem, sequenceItem } from './mathPatterns';
-import { moneyItem, storyItem } from './mathWorld';
-import { backwardsItem, countingItem, positionItem, sumDifferenceItem } from './mathReasoning';
-import { calendarItem, parityItem, pyramidItem } from './mathReasoning2';
-import { cluesItem, hiddenDigitItem, machineItem } from './mathReasoning3';
-import { scalesItem, triangleItem } from './mathReasoning4';
-import { logicItem } from './mathReasoning5';
-import { equalizeItem, legsItem } from './mathReasoning6';
+import { balanceItem } from './mathCompare';
+import { sequenceItem } from './mathPatterns';
+import { storyItem } from './mathWorld';
 import { numberPictureItem } from './pictures';
 import { intBetween, type Rng } from './prng';
 import { pyramidText, triangleText } from './mistakeDetails';
+import { NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS } from './adaptive';
 
 /** Builds `count` items for one section. `seen` holds bank ids the child answered recently. */
 export type SectionBuilder = (rng: Rng, count: number, seen: ReadonlySet<string>) => PrepItem[];
@@ -22,7 +16,7 @@ export type SectionBuilder = (rng: Rng, count: number, seen: ReadonlySet<string>
 /** Order matches the Stage-A booklet: reading first, then math. Language is practice-only. */
 export const SECTION_ORDER: readonly PrepSection[] = ['reading', 'language', 'math'];
 
-/** Stage-B track (ADR 2026-12-gifted-prep-stage-b §2); a tile shows only when its builder exists. */
+/** Stage-B track (ADR vault/decisions/2026-12-gifted-prep-stage-b.md (PR #335)); a tile shows only when its builder exists. */
 export const STAGE_B_ORDER: readonly PrepSection[] = ['verbal', 'quant', 'figural'];
 
 export const SECTION_EMOJI: Readonly<Record<PrepSection, string>> = {
@@ -88,14 +82,11 @@ export const buildMath: SectionBuilder = (rng, count) =>
     buildGuarded(rng, count, (seed, difficulty) => mathItem(seed, difficulty));
 
 type Maker = (seed: number, difficulty: Difficulty) => PrepItem;
-const NUMBER_SENSE: readonly Maker[] = [compareItem, oddOneOutItem, placeValueItem, doubleHalfItem, moneyItem];
-const REASONING: readonly Maker[] = [
-    backwardsItem, sumDifferenceItem, positionItem, countingItem, parityItem, pyramidItem, calendarItem,
-    machineItem, hiddenDigitItem, cluesItem, scalesItem, triangleItem, logicItem, equalizeItem, legsItem,
-];
+const NUMBER_SENSE: readonly Maker[] = NUMBER_SENSE_TAGS.map(t => NUMBER_SENSE_MAKERS[t]);
+const REASONING: readonly Maker[] = REASONING_TAGS.map(t => REASONING_MAKERS[t]);
 const pickBy = (list: readonly Maker[], seed: number): Maker => list[seed % list.length];
 
-/** Per 10 items (ADR Stage B §2): 2 series, 2 arithmetic, 2 word, 1 number picture (never a shape puzzle), 3 reasoning. */
+/** Per 10 items (ADR §2): 2 series, 2 arithmetic, 2 word, 1 picture, 1 number sense, 2 reasoning. */
 const QUANT_SLOTS: readonly Maker[] = [
     sequenceItem, exerciseItem, wordItem, numberPictureItem, (s, d) => pickBy(NUMBER_SENSE, s)(s, d),
     sequenceItem, (s, d) => (s % 2 === 0 ? missingItem : balanceItem)(s, d), storyItem,
@@ -109,20 +100,21 @@ export const buildQuant: SectionBuilder = (rng, count) =>
 /**
  * Builder map for the given banks: a bank section lights up only once Ram's review promoted at least one
  * item into content/he/ (empty pool -> section absent -> "soon" in the hub). Exported for tests.
+ * The verbal section draws only the language items pool; analogies stay hidden until the stage-a
+ * analogies promotion (ADR vault/decisions/2026-12-gifted-prep-stage-b.md PR #335).
  */
 export function makeBuilders(
     passages: readonly BankPassage[],
     items: readonly BankLanguageItem[],
-    analogies: readonly BankAnalogyItem[] = [],
+    _analogies: readonly BankAnalogyItem[] = [],
 ): Partial<Record<PrepSection, SectionBuilder>> {
-    const combinedLanguage: readonly (BankLanguageItem | BankAnalogyItem)[] = [...items, ...analogies];
     return {
         math: buildMath,
         quant: buildQuant,
         // figural is not registered until B2: no tile, no placeholder
-        ...(combinedLanguage.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, combinedLanguage, 'verbal') } : {}),
+        ...(items.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, items, 'verbal') } : {}),
         ...(passages.length > 0 ? { reading: (rng: Rng, n: number, seen: ReadonlySet<string>) => readingItems(rng, n, seen, passages) } : {}),
-        ...(combinedLanguage.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, combinedLanguage) } : {}),
+        ...(items.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, items) } : {}),
     };
 }
 

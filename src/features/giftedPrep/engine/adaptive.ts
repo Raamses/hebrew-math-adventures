@@ -51,7 +51,8 @@ const MEMBER_TAGS: Readonly<Record<MathOriginalType, readonly SkillTag[]>> = {
     'picture-puzzle': ['picture-puzzle'],
 };
 
-const NUMBER_SENSE_MAKERS: Readonly<Record<NumberSenseTag, Maker>> = {
+/** Maker for each number-sense tag; also drives sections.ts quant slots. */
+export const NUMBER_SENSE_MAKERS: Readonly<Record<NumberSenseTag, Maker>> = {
     'number-pattern': sequenceItem,
     compare: compareItem,
     'odd-one-out': oddOneOutItem,
@@ -60,7 +61,8 @@ const NUMBER_SENSE_MAKERS: Readonly<Record<NumberSenseTag, Maker>> = {
     money: moneyItem,
 };
 
-const REASONING_MAKERS: Readonly<Record<ReasoningTag, Maker>> = {
+/** Maker for each reasoning tag; also drives sections.ts quant slots. */
+export const REASONING_MAKERS: Readonly<Record<ReasoningTag, Maker>> = {
     'work-backwards': backwardsItem,
     'sum-difference': sumDifferenceItem,
     position: positionItem,
