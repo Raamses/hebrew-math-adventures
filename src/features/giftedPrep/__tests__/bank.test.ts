@@ -195,7 +195,8 @@ describe('gifted-prep Hebrew banks', () => {
         expect(analogiesOnly.language).toBeDefined();
         const drawn = analogiesOnly.language!(mulberry32(5), 6, new Set());
         expect(drawn).toHaveLength(6);
-        drawn.forEach(it => expect(it.kind).toBe('verbal-analogy'));
+        // F3.2: the round-1 triple again — an analogy-only pool must still tag kind, section and skill.
+        drawn.forEach(it => expect([it.kind, it.section, it.skill]).toEqual(['verbal-analogy', 'language', 'verbal-analogy']));
     });
 
     it('the language section draws word-meaning, sentence-completion and verbal-analogy items from one pool', () => {

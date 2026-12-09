@@ -54,16 +54,15 @@ describe('buildQuant', () => {
 });
 
 describe('makeBuilders', () => {
-    it('registers verbal drawing from the language pool only (F1.1), and quant', () => {
+    it('registers verbal drawing from the shared ADR §2 pool, and quant', () => {
         const b = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS);
         expect(b.quant).toBe(buildQuant);
         const verbal = b.verbal!(mulberry32(3), 6, noSeen);
         expect(verbal.length).toBeGreaterThan(0);
         verbal.forEach(i => expect(i.section).toBe('verbal'));
-        const languageIds = new Set(LANGUAGE_ITEMS.map(i => i.id));
-        const analogyIds = new Set(ANALOGY_ITEMS.map(i => i.id));
-        verbal.forEach(i => expect(languageIds.has(i.id)).toBe(true));
-        expect(verbal.some(i => analogyIds.has(i.id))).toBe(false);
+        // Every drawn id comes from the shared pool (Stage-A language items + the analogy bank).
+        const bankIds = new Set([...LANGUAGE_ITEMS, ...ANALOGY_ITEMS].map(i => i.id));
+        verbal.forEach(i => expect(bankIds.has(i.id)).toBe(true));
         expect(b.figural).toBeUndefined();
     });
     it('omits verbal when language and analogy pools are empty, still has quant, never figural', () => {
@@ -73,13 +72,23 @@ describe('makeBuilders', () => {
         expect(b.quant).toBeDefined();
         expect(b.figural).toBeUndefined();
     });
-    it('verbal pool excludes the hidden analogy bank (F1.1)', () => {
-        const builder = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS).verbal!;
-        const drawn = builder(mulberry32(11), 40, noSeen);
-        const languageIds = new Set(LANGUAGE_ITEMS.map(i => i.id));
-        const analogyIds = new Set(ANALOGY_ITEMS.map(i => i.id));
-        drawn.forEach(i => expect(languageIds.has(i.id)).toBe(true));
-        expect(drawn.some(i => analogyIds.has(i.id))).toBe(false);
+    it('serves the analogy bank in both sections, tagged with the section drawn for', () => {
+        // F3.1: ADR §2 "Pooling (shared, not moved)" — ANALOGY_ITEMS feed BOTH sections, and each
+        // PrepItem records the section it was drawn for. Pinned with a full pool draw so it fails
+        // the day verbal stops serving the va-* bank (or the section tag disappears).
+        const b = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS);
+        const pool = LANGUAGE_ITEMS.length + ANALOGY_ITEMS.length;
+        const language = b.language!(mulberry32(21), pool, noSeen);
+        const verbal = b.verbal!(mulberry32(22), pool, noSeen);
+        const vaIds = new Set(ANALOGY_ITEMS.map(i => i.id));
+        const langVa = language.filter(i => vaIds.has(i.id));
+        const verVa = verbal.filter(i => vaIds.has(i.id));
+        expect(langVa.length, 'language still serves the analogy pool').toBeGreaterThan(0);
+        expect(verVa.length, 'verbal draws the analogy part of the shared pool').toBeGreaterThan(0);
+        langVa.forEach(i => expect(i.section).toBe('language'));
+        verVa.forEach(i => expect(i.section).toBe('verbal'));
+        // the same ids are served in both sections; only the recorded section differs
+        expect(new Set(langVa.map(i => i.id)).symmetricDifference(new Set(verVa.map(i => i.id))).size).toBe(0);
     });
 });
 
