@@ -1,7 +1,7 @@
 import readingJson from '../content/he/reading.json';
 import languageJson from '../content/he/language.json';
 import analogiesJson from '../content/he/analogies.json';
-import type { Difficulty, PrepItem } from '../types';
+import type { Difficulty, PrepItem, PrepSection } from '../types';
 import { BagDeck } from './bagDeck';
 import { shuffleOptions, type Rng } from './prng';
 import { parseAnalogyBank, parseLanguageBank, parseReadingBank, type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion } from './bankSchema';
@@ -59,11 +59,12 @@ export function readingItems(rng: Rng, count: number, seen: ReadonlySet<string>,
 function drawLanguagePool(
     rng: Rng, count: number, seen: ReadonlySet<string>,
     pool: readonly (BankLanguageItem | BankAnalogyItem)[],
+    section: PrepSection = 'language',
 ): PrepItem[] {
     if (pool.length === 0) return [];
     const deck = new BagDeck(pool, rng, seen);
     return deck.drawMany(Math.min(count, pool.length)).map(it => toItem(rng, it, {
-        kind: it.kind, section: 'language', difficulty: asDifficulty(it.difficulty),
+        kind: it.kind, section, difficulty: asDifficulty(it.difficulty),
         stem: { text: it.stem, textNiqqud: it.stemNiqqud }, source: 'bank',
     }));
 }
@@ -71,8 +72,9 @@ function drawLanguagePool(
 export function languageItems(
     rng: Rng, count: number, seen: ReadonlySet<string>,
     pool: readonly (BankLanguageItem | BankAnalogyItem)[] = LANGUAGE_ITEMS,
+    section: PrepSection = 'language',
 ): PrepItem[] {
-    return drawLanguagePool(rng, count, seen, pool);
+    return drawLanguagePool(rng, count, seen, pool, section);
 }
 
 export function analogyItems(

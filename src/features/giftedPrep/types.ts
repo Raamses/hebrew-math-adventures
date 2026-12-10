@@ -5,7 +5,7 @@
  */
 
 /** Test sections, in the order the Stage-A screening presents them. */
-export type PrepSection = 'reading' | 'language' | 'math';
+export type PrepSection = 'reading' | 'language' | 'math' | 'verbal' | 'quant' | 'figural';
 
 export type PrepKind =
     | 'math-exercise'        // "37 + 25 = ?"
@@ -46,6 +46,7 @@ export const SKILL_TAGS = [
     'number-machine', 'hidden-digit', 'clues', 'scales', 'magic-triangle', 'logic-grid', 'fair-share', 'heads-legs',
     'literal', 'inference', 'vocabulary', 'main-idea', 'sequence',
     'word-meaning', 'sentence-completion', 'verbal-analogy',
+    'figure-series', 'figure-matrix', 'figure-odd', 'figure-analogy',
 ] as const;
 export type SkillTag = typeof SKILL_TAGS[number];
 

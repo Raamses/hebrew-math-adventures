@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-    buildAdaptiveMath, MATH_ORIGINAL_TYPES, NUMBER_SENSE_TAGS, ORIGINAL_FLOOR, ORIGINAL_TOTAL,
-    originalTypeCounts, REASONING_PER_SESSION, REASONING_TAGS, reasoningDifficulty, reasoningPicks,
-    SESSION_COUNT, type MathOriginalType, type ReasoningTag,
+    buildAdaptiveMath, MATH_ORIGINAL_TYPES, ORIGINAL_FLOOR, ORIGINAL_TOTAL,
+    originalTypeCounts, REASONING_PER_SESSION, reasoningDifficulty, reasoningPicks,
+    SESSION_COUNT, type MathOriginalType,
 } from '../engine/adaptive';
+import { NUMBER_SENSE_TAGS, REASONING_TAGS, type ReasoningTag } from '../engine/mathMakers';
 import { difficultyAt, stemKey } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
 import { PREP_SCHEMA_VERSION, type PrepAttempt, type PrepProgressState, type SkillTag } from '../types';
