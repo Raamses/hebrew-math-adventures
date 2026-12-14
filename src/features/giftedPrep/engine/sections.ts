@@ -6,6 +6,7 @@ import { balanceItem } from './mathCompare';
 import { sequenceItem } from './mathPatterns';
 import { storyItem } from './mathWorld';
 import { numberPictureItem } from './pictures';
+import { figuralItem, type FiguralFamily } from './figuralBuild';
 import { intBetween, type Rng } from './prng';
 import { pyramidText, triangleText } from './mistakeDetails';
 import { NUMBER_SENSE_TAGS, REASONING_TAGS, NUMBER_SENSE_MAKERS, REASONING_MAKERS } from './mathMakers';
@@ -99,6 +100,18 @@ export const buildQuant: SectionBuilder = (rng, count) =>
     buildGuarded(rng, count, (seed, difficulty, i) => ({ ...QUANT_SLOTS[i % QUANT_SLOTS.length](seed, difficulty), section: 'quant' }));
 
 /**
+ * Per 8 items (ADR 2026-12-gifted-prep-stage-b §2, B2 rollout): 3 series, 3 matrices, 1 odd, 1 analogy. Until B3
+ * lands the 3 series slots (0, 3, 6, marked) also hold v2 matrices, so B2 ships 6 matrices + 1 odd + 1 analogy.
+ */
+export const FIGURAL_SLOTS: readonly FiguralFamily[] = [
+    'matrix' /* series (B3) */, 'matrix', 'odd', 'matrix' /* series (B3) */, 'matrix', 'analogy', 'matrix' /* series (B3) */, 'matrix',
+];
+
+/** Figural: shape puzzles only (v2 matrices, odd one out, analogies), with the repetition guard; `section: 'figural'`. */
+export const buildFigural: SectionBuilder = (rng, count) =>
+    buildGuarded(rng, count, (seed, difficulty, i) => figuralItem(seed, difficulty, FIGURAL_SLOTS[i % FIGURAL_SLOTS.length]));
+
+/**
  * Builder map for the given banks: a bank section lights up only once Ram's review promoted at least one
  * item into content/he/ (empty pool -> section absent -> "soon" in the hub). Exported for tests.
  * Pooling per ADR 2026-12-gifted-prep-stage-b §2 (PR #335, D2: "shared, not moved"): `verbal` and
@@ -114,7 +127,8 @@ export function makeBuilders(
     return {
         math: buildMath,
         quant: buildQuant,
-        // figural is not registered until B2: no tile, no placeholder
+        // procedural, so always present (B2); B3 switches its series slots to figureSeries2.ts
+        figural: buildFigural,
         ...(sharedPool.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool, 'verbal') } : {}),
         ...(passages.length > 0 ? { reading: (rng: Rng, n: number, seen: ReadonlySet<string>) => readingItems(rng, n, seen, passages) } : {}),
         ...(sharedPool.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool) } : {}),

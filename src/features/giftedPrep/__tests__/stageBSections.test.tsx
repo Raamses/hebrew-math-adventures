@@ -4,7 +4,7 @@ import { PrepHub } from '../components/PrepHub';
 import { PrepProgressProvider } from '../context/PrepProgressContext';
 import { ANALOGY_ITEMS, LANGUAGE_ITEMS, READING_PASSAGES, languageItems } from '../engine/bank';
 import { buildMock } from '../engine/mock';
-import { buildMath, buildQuant, getSectionBuilder, makeBuilders, SECTION_EMOJI, SECTION_ORDER, STAGE_B_ORDER } from '../engine/sections';
+import { buildFigural, buildMath, buildQuant, FIGURAL_SLOTS, getSectionBuilder, makeBuilders, SECTION_EMOJI, SECTION_ORDER, STAGE_B_ORDER } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
 import { SKILL_TAGS } from '../types';
 import { LEARN_COUNT } from '../components/LearnRoute';
@@ -63,14 +63,14 @@ describe('makeBuilders', () => {
         // Every drawn id comes from the shared pool (Stage-A language items + the analogy bank).
         const bankIds = new Set([...LANGUAGE_ITEMS, ...ANALOGY_ITEMS].map(i => i.id));
         verbal.forEach(i => expect(bankIds.has(i.id)).toBe(true));
-        expect(b.figural).toBeUndefined();
+        expect(b.figural).toBe(buildFigural);
     });
-    it('omits verbal when language and analogy pools are empty, still has quant, never figural', () => {
+    it('omits verbal when language and analogy pools are empty, still has the procedural quant and figural', () => {
         const b = makeBuilders([], [], []);
         expect(b.verbal).toBeUndefined();
         expect(b.language).toBeUndefined();
         expect(b.quant).toBeDefined();
-        expect(b.figural).toBeUndefined();
+        expect(b.figural).toBe(buildFigural);
     });
     it('serves the analogy bank in both sections, tagged with the section drawn for', () => {
         // F3.1: ADR §2 "Pooling (shared, not moved)" — ANALOGY_ITEMS feed BOTH sections, and each
@@ -122,6 +122,35 @@ describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
     });
 });
 
+describe('buildFigural (B2)', () => {
+    const SKILL_OF_LAYOUT: Readonly<Record<string, string>> = { grid: 'figure-matrix', analogy: 'figure-analogy', none: 'figure-odd' };
+    it('fills 8 slots with 6 v2 matrices + 1 odd + 1 analogy, all section figural with figure-* skills', () => {
+        expect(FIGURAL_SLOTS).toHaveLength(8);
+        for (let s = 1; s <= 6; s++) {
+            const eight = buildFigural(mulberry32(s), 8, noSeen);
+            expect(eight.map(i => i.skill)).toEqual(FIGURAL_SLOTS.map(f => `figure-${f}`));
+            for (const it of eight) {
+                expect(it.section).toBe('figural');
+                expect(it.kind).toBe('math-picture');
+                expect(it.id.startsWith(`figural-${it.skill.slice('figure-'.length)}:`)).toBe(true);
+                expect(it.optionFigures).toHaveLength(4);
+                // the skill matches what is drawn: a 3×3 grid, an A:B::C:? row, or no board (odd one out)
+                expect(SKILL_OF_LAYOUT[it.stem.figures?.layout ?? 'none']).toBe(it.skill);
+            }
+            expect(eight.filter(i => i.skill === 'figure-matrix')).toHaveLength(6);
+            expect(eight.filter(i => i.skill === 'figure-odd')).toHaveLength(1);
+            expect(eight.filter(i => i.skill === 'figure-analogy')).toHaveLength(1);
+        }
+    });
+    it('steps difficulty up through the session and never repeats an item', () => {
+        const items = buildFigural(mulberry32(9), LEARN_COUNT, noSeen);
+        expect(items).toHaveLength(LEARN_COUNT);
+        expect(items[0].difficulty).toBe(1);
+        expect(items[LEARN_COUNT - 1].difficulty).toBe(3);
+        expect(new Set(items.map(i => i.id)).size).toBe(LEARN_COUNT);
+    });
+});
+
 describe('Stage A unchanged', () => {
     it('language pool still draws section language', () => {
         languageItems(mulberry32(2), 5, noSeen).forEach(i => expect(i.section).toBe('language'));
@@ -138,14 +167,16 @@ describe('Stage A unchanged', () => {
 });
 
 describe('PrepHub Stage-B track', () => {
-    it('shows verbal and quant tiles, hides figural, keeps Stage-A tiles and mock working', () => {
+    it('shows verbal, quant and figural tiles, keeps Stage-A tiles and mock working', () => {
         const onLearn = vi.fn();
         const onMock = vi.fn();
         render(<PrepProgressProvider profileId="kid"><PrepHub onBack={vi.fn()} onLearn={onLearn} onMock={onMock} /></PrepProgressProvider>);
-        expect(getSectionBuilder('figural')).toBeUndefined();
+        expect(getSectionBuilder('figural')).toBe(buildFigural);
         expect(screen.getByTestId('prep-learn-verbal')).toBeTruthy();
         expect(screen.getByTestId('prep-learn-quant')).toBeTruthy();
-        expect(screen.queryByTestId('prep-learn-figural')).toBeNull();
+        expect(screen.getByTestId('prep-learn-figural')).toBeTruthy();
+        fireEvent.click(screen.getByTestId('prep-learn-figural'));
+        expect(onLearn).toHaveBeenCalledWith('figural');
         expect(screen.getByTestId('prep-stage-b')).toBeTruthy();
         fireEvent.click(screen.getByTestId('prep-learn-quant'));
         expect(onLearn).toHaveBeenCalledWith('quant');
