@@ -100,14 +100,12 @@ export const buildQuant: SectionBuilder = (rng, count) =>
     buildGuarded(rng, count, (seed, difficulty, i) => ({ ...QUANT_SLOTS[i % QUANT_SLOTS.length](seed, difficulty), section: 'quant' }));
 
 /**
- * Per 8 items (ADR 2026-12-gifted-prep-stage-b §2, B2 rollout): 3 series, 3 matrices, 1 odd, 1 analogy. Until B3
- * lands the 3 series slots (0, 3, 6, marked) also hold v2 matrices, so B2 ships 6 matrices + 1 odd + 1 analogy.
+ * Per 8 items (ADR 2026-12-gifted-prep-stage-b §2): 3 series (v2, B3), 3 matrices (v2, B2), 1 odd, 1 analogy.
+ * Series sit in slots 0, 3 and 6, so a session opens with one and they are spread through it.
  */
-export const FIGURAL_SLOTS: readonly FiguralFamily[] = [
-    'matrix' /* series (B3) */, 'matrix', 'odd', 'matrix' /* series (B3) */, 'matrix', 'analogy', 'matrix' /* series (B3) */, 'matrix',
-];
+export const FIGURAL_SLOTS: readonly FiguralFamily[] = ['series', 'matrix', 'odd', 'series', 'matrix', 'analogy', 'series', 'matrix'];
 
-/** Figural: shape puzzles only (v2 matrices, odd one out, analogies), with the repetition guard; `section: 'figural'`. */
+/** Figural: shape puzzles only (v2 series, v2 matrices, odd one out, analogies), with the repetition guard; `section: 'figural'`. */
 export const buildFigural: SectionBuilder = (rng, count) =>
     buildGuarded(rng, count, (seed, difficulty, i) => figuralItem(seed, difficulty, FIGURAL_SLOTS[i % FIGURAL_SLOTS.length]));
 
@@ -127,7 +125,7 @@ export function makeBuilders(
     return {
         math: buildMath,
         quant: buildQuant,
-        // procedural, so always present (B2); B3 switches its series slots to figureSeries2.ts
+        // procedural, so always present (B2); its series slots come from figureSeries2.ts (B3)
         figural: buildFigural,
         ...(sharedPool.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool, 'verbal') } : {}),
         ...(passages.length > 0 ? { reading: (rng: Rng, n: number, seen: ReadonlySet<string>) => readingItems(rng, n, seen, passages) } : {}),

@@ -122,10 +122,12 @@ describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
     });
 });
 
-describe('buildFigural (B2)', () => {
-    const SKILL_OF_LAYOUT: Readonly<Record<string, string>> = { grid: 'figure-matrix', analogy: 'figure-analogy', none: 'figure-odd' };
-    it('fills 8 slots with 6 v2 matrices + 1 odd + 1 analogy, all section figural with figure-* skills', () => {
-        expect(FIGURAL_SLOTS).toHaveLength(8);
+describe('buildFigural (B2 + B3)', () => {
+    const SKILL_OF_LAYOUT: Readonly<Record<string, string>> = {
+        row: 'figure-series', grid: 'figure-matrix', analogy: 'figure-analogy', none: 'figure-odd',
+    };
+    it('fills 8 slots with 3 v2 series + 3 v2 matrices + 1 odd + 1 analogy, all section figural with figure-* skills', () => {
+        expect(FIGURAL_SLOTS).toEqual(['series', 'matrix', 'odd', 'series', 'matrix', 'analogy', 'series', 'matrix']);
         for (let s = 1; s <= 6; s++) {
             const eight = buildFigural(mulberry32(s), 8, noSeen);
             expect(eight.map(i => i.skill)).toEqual(FIGURAL_SLOTS.map(f => `figure-${f}`));
@@ -134,10 +136,11 @@ describe('buildFigural (B2)', () => {
                 expect(it.kind).toBe('math-picture');
                 expect(it.id.startsWith(`figural-${it.skill.slice('figure-'.length)}:`)).toBe(true);
                 expect(it.optionFigures).toHaveLength(4);
-                // the skill matches what is drawn: a 3×3 grid, an A:B::C:? row, or no board (odd one out)
+                // the skill matches what is drawn: a series row, a 3×3 grid, an A:B::C:? row, or no board (odd one out)
                 expect(SKILL_OF_LAYOUT[it.stem.figures?.layout ?? 'none']).toBe(it.skill);
             }
-            expect(eight.filter(i => i.skill === 'figure-matrix')).toHaveLength(6);
+            expect(eight.filter(i => i.skill === 'figure-series')).toHaveLength(3);
+            expect(eight.filter(i => i.skill === 'figure-matrix')).toHaveLength(3);
             expect(eight.filter(i => i.skill === 'figure-odd')).toHaveLength(1);
             expect(eight.filter(i => i.skill === 'figure-analogy')).toHaveLength(1);
         }
