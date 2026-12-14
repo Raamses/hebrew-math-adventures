@@ -10,9 +10,12 @@ import { intBetween, pick, shuffled, type Rng } from './prng';
  *  - add / remove: one dot (mark) added, or removed, per step along every row, the same dot in every row;
  *  - union: the leftmost cell (c2) holds the dots of the two cells to its right together (c0 ∪ c1);
  *  - shape / colour by row or by column, or a Latin square (each value once in every row and column).
- * d1 = one changing rule (all else constant, "?" bottom-left); d2 = two changing rules on different attributes, one
- * along the rows and one down the columns; d3 = count, add/remove or union together with a Latin square, both
- * changing inside every row. Each distractor is the key with exactly one attribute broken (invariants count).
+ * d1 = one changing rule (count, add/remove, union, shapeRow or colorCol; all else constant, "?" bottom-left);
+ * d2 = two changing rules on different attributes, one along the rows and one down the columns; d3 = count,
+ * add/remove or union together with a Latin square, both changing inside every row.
+ * Options are a balanced 2×2 set (ADR §5): key / A′ / B′ / A′B′, where A′ breaks attribute A, B′ breaks attribute B
+ * and A′B′ breaks both with the same wrong values (invariants count as rules; at d1, B is an invariant). Every
+ * attribute then splits 2:2 or 4:0 over the four options, so no majority vote over the options finds the key.
  * figureGridOracle.ts checks all of this independently over 10,000 seeds per difficulty.
  */
 
@@ -20,6 +23,11 @@ type Grid<T> = T[];
 type Main = 'count' | 'marks' | 'union' | 'shapeRow' | 'shapeCol' | 'colorRow' | 'colorCol';
 type Attr = 'shape' | 'color' | 'count' | 'marks' | 'fill' | 'size';
 type Pattern = 'const' | 'row' | 'col' | 'latin';
+/** A figure as the values the rules act on (marks as a bit mask); a distractor is the key with some fields swapped. */
+interface Spec {
+    readonly shape: Shape; readonly color: FigColor; readonly count: number;
+    readonly marks: number; readonly fill: FigFill; readonly size: Size;
+}
 
 const FLAT: readonly Shape[] = ['circle', 'square', 'triangle', 'star', 'heart'];
 const at = (i: number) => [Math.floor(i / 3), i % 3] as const;
@@ -85,7 +93,7 @@ export function matrixV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
         });
         says.push(adding
             ? `בכל שורה, מימין לשמאל, נוספת בכל צעד נקודה אחת: קודם נקודה ${sideName(d1)}, ואחר כך נקודה ${sideName(d2)}`
-            : `בכל שורה, מימין לשמאל, יורדת בכל צעד נקודה אחת: קודם הנקודה ${sideName(d2)}, ואחר כך הנקודה ${sideName(d1)}`);
+            : `בכל שורה, מימין לשמאל, נעלמת בכל צעד נקודה אחת: קודם הנקודה ${sideName(d2)}, ואחר כך הנקודה ${sideName(d1)}`);
     }
     if (main === 'union') {
         masks = unionRows(rng);
@@ -100,27 +108,31 @@ export function matrixV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
     if (patternOf('shape') !== 'const') says.push(SAY[patternOf('shape')][0]);
     if (patternOf('color') !== 'const') says.push(SAY[patternOf('color')][1]);
 
-    const figure = (s: Shape, c: FigColor, count: number, mask: number, f: FigFill = fill, size: Size = 2): Figure => ({
-        shape: s, color: c, size, rot: 0, count, ...(f !== 'solid' ? { fill: f } : {}), ...(mask ? { marks: sides(mask) } : {}),
+    const make = (s: Spec): Figure => ({
+        shape: s.shape, color: s.color, size: s.size, rot: 0, count: s.count,
+        ...(s.fill !== 'solid' ? { fill: s.fill } : {}), ...(s.marks ? { marks: sides(s.marks) } : {}),
     });
-    const cellAt = (i: number) => figure(shape.grid[i], color.grid[i], counts[i], masks[i]);
+    const specAt = (i: number): Spec => ({ shape: shape.grid[i], color: color.grid[i], count: counts[i], marks: masks[i], fill, size: 2 });
     // union leaves c0 and c1 open (many pairs have the same union), so its "?" is always the leftmost cell, c2
     const missing = difficulty === 1 ? 8 : main === 'union' ? 3 * intBetween(rng, 0, 2) + 2 : intBetween(rng, 0, 8);
-    const key = cellAt(missing);
+    const keySpec = specAt(missing);
+    const key = make(keySpec);
     const [r, c] = at(missing);
     const marksChannel = main === 'marks' || main === 'union';
 
-    const wrong: Readonly<Record<Attr, () => Figure>> = {
-        shape: () => ({ ...key, shape: pick(rng, (patternOf('shape') === 'const' ? FLAT : shape.values).filter(x => x !== key.shape)) }),
-        color: () => ({ ...key, color: pick(rng, (patternOf('color') === 'const' ? COLORS : color.values).filter(x => x !== key.color)) }),
-        count: () => ({ ...key, count: main === 'count' ? pick(rng, [key.count - 1, key.count + 1].filter(n => n >= 1)) : 2 }),
-        marks: () => {
-            // add/remove: the neighbour's dots (no change this step); union: only one of the two cells to the right
-            const mask = main === 'marks' ? masks[3 * r + (c === 0 ? 1 : c - 1)] : main === 'union' ? masks[3 * r + intBetween(rng, 0, 1)] : 0;
-            return figure(key.shape, key.color, key.count, mask);
-        },
-        fill: () => figure(key.shape, key.color, key.count, masks[missing], pick(rng, FILLS.filter(x => x !== fill))),
-        size: () => ({ ...key, size: marksChannel ? 1 : pick(rng, [1, 3] as const) }),
+    /** One wrong value for one attribute, drawn once per item, so A′ and B′ compose into A′B′. */
+    const wrongFor = (attr: Attr): Partial<Spec> => {
+        switch (attr) {
+            case 'shape': return { shape: pick(rng, (patternOf('shape') === 'const' ? FLAT : shape.values).filter(x => x !== key.shape)) };
+            case 'color': return { color: pick(rng, (patternOf('color') === 'const' ? COLORS : color.values).filter(x => x !== key.color)) };
+            case 'count': return { count: main === 'count' ? pick(rng, [key.count - 1, key.count + 1].filter(n => n >= 1)) : 2 };
+            // only a marks channel changes marks. add/remove: the neighbour's dots (no change this step);
+            // union: only one of the two cells to the right
+            case 'marks': return { marks: main === 'marks' ? masks[3 * r + (c === 0 ? 1 : c - 1)] : masks[3 * r + intBetween(rng, 0, 1)] };
+            case 'fill': return { fill: pick(rng, FILLS.filter(x => x !== fill)) };
+            // size 3 (SCALE[3] = 1) fills the whole cell and would cover the frame dots, so a marks puzzle only shrinks
+            case 'size': return { size: marksChannel ? 1 : pick(rng, [1, 3] as const) };
+        }
     };
     // marks are drawn on every copy, so count and marks never mix: a puzzle uses one of the two channels
     const changing: Attr[] = [
@@ -129,8 +141,11 @@ export function matrixV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
     ];
     const fixed: readonly Attr[] = marksChannel ? ['shape', 'color', 'fill', 'size'] : ['shape', 'color', 'fill', 'size', 'count'];
     const invariants = shuffled(rng, fixed.filter(x => !changing.includes(x)));
-    const options = [key, ...[...changing, ...invariants].slice(0, 3).map(x => wrong[x]())];
-    const cells = Array.from({ length: 9 }, (_, i) => (i === missing ? null : cellAt(i)));
+    // d1: A = the one changing rule, B = an invariant; d2 / d3: A and B = the two changing rules
+    const [attrA, attrB] = [...changing, ...invariants];
+    const [wrongA, wrongB] = [wrongFor(attrA), wrongFor(attrB)];
+    const options = [key, make({ ...keySpec, ...wrongA }), make({ ...keySpec, ...wrongB }), make({ ...keySpec, ...wrongA, ...wrongB })];
+    const cells = Array.from({ length: 9 }, (_, i) => (i === missing ? null : make(specAt(i))));
     return {
         kind: 'matrix', board: { layout: 'grid', cells }, options,
         explanation: `${says.map(s => `${s}.`).join(' ')} לכן חסר ${label(key)}.`,

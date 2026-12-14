@@ -79,7 +79,7 @@ const ATTRS: readonly Attr[] = ['shape', 'color', 'fill', 'size', 'rot', 'count'
 export interface MatrixVerdict {
     /** Options that break no active rule (a sound item has exactly one: the key). */
     readonly defensible: number[];
-    /** Per option, on how many attributes it breaks an active rule (key 0, each distractor 1). */
+    /** Per option, on how many attributes it breaks an active rule (key 0; balanced 2×2 option set: distractors 1, 1 and 2). */
     readonly brokenCounts: number[];
     /** How many full figures fit every active rule in the "?" cell (a sound grid has exactly 1). */
     readonly completions: number;
@@ -89,6 +89,7 @@ export interface MatrixVerdict {
 
 export function evalMatrixV2(board: FigureBoard, options: readonly Figure[]): MatrixVerdict {
     const missing = board.cells.indexOf(null);
+    if (missing < 0) throw new Error('Matrix board has no missing cell');
     const cells = board.cells.map(c => (c ? canon(c) : null));
     const opts = options.map(canon);
     const broken = opts.map(() => 0);

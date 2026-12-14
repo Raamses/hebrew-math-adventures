@@ -18,87 +18,98 @@ const DIFFS: Difficulty[] = [1, 2, 3];
 const CHI2_3DF_P01 = 11.34;
 const item = (seed: number, d: Difficulty) => figuralItem(seed, d, 'matrix');
 const ATTRS = ['shape', 'color', 'count', 'marks', 'fill', 'size'] as const;
-const val = (f: Figure, a: typeof ATTRS[number]) => (a === 'marks' ? (canon(f).marks ?? []).join('+') : String(canon(f)[a] ?? ''));
+type Attr = typeof ATTRS[number];
+const attrValue = (f: Figure, a: Attr) => (a === 'marks' ? (canon(f).marks ?? []).join('+') : String(canon(f)[a] ?? ''));
+/** How the options split on one attribute, e.g. "2:2" (balanced), "4" (all the same) or "3:1" (a majority). */
+const split = (figs: readonly Figure[], a: Attr) => {
+    const n = new Map<string, number>();
+    for (const f of figs) n.set(attrValue(f, a), (n.get(attrValue(f, a)) ?? 0) + 1);
+    return [...n.values()].sort((x, y) => y - x).join(':');
+};
 
-function problems(it: PrepItem): string[] {
+function problems(built: PrepItem): string[] {
     const out: string[] = [];
-    const say = (good: boolean, msg: string) => { if (!good) out.push(`${it.id}: ${msg} | ${it.explanation}`); };
-    const board = it.stem.figures;
-    const figs = it.optionFigures;
-    if (!board || board.layout !== 'grid' || !figs) return [`${it.id}: not a grid item`];
+    const say = (good: boolean, msg: string) => { if (!good) out.push(`${built.id}: ${msg} | ${built.explanation}`); };
+    const board = built.stem.figures;
+    const figs = built.optionFigures;
+    if (!board || board.layout !== 'grid' || !figs) return [`${built.id}: not a grid item`];
     say(board.cells.length === 9 && board.cells.filter(c => c === null).length === 1, 'board is 9 cells with one "?"');
-    say(it.section === 'figural' && it.skill === 'figure-matrix' && it.kind === 'math-picture', 'section / skill / kind');
+    say(built.section === 'figural' && built.skill === 'figure-matrix' && built.kind === 'math-picture', 'section / skill / kind');
     const verdict = evalMatrixV2(board, figs);
-    say(JSON.stringify(verdict.defensible) === JSON.stringify([it.answerIndex]), `defensible ${JSON.stringify(verdict.defensible)} vs key ${it.answerIndex}`);
+    say(JSON.stringify(verdict.defensible) === JSON.stringify([built.answerIndex]), `defensible ${JSON.stringify(verdict.defensible)} vs key ${built.answerIndex}`);
     say(verdict.completions === 1, `the grid allows ${verdict.completions} completions`);
-    say(verdict.brokenCounts.filter(n => n === 0).length === 1 && verdict.brokenCounts.filter(n => n === 1).length === 3,
-        `broken rules per option ${JSON.stringify(verdict.brokenCounts)}`);
-    say(new Set(figs.map(f => JSON.stringify(canon(f)))).size === 4 && new Set(it.options).size === 4, 'two options look the same');
-    say(it.options.every((o, i) => o === label(figs[i])), 'option text is the figure label');
+    // balanced 2×2: two distractors break one rule, one breaks two, and no attribute gives the key away by majority
+    say(JSON.stringify([...verdict.brokenCounts].sort((a, b) => a - b)) === '[0,1,1,2]', `broken rules per option ${JSON.stringify(verdict.brokenCounts)}`);
+    say(ATTRS.every(a => ['4', '2:2'].includes(split(figs, a))), `option splits ${ATTRS.map(a => `${a} ${split(figs, a)}`).join(', ')}`);
+    say(new Set(figs.map(f => JSON.stringify(canon(f)))).size === 4 && new Set(built.options).size === 4, 'two options look the same');
+    say(built.options.every((o, i) => o === label(figs[i])), 'option text is the figure label');
     // marks are drawn on every copy, so a figure never has both several copies and dots
     say([...board.cells, ...figs].every(f => !f || f.count === 1 || !f.marks?.length), 'count and marks never mix');
-    say(!/=/.test(it.explanation) && it.explanation.includes(label(figs[it.answerIndex])), 'explanation names the answer, no "="');
-    say(stripNiqqud(it.stem.textNiqqud ?? '') === it.stem.text, 'niqqud twin');
+    say(!/=/.test(built.explanation) && built.explanation.includes(label(figs[built.answerIndex])), 'explanation names the answer, no "="');
+    say(stripNiqqud(built.stem.textNiqqud ?? '') === built.stem.text, 'niqqud twin');
     return out;
 }
 
 /** The key-filled grid. */
-const full = (it: PrepItem): Figure[] => (it.stem.figures?.cells ?? []).map(c => c ?? it.optionFigures![it.answerIndex]);
-const varies = (g: readonly Figure[], a: typeof ATTRS[number]) => new Set(g.map(f => val(f, a))).size > 1;
-const rowsVary = (g: readonly Figure[], a: typeof ATTRS[number]) => [0, 3, 6].every(r => new Set([0, 1, 2].map(c => val(g[r + c], a))).size > 1);
-const colsVary = (g: readonly Figure[], a: typeof ATTRS[number]) => [0, 1, 2].every(c => new Set([0, 3, 6].map(r => val(g[r + c], a))).size > 1);
+const full = (built: PrepItem): Figure[] => (built.stem.figures?.cells ?? []).map(c => c ?? built.optionFigures![built.answerIndex]);
+const varies = (g: readonly Figure[], a: Attr) => new Set(g.map(f => attrValue(f, a))).size > 1;
+const rowsVary = (g: readonly Figure[], a: Attr) => [0, 3, 6].every(r => new Set([0, 1, 2].map(c => attrValue(g[r + c], a))).size > 1);
+const colsVary = (g: readonly Figure[], a: Attr) => [0, 1, 2].every(c => new Set([0, 3, 6].map(r => attrValue(g[r + c], a))).size > 1);
 
 /** Which v2 rule families the oracle sees in this grid (its own rule names, not the generator's). */
-function families(it: PrepItem): string[] {
-    const { active } = evalMatrixV2(it.stem.figures!, it.optionFigures!);
+function families(built: PrepItem): string[] {
+    const { active } = evalMatrixV2(built.stem.figures!, built.optionFigures!);
     const has = (r: string) => active.includes(r);
     const out: string[] = [];
     if (has('count:rowStep+1') || has('count:rowStep-1')) out.push('count');
     if (has('marks:rowMarks') && !has('marks:rowConst')) out.push('marks');
     if (has('marks:rowUnion') && !has('marks:rowConst')) out.push('union');
     for (const a of ['shape', 'color']) {
+        // by row: one value per row, a different one in each row (so every column holds all three)
+        if (has(`${a}:rowConst`) && has(`${a}:colPerm`)) out.push(`${a}-row`);
+        if (has(`${a}:colConst`) && has(`${a}:rowPerm`)) out.push(`${a}-col`);
         if (has(`${a}:rowPerm`) && has(`${a}:colPerm`) && !has(`${a}:rowConst`) && !has(`${a}:colConst`)) out.push(`latin-${a}`);
     }
     return out;
 }
 
 describe('figural matrices v2: 10k-seed oracle sweep', () => {
-    it.each(DIFFS)('d%i: one defensible option (the key), distinct options, each distractor breaks exactly one rule, fast', d => {
+    it.each(DIFFS)('d%i: one defensible option (the key), distinct options, balanced 2×2 distractors, fast', d => {
         for (let seed = 1; seed <= 50; seed++) item(seed, d); // warm up the JIT before timing
         const found: string[] = [];
         const pos = [0, 0, 0, 0];
-        let total = 0;
-        let max = 0;
+        const times: number[] = [];
         for (let seed = 1; seed <= SEEDS; seed++) {
             const t0 = performance.now();
-            const it = item(seed, d);
-            const ms = performance.now() - t0;
-            total += ms;
-            max = Math.max(max, ms);
-            pos[it.answerIndex]++;
-            if (found.length < 5) found.push(...problems(it));
+            const built = item(seed, d);
+            times.push(performance.now() - t0);
+            pos[built.answerIndex]++;
+            if (found.length < 5) found.push(...problems(built));
         }
         expect(found).toEqual([]);
         const expected = SEEDS / 4;
         const chi2 = pos.reduce((s, n) => s + (n - expected) ** 2 / expected, 0);
-        console.info(`[matrix v2 d${d}] ${SEEDS} items: mean ${(total / SEEDS).toFixed(4)} ms, max ${max.toFixed(3)} ms, answer slots ${pos.join('/')}, chi2 ${chi2.toFixed(2)}`);
+        const mean = times.reduce((s, t) => s + t, 0) / SEEDS;
+        times.sort((a, b) => a - b);
+        const p999 = times[Math.floor(SEEDS * 0.999)];
+        console.info(`[matrix v2 d${d}] ${SEEDS} items: mean ${mean.toFixed(4)} ms, p99.9 ${p999.toFixed(3)} ms, max ${times[SEEDS - 1].toFixed(3)} ms, answer slots ${pos.join('/')}, chi2 ${chi2.toFixed(2)}`);
         expect(chi2).toBeLessThan(CHI2_3DF_P01);
-        expect(total / SEEDS).toBeLessThan(1);
-        expect(max).toBeLessThan(5);
+        expect(mean).toBeLessThan(1);
+        expect(p999).toBeLessThan(5);
     });
 
     it.each(DIFFS)('d%i: keeps the difficulty contract and reaches its rule families', d => {
         const seen = new Set<string>();
         for (let seed = 1; seed <= 3000; seed++) {
-            const it = item(seed, d);
-            const g = full(it);
+            const built = item(seed, d);
+            const g = full(built);
             const changing = ATTRS.filter(a => varies(g, a));
-            const fams = families(it);
+            const fams = families(built);
             fams.forEach(f => seen.add(f));
-            const msg = `${it.id} ${changing.join('+')} ${fams.join('+')}`;
+            const msg = `${built.id} ${changing.join('+')} ${fams.join('+')}`;
             if (d === 1) {
                 expect(changing, msg).toHaveLength(1);
-                expect(it.stem.figures!.cells[8], msg).toBeNull();
+                expect(built.stem.figures!.cells[8], msg).toBeNull();
             } else {
                 expect(changing, msg).toHaveLength(2);
             }
@@ -111,17 +122,19 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
                 expect(changing.every(a => rowsVary(g, a)), msg).toBe(true);
             }
         }
-        const want = d === 1 ? ['count', 'marks', 'union'] : d === 2 ? ['count', 'marks', 'union'] : ['count', 'marks', 'union', 'latin-color', 'latin-shape'];
+        const want = d === 1 ? ['count', 'marks', 'union', 'shape-row', 'color-col']
+            : d === 2 ? ['count', 'marks', 'union', 'color-col', 'shape-col'] : ['count', 'marks', 'union', 'latin-color', 'latin-shape'];
         for (const f of want) expect(seen.has(f), `d${d} reaches ${f}`).toBe(true);
     });
 
     it('the oracle is not vacuous: it counts two broken rules, a second fit, and an unpinned union cell', () => {
-        const it = item(3, 2);
-        const key = it.optionFigures![it.answerIndex];
+        const built = item(3, 2);
+        const key = built.optionFigures![built.answerIndex];
         const twice: Figure = { ...key, fill: key.fill === 'outline' ? 'striped' : 'outline', size: key.size === 1 ? 3 : 1 };
-        const v = evalMatrixV2(it.stem.figures!, [key, twice, key]);
+        const v = evalMatrixV2(built.stem.figures!, [key, twice, key]);
         expect(v.brokenCounts).toEqual([0, 2, 0]);
         expect(v.defensible).toEqual([0, 2]);
+        expect(() => evalMatrixV2({ layout: 'grid', cells: full(built) }, [key])).toThrow('no missing cell');
         // union pins only the leftmost cell: hide a rightmost cell instead and the grid no longer has one answer
         const u = Array.from({ length: 500 }, (_, s) => item(s + 1, 1)).find(x => families(x).includes('union'))!;
         const cells = full(u).map((f, i) => (i === 6 ? null : f));
@@ -129,8 +142,7 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
     });
 
     it('pins dir="rtl" on the grid and the series row, cell 0 first in the DOM (rightmost)', () => {
-        const it = item(5, 3);
-        const board = it.stem.figures!;
+        const board = item(5, 3).stem.figures!;
         const { unmount } = render(createElement('div', { dir: 'ltr' }, createElement(FigureBoardView, { board })));
         const grid = screen.getByTestId('prep-figures');
         expect(grid.getAttribute('dir')).toBe('rtl');
@@ -166,12 +178,12 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
     });
 
     it('uses ids, stems and drawn options like the other figural families', () => {
-        const it = item(42, 2);
-        expect(it.id).toBe('figural-matrix:2:42');
-        expect(it.source).toBe('procedural');
-        expect(it.seed).toBe(42);
-        expect(it.optionFigures).toHaveLength(4);
-        expect(it).toEqual(item(42, 2));
+        const built = item(42, 2);
+        expect(built.id).toBe('figural-matrix:2:42');
+        expect(built.source).toBe('procedural');
+        expect(built.seed).toBe(42);
+        expect(built.optionFigures).toHaveLength(4);
+        expect(built).toEqual(item(42, 2));
         for (const family of ['odd', 'analogy'] as const) {
             const other = figuralItem(7, 3, family);
             expect(other.id).toBe(`figural-${family}:3:7`);

@@ -5,9 +5,16 @@ import { label, sortMarks } from '../engine/figures';
 import { figureTransform, PATH } from '../engine/figurePaths';
 import { cn } from '@/lib/utils';
 
-/** Colour-blind-friendlier saturated fills; shape always differs too, so colour is never the only cue. */
+/**
+ * Colour-blind-friendlier saturated fills. Stage-A puzzles always change the shape too, but v2 colour rules
+ * (figureGrid2.ts) can vary colour alone, so the Hebrew label (the accessible name) always names the colour.
+ */
 const FILL: Readonly<Record<FigColor, string>> = {
     red: '#e11d48', blue: '#2563eb', green: '#16a34a', yellow: '#eab308', purple: '#9333ea',
+};
+/** Darker strokes for `outline` (no fill to carry the colour): each above 3:1 against the slate-50 cell (#f8fafc). */
+const OUTLINE_STROKE: Readonly<Record<FigColor, string>> = {
+    red: '#be123c', blue: '#1d4ed8', green: '#15803d', yellow: '#b45309', purple: '#7e22ce',
 };
 
 /** Dot centres on the physical sides of the 40×40 cell (SVG coordinates ignore dir="rtl", so right stays right). */
@@ -16,28 +23,34 @@ const MARK_AT: Readonly<Record<MarkSide, readonly [number, number]>> = {
 };
 
 /**
- * One copy of the figure. `outline` = no fill and a thicker stroke in the figure's colour; `striped` = diagonal
- * stripes in its colour (a pattern per glyph, id from useId so two glyphs never share or clash); marks = dark
- * dots with a white ring on the cell frame, drawn after the shape (outside its transform) so they never turn.
+ * One copy of the figure. `outline` = no fill and a thick darker stroke in the figure's colour; its width is in
+ * screen pixels (`vectorEffect` sits on the shape itself, since it is not inherited from the `<g>`), so a small or
+ * a 3-copy figure keeps a readable ring instead of shrinking with SCALE. `striped` = wide diagonal stripes in its
+ * colour (a pattern per glyph, id from useId so two glyphs never share or clash); marks = dark dots with a white
+ * ring on the cell frame, drawn after the shape (outside its transform) so they never turn.
  */
 function Glyph({ fig, px }: { readonly fig: Figure; readonly px: number }) {
     const patternId = `prep-stripes-${useId().replace(/[^\w-]/g, '')}`;
     const fill = fig.fill ?? 'solid';
+    const outline = fill === 'outline';
     const color = FILL[fig.color];
-    const paint = fill === 'outline' ? 'none' : fill === 'striped' ? `url(#${patternId})` : color;
+    const paint = outline ? 'none' : fill === 'striped' ? `url(#${patternId})` : color;
+    const vectorEffect = outline ? 'non-scaling-stroke' : undefined;
     return (
         <svg viewBox="0 0 40 40" width={px} height={px} aria-hidden="true" className="shrink-0">
             {fill === 'striped' && (
                 <defs>
-                    <pattern id={patternId} patternUnits="userSpaceOnUse" width={5} height={5} patternTransform="rotate(45)">
-                        <rect width={5} height={5} fill="#ffffff" />
-                        <rect width={2.5} height={5} fill={color} />
+                    <pattern id={patternId} patternUnits="userSpaceOnUse" width={8} height={8} patternTransform="rotate(45)">
+                        <rect width={8} height={8} fill="#ffffff" />
+                        <rect width={4} height={8} fill={color} />
                     </pattern>
                 </defs>
             )}
-            <g transform={figureTransform(fig)} fill={paint} stroke={fill === 'outline' ? color : '#1e293b'}
-                strokeWidth={fill === 'outline' ? 3.5 : 1.2} strokeLinejoin="round">
-                {fig.shape === 'circle' ? <circle cx={20} cy={20} r={16} /> : <path d={PATH[fig.shape]} />}
+            <g transform={figureTransform(fig)} fill={paint} stroke={outline ? OUTLINE_STROKE[fig.color] : '#1e293b'}
+                strokeWidth={outline ? 3.5 : 1.2} strokeLinejoin="round">
+                {fig.shape === 'circle'
+                    ? <circle cx={20} cy={20} r={16} vectorEffect={vectorEffect} />
+                    : <path d={PATH[fig.shape]} vectorEffect={vectorEffect} />}
             </g>
             {sortMarks(fig.marks).map(side => (
                 <circle key={side} data-mark={side} cx={MARK_AT[side][0]} cy={MARK_AT[side][1]} r={3}

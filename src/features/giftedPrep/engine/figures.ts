@@ -97,13 +97,14 @@ const MARK_HE: Readonly<Record<MarkSide, string>> = { top: 'למעלה', right: 
 export const sideName = (s: MarkSide) => MARK_HE[s];
 
 /** "עם נקודה למעלה" / "עם נקודות למעלה, מימין ולמטה" (sides in MARK_SIDES order). */
-export function marksName(marks: readonly MarkSide[]): string {
+function marksName(marks: readonly MarkSide[]): string {
     const sides = sortMarks(marks).map(s => MARK_HE[s]);
     if (sides.length === 0) return 'בלי נקודות';
     if (sides.length === 1) return `עם נקודה ${sides[0]}`;
     return `עם נקודות ${sides.slice(0, -1).join(', ')} ו${sides[sides.length - 1]}`;
 }
-export const fillName = (fill: FigFill, plural = false) => (fill === 'solid' ? (plural ? 'מלאים' : 'מלא') : FILL_HE[fill][plural ? 1 : 0]);
+/** canon drops a solid fill, so only the drawn fills are ever named. */
+const fillName = (fill: Exclude<FigFill, 'solid'>, plural = false) => FILL_HE[fill][plural ? 1 : 0];
 
 /**
  * "משולש כחול גדול שמצביע ימינה" / "3 עיגולים אדומים קטנים" / "דגל ירוק בינוני שמצביע למעלה והבד ימינה" /
@@ -113,7 +114,7 @@ export const fillName = (fill: FigFill, plural = false) => (fill === 'solid' ? (
 export function label(fig: Figure): string {
     const f = canon(fig);
     const many = f.count > 1;
-    const filled = f.fill ? ` ${fillName(f.fill, many)}` : '';
+    const filled = f.fill && f.fill !== 'solid' ? ` ${fillName(f.fill, many)}` : '';
     const base = `${many ? `${f.count} ` : ''}${shapeName(f.shape, many)} ${colorName(f.color, many)} ${sizeName(f.size, many)}${filled}`;
     const dots = f.marks ? ` ${marksName(f.marks)}` : '';
     if (!POINTING.includes(f.shape)) return `${base}${dots}`;
