@@ -10,6 +10,7 @@ import { compareItem } from '../engine/mathCompare';
 import { pyramidItem } from '../engine/mathReasoning2';
 import { triangleItem } from '../engine/mathReasoning4';
 import { pickOptions } from '../engine/niqqud';
+import { ANALOGY_ITEMS, READING_PASSAGES } from '../engine/bank';
 import type { PrepItem } from '../types';
 
 const wrapper = ({ children }: { children: ReactNode }) => <PrepProgressProvider profileId="kid">{children}</PrepProgressProvider>;
@@ -88,20 +89,21 @@ describe('buildReadAloudText', () => {
     });
 
     it('number-picture item: icons spoken as Hebrew nouns, operators spoken', () => {
-        const text = spoken(numberPictureItem(7, 2));
-        expect(text).toMatch(/תפוח|בננה|כוכב|דג|בלון|תות|כדור|פרח/);
+        const p = numberPictureItem(7, 2); const text = spoken(p);
+        expect(text.match(/תפוח|בננה|כוכב|דג|בלון|תות|כדור|פרח/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+        for (const l of p.stem.pictureLines ?? []) expect(text).toContain(`שווה ${l.split('=')[1].trim()}`);
         expect(text).not.toMatch(/🍎|🍌|⭐|🐟|🎈|🍓|⚽|🌸/u);
-        expect(text).toContain('שווה');
     });
 
-    it('options with operators are spoken (compare item)', () => {
+    it('options with operators are spoken (compare item); "?" options stay intact', () => {
         const text = spoken(compareItem(7, 2));
-        expect(text).toMatch(/ועוד|פחות/);
-        expect(text).not.toMatch(/[+−]/);
+        expect(text).toMatch(/ועוד|פחות/); expect(text).not.toMatch(/[+\-−]/);
+        const q = READING_PASSAGES.flatMap(p => p.questions).find(x => x.options.some(o => o.includes('?')))!, oq = q.options.find(o => o.includes('?'))!;
+        expect(buildReadAloudText({ text: q.stem }, q.options, false)).toContain(oq);
     });
 
     it('analogy "::" stem speaks symbols; ordinary "?" stems are left alone', () => {
-        const a = buildReadAloudText({ text: 'עיפרון : לכתוב :: מכחול : ?' }, ['x'], false);
+        const a = buildReadAloudText({ text: ANALOGY_ITEMS[0].stem }, ANALOGY_ITEMS[0].options, false);
         for (const w of ['לעומת', 'כמו']) expect(a).toContain(w);
         expect(a.split('\n')[0]).toMatch(/כמה$/);
         expect(buildReadAloudText({ text: 'שאלה?' }, ['x'], false)).toBe('שאלה?\nא. x');

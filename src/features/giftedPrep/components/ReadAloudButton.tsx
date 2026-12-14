@@ -61,6 +61,7 @@ function speakIcons(s: string): string {
 }
 
 const brick = (c: string) => (c === '' ? 'ריק' : c === '?' ? 'כמה' : c);
+const speakOption = (o: string) => (/[+\-−×÷=]/.test(o) || o.includes('::') ? speakSymbols(o) : o);
 
 /** Speech text: passage, question, equation/puzzle parts, then each option behind its Hebrew letter. Stays on the device. */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -80,7 +81,7 @@ export function buildReadAloudText(stem: PrepStem, options: readonly string[], n
         ...(stem.pyramid ?? []).map(row => row.map(brick).join(', ')),
         stem.triangle ? stem.triangle.map(brick).join(', ') : '',
     ];
-    const lines = options.map((o, i) => `${OPTION_LABELS[i] ?? String(i + 1)}. ${speakSymbols(o)}`);
+    const lines = options.map((o, i) => `${OPTION_LABELS[i] ?? String(i + 1)}. ${speakOption(o)}`);
     return [...parts, ...lines].filter(Boolean).join('\n');
 }
 
