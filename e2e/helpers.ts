@@ -227,6 +227,8 @@ export async function readInstructionText(page: Page): Promise<string> {
 // (src/__tests__/wordProblemAnswerParser.test.ts); re-exported to keep existing import sites working.
 export { parseWordProblemAnswer } from './wordProblemParser';
 import { parseWordProblemAnswer } from './wordProblemParser';
+export { solveSeriesSlots } from './seriesSolver';
+import { solveSeriesSlots } from './seriesSolver';
 
 function parseAnswer(text: string): number | null {
   const bodyText = text.replace(/[⁦⁧⁨⁩]/g, '');
@@ -552,7 +554,35 @@ export async function solveCurrentProblem(page: Page): Promise<boolean> {
     const mathCard = page.locator('.max-w-md.bg-white.rounded-3xl').first();
     const seriesContainer = mathCard.locator('div[dir="ltr"]').first();
     if (await seriesContainer.count() > 0) {
-      // Get all divs within the series container and extract unique numbers
+      // Positional solve: SeriesView renders one direct-child div per slot; the slot holding the
+      // input is the missing one (it may be at ANY index, not just the end).
+      const slotDivs = seriesContainer.locator(':scope > div');
+      const slotCount = await slotDivs.count();
+      const slots: (number | null)[] = [];
+      let targetIndex = -1;
+      for (let i = 0; i < slotCount; i++) {
+        const slot = slotDivs.nth(i);
+        if (await slot.locator('input, [data-testid="math-input"]').count() > 0) {
+          targetIndex = i;
+          slots.push(null);
+          continue;
+        }
+        const txt = ((await slot.textContent()) ?? '').trim();
+        slots.push(/^-?\d+$/.test(txt) ? parseInt(txt, 10) : NaN);
+      }
+      if (slots.length >= 3 && targetIndex >= 0) {
+        const solved = solveSeriesSlots(slots, targetIndex);
+        if (solved !== null) {
+          await input.fill(String(solved));
+          await page.waitForTimeout(200);
+          const submitBtn = page.locator('[data-testid="math-submit"]').first();
+          if (await submitBtn.count() > 0) await submitBtn.click();
+          else await page.keyboard.press('Enter');
+          return true;
+        }
+      }
+
+      // Fallback: get all divs within the series container and extract unique numbers
       const allDivs = seriesContainer.locator('div');
       const allDivCount = await allDivs.count();
       const rawNumbers: number[] = [];
