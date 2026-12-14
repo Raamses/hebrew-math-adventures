@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ItemStem } from '../components/ItemStem';
+import { buildReadAloudText } from '../components/ReadAloudButton';
+import { questionText } from '../engine/mistakeDetails';
 import { numberSeriesV2Item, SERIES_MAX } from '../engine/numberSeries';
 import { buildQuant, itemNumbers, stemKey } from '../engine/sections';
 import { stripNiqqud } from '../engine/niqqud';
@@ -77,6 +79,19 @@ describe('numberSeriesV2Item sweep (ADR §6)', () => {
         });
     }
 
+    it('d1: no distractor repeats a shown term, and key - 1 and key + 1 are never both options', () => {
+        const problems: string[] = [];
+        for (let seed = 1; seed <= SEEDS; seed++) {
+            const item = numberSeriesV2Item(seed, 1);
+            const shown = shownOf(item), key = keyOf(item);
+            const wrong = item.options.filter((_, i) => i !== item.answerIndex).map(Number);
+            if (wrong.some(w => shown.includes(w))) problems.push(`${item.id}: distractor in shown ${shown.join(',')}`);
+            if (wrong.includes(key - 1) && wrong.includes(key + 1)) problems.push(`${item.id}: both ${key - 1} and ${key + 1}`);
+            if (problems.length >= 20) break;
+        }
+        expect(problems).toEqual([]);
+    });
+
     it('is not vacuous: a second valid continuation in a distractor slot is rejected', () => {
         for (const d of [1, 2, 3] as const) {
             const item = numberSeriesV2Item(11, d);
@@ -122,6 +137,15 @@ describe('buildQuant series slots and the repetition guard (ADR §2, §4)', () =
         const twin: PrepItem = { ...item, stem: { ...item.stem, series: other.stem.series } };
         expect(stemKey(twin)).not.toBe(stemKey(item));
     });
+
+    it('the parent mistake view and read-aloud carry the series terms, "?" spoken as כמה', () => {
+        const item = numberSeriesV2Item(5, 2);
+        const shown = shownOf(item).map(String);
+        expect(questionText(item)).toBe([...shown, '?'].join(', '));
+        const lines = buildReadAloudText(item.stem, item.options, false).split('\n');
+        // one line with every shown term in order, then the asked one
+        expect(lines).toContain([...shown, 'כמה'].join(', '));
+    });
 });
 
 describe('series row (RTL, ADR §4)', () => {
@@ -137,8 +161,11 @@ describe('series row (RTL, ADR §4)', () => {
         const chips = Array.from(row.children);
         expect(chips).toHaveLength(series.length);
         expect(chips[0].textContent).toBe(series[0]);
-        expect(chips.at(-1)?.textContent).toBe('?');
-        expect(chips.map(c => c.textContent)).toEqual([...series]);
+        // '?' is drawn for the eye and named in Hebrew for screen readers
+        const ask = chips.at(-1);
+        expect(ask?.querySelector('[aria-hidden="true"]')?.textContent).toBe('?');
+        expect(ask?.querySelector('.sr-only')?.textContent).toBe('סימן שאלה');
+        expect(chips.slice(0, -1).map(c => c.textContent)).toEqual(series.slice(0, -1));
         for (const c of chips) {
             expect(c.getAttribute('dir')).toBe('ltr');
             expect(c.classList.contains('unicode-bidi-isolate')).toBe(true);

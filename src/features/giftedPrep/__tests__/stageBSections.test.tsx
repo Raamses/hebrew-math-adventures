@@ -99,7 +99,8 @@ describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
         // 'odd-one-out' -> math-odd-one-out (F2.2: the reviewed mix, no series from the number-sense slot).
         // Verified seed-7 LEARN_COUNT=12 layout:
         // 0 sequence, 1 exercise, 2 word, 3 picture, 4 odd-one-out, 5 sequence,
-        // 6 missing (math-missing), 7 word (story), 8 parity, 9 pyramid,
+        // 6 missing (math-missing), 7 word (story), 8 parity, 9 pyramid (B4: a v2 series shows up to 8 numbers,
+        // so the last-3 repetition guard redraws reasoning more often and seed 7 now lands on parity/pyramid),
         // 10 = slot 0 again (sequence), 11 = slot 1 again (exercise).
         const twelve = buildQuant(mulberry32(7), LEARN_COUNT, noSeen);
         expect(twelve).toHaveLength(LEARN_COUNT);

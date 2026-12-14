@@ -16,6 +16,7 @@ export function questionText(item: PrepItem): string {
         ?? (item.stem.pictureLines && item.stem.pictureLines.length > 0 ? item.stem.pictureLines.join(' · ') : undefined)
         ?? (item.stem.pyramid ? pyramidText(item.stem.pyramid) : undefined)
         ?? (item.stem.triangle?.some(c => c) ? triangleText(item.stem.triangle) : undefined)
+        ?? (item.stem.series?.length ? item.stem.series.join(', ') : undefined)
         ?? item.stem.text
         ?? item.id;
     return raw.length > MAX_QUESTION_CHARS ? `${raw.slice(0, MAX_QUESTION_CHARS - 1)}…` : raw;

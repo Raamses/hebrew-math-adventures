@@ -34,7 +34,7 @@ tags: [roadmap, current, work]
 - In flight:
   - **B4** quant number series v2 (`feat/hma-sb-b4-quant-series-v2`): `engine/numberSeries.ts` `numberSeriesV2Item` (d1 constant step 0–100; d2 interleaved two series, 7 shown terms, 0–100; d3 interleaved with bigger and mostly opposite steps, 0–200), new `PrepStem.series` drawn by `ItemStem`'s RTL chip row (each term an LTR isolate, ADR §4), both `buildQuant` series slots switched from v1 `sequenceItem`, repetition guard (`itemNumbers`, `stemKey`) reads `stem.series`. Brute-force oracle (constStep / altTwoStep / secondDiff / interleaved) over 3,000 seeds × 3 difficulties in `numberSeries.test.tsx`. Stage-A `math-sequence` (`mathPatterns.ts`) unchanged.
   - **B5b** Stage-B mock end report (`MockResultsB.tsx`) and wiring, on top of B5a (#341).
-  - Follow-ups for B4 (not in its file scope): `mistakeDetails.ts` question text and `ReadAloudButton` speech do not yet read `stem.series`, so the parent mistake view and read-aloud get only "איזה מספר בא אחר כך?" without the numbers.
+  - B4 fix round 1: `mistakeDetails.ts` (`questionText`) and `ReadAloudButton` (`buildReadAloudText`) now read `stem.series`, so the parent mistake view and read-aloud carry the numbers (read-aloud says "כמה" for "?"). d1 distractors never repeat a shown term and never offer both key − 1 and key + 1. Series chips shrink below `sm` so a row of 8 fits on 375px.
 
 ## Active Plan
 - [[plans/game-ideation-2026-08-23]] — comprehensive feature plan from ideation session (P0/P1/P2 priorities)

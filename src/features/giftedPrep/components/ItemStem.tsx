@@ -1,4 +1,5 @@
 import { BookOpen } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { PrepStem } from '../types';
 import { pickText } from '../engine/niqqud';
 import { BidiText } from './BidiText';
@@ -69,12 +70,14 @@ function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
                 <span
                     key={i}
                     dir="ltr"
-                    aria-label={term === '?' ? 'סימן שאלה' : term}
-                    className={term === '?'
-                        ? 'unicode-bidi-isolate font-rubik min-w-[44px] h-11 px-2.5 rounded-xl border-2 flex items-center justify-center text-xl border-indigo-500 bg-indigo-50 text-indigo-700 font-black'
-                        : 'unicode-bidi-isolate font-rubik min-w-[44px] h-11 px-2.5 rounded-xl border-2 flex items-center justify-center text-xl font-bold border-slate-200 bg-slate-50 text-slate-800'}
+                    className={cn(
+                        // below sm the chips shrink so a d2/d3 row of 8 fits one 375px line
+                        'unicode-bidi-isolate font-rubik rounded-xl border-2 flex items-center justify-center',
+                        'min-w-[34px] h-9 px-1.5 text-base sm:min-w-[44px] sm:h-11 sm:px-2.5 sm:text-xl',
+                        term === '?' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-black' : 'border-slate-200 bg-slate-50 text-slate-800 font-bold',
+                    )}
                 >
-                    {term}
+                    {term === '?' ? <><span aria-hidden="true">?</span><span className="sr-only">סימן שאלה</span></> : term}
                 </span>
             ))}
         </div>

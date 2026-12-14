@@ -34,14 +34,27 @@ const stepEquation = (from: number, d: number): string => ltr(`${from} ${d > 0 ?
 /** Each number its own LTR run, joined in the RTL flow, so the list reads right to left like the row. */
 const numberList = (ns: readonly number[]): string => ns.map(n => ltr(String(n))).join(', ');
 
-/** Three distinct wrong answers in 0..max: the given slips first, then near numbers. */
-function pickDistractors(key: number, max: number, slips: readonly number[]): number[] {
+/** key ± 1, key ± 2, ... out to the edges of 0..max. */
+function* outward(key: number, max: number): Generator<number> {
+    for (let k = 1; k <= max; k++) { yield key + k; yield key - k; }
+}
+
+/**
+ * Three distinct wrong answers in 0..max: the given slips first, then near numbers, then the nearest free ones,
+ * none of them in `avoid`. Only if 0..max has too few numbers outside `avoid` does it take one from `avoid`.
+ */
+function pickDistractors(key: number, max: number, slips: readonly number[], avoid: readonly number[]): number[] {
     const near = [3, -3, 4, -4, 5, -5, 6, -6, 10, -10].map(o => key + o);
     const out: number[] = [];
-    for (const c of [...slips, ...near]) {
-        if (out.length === 3) break;
-        if (Number.isInteger(c) && c >= 0 && c <= max && c !== key && !out.includes(c)) out.push(c);
-    }
+    const take = (pool: Iterable<number>, skip: readonly number[]) => {
+        for (const c of pool) {
+            if (out.length === 3) return;
+            if (Number.isInteger(c) && c >= 0 && c <= max && c !== key && !out.includes(c) && !skip.includes(c)) out.push(c);
+        }
+    };
+    take([...slips, ...near], avoid);
+    take(outward(key, max), avoid);
+    take(outward(key, max), []);
     return out;
 }
 
@@ -49,6 +62,8 @@ interface Built {
     readonly shown: readonly number[];
     readonly key: number;
     readonly slips: readonly number[];
+    /** Numbers no distractor may be (unless 0..max runs out). */
+    readonly avoid: readonly number[];
     readonly explanation: string;
 }
 
@@ -57,10 +72,13 @@ function constantStep(rng: Rng): Built {
     const d = signed(rng, 1, 9, randomSign(rng));
     const t = termsOf(startFor(rng, d, 6, max), d, 6);
     const shown = t.slice(0, 5), key = t[5], last = t[4];
+    const past = key + Math.sign(d);   // off by one, past the key (key - sign(d) is nearer `last`, often shown)
     return {
         shown, key,
-        // went the wrong way; off by one; one step too many; off by two
-        slips: [last - d, key + 1, key - 1, last + d + 1, key + 2, key - 2],
+        // one step too many; off by one; off by two; off by four
+        slips: [last + 2 * d, past, key + 2, key - 2, key + 4, key - 4],
+        // a shown term is no answer, and key ± 1 together would give the key away as the middle one
+        avoid: [...shown, key - Math.sign(d)],
         explanation: `בכל צעד ${stepWords(d)}: ${stepEquation(last, d)}. לכן המספר הבא הוא ${ltr(String(key))}.`,
     };
 }
@@ -84,7 +102,8 @@ function steps(rng: Rng, difficulty: 2 | 3): readonly [number, number] {
 
 function interleaved(rng: Rng, difficulty: 2 | 3): Built {
     const max = SERIES_MAX[difficulty];
-    for (;;) {
+    // equal neighbours are rare, so 500 draws never run out in practice; the cap only rules out a silent hang
+    for (let tries = 0; tries < 500; tries++) {
         const [dA, dB] = steps(rng, difficulty);
         const a = termsOf(startFor(rng, dA, 4, max), dA, 4);
         const b = termsOf(startFor(rng, dB, 4, max), dB, 4);
@@ -96,19 +115,21 @@ function interleaved(rng: Rng, difficulty: 2 | 3): Built {
             shown, key,
             // the other series' next term; A's step used on B; off by one; off by two
             slips: [a[3] + dA, b[2] + dA, key + 1, key - 1, key + 2, key - 2],
+            avoid: [],
             explanation: 'כאן שתי סדרות משולבות. '
                 + `במקומות האי־זוגיים (הראשון, השלישי...): ${numberList(a)}, בכל פעם ${stepWords(dA)}. `
                 + `ובמקומות הזוגיים (השני, הרביעי...): ${numberList(b.slice(0, 3))}, בכל פעם ${stepWords(dB)}. `
                 + `המספר הבא נמצא במקום זוגי: ${stepEquation(b[2], dB)}, ולכן התשובה היא ${ltr(String(key))}.`,
         };
     }
+    throw new Error(`numberSeries: no interleaved row without equal neighbours after 500 draws (d${difficulty})`);
 }
 
 /** One quant number-series v2 item (`math-sequence`, skill `number-pattern`); options[answerIndex] is the key. */
 export function numberSeriesV2Item(seed: number, difficulty: Difficulty): PrepItem {
     const rng = mulberry32(seed);
     const built = difficulty === 1 ? constantStep(rng) : interleaved(rng, difficulty);
-    const wrong = pickDistractors(built.key, SERIES_MAX[difficulty], built.slips);
+    const wrong = pickDistractors(built.key, SERIES_MAX[difficulty], built.slips, built.avoid);
     const { options, answerIndex } = shuffleOptions(rng, [built.key, ...wrong].map(String), 0);
     return {
         id: `quant-series:${difficulty}:${seed}`,
