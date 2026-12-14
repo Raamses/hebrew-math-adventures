@@ -74,7 +74,7 @@ describe('PrepHub Stage-B mock button', () => {
 
 describe('MockRoute track="stageB"', () => {
     beforeEach(() => { localStorage.clear(); logEvent.mockClear(); vi.useFakeTimers(); });
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => { vi.useRealTimers(); flags.noStageB = false; });
 
     it('intro → three sections, forward only → results with time used; stores one schema-v1 mock', () => {
         const [onAgain, onExit] = [vi.fn(), vi.fn()];
@@ -154,6 +154,16 @@ describe('MockRoute track="stageB"', () => {
         render(<MockRoute track="stageB" onAgain={vi.fn()} onExit={onExit} />, { wrapper });
         clicks('prep-mockb-back');
         expect(onExit).toHaveBeenCalledTimes(1);
+        expect(loadPrepProgress(KID).mocks).toHaveLength(0);
+    });
+
+    it('begin with no Stage-B content exits without opening a section or storing a mock', () => {
+        flags.noStageB = true;
+        const onExit = vi.fn();
+        render(<MockRoute track="stageB" onAgain={vi.fn()} onExit={onExit} />, { wrapper });
+        clicks('prep-mockb-begin');
+        expect(onExit).toHaveBeenCalledTimes(1);
+        none('prep-mockb-section');
         expect(loadPrepProgress(KID).mocks).toHaveLength(0);
     });
 

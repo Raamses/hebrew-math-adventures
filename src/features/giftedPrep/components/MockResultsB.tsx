@@ -1,19 +1,19 @@
+// Stage-B mock screens: exports both MockIntroB (before the mock) and MockResultsB (after it).
 import { Lightbulb, Timer } from 'lucide-react';
-import type { PrepSection } from '../types';
-import type { MockPartB } from '../engine/mockB';
+import type { MockPartB, StageBSection } from '../engine/mockB';
 import { SECTION_EMOJI } from '../engine/sections';
 import { mmss } from '../hooks/useCountdown';
 import { usePrepT } from '../hooks/usePrepT';
 import { BidiText } from './BidiText';
 
-const LRI = '⁦';
-const PDI = '⁩';
+const LRI = '\u{2066}';
+const PDI = '\u{2069}';
 const PRIMARY = 'rounded-2xl bg-indigo-600 text-white font-bold py-3 min-h-[52px]';
 const SECONDARY = 'rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold py-3 min-h-[52px]';
 
 /** One finished Stage-B section as the results screen shows it (time used is display-only, never stored). */
 export interface PartResultB {
-    readonly section: PrepSection;
+    readonly section: StageBSection;
     readonly answered: number;
     readonly correct: number;
     readonly total: number;
