@@ -50,6 +50,16 @@ function speakSymbols(s: string): string {
         .trim();
 }
 
+const ICON_NOUNS: Record<string, string> = {
+    '🍎': 'תפוח', '🍌': 'בננה', '⭐': 'כוכב', '🐟': 'דג', '🎈': 'בלון', '🍓': 'תות', '⚽': 'כדור', '🌸': 'פרח',
+};
+const ICON_RE = new RegExp(`[ \\t]*(${Object.keys(ICON_NOUNS).join('|')})\\uFE0F?[ \\t]*`, 'g');
+
+/** The closed picture-icon set (engine/pictures.ts) spoken as Hebrew nouns. */
+function speakIcons(s: string): string {
+    return s.replace(ICON_RE, (_, icon: string) => ` ${ICON_NOUNS[icon]} `).trim();
+}
+
 const brick = (c: string) => (c === '' ? 'ריק' : c === '?' ? 'כמה' : c);
 
 /** Speech text: passage, question, equation/puzzle parts, then each option behind its Hebrew letter. Stays on the device. */
@@ -59,15 +69,18 @@ export function buildReadAloudText(stem: PrepStem, options: readonly string[], n
     const passage = pass
         ? [pickText(niqqud, pass.title, pass.titleNiqqud), pickText(niqqud, pass.text, pass.textNiqqud)]
         : [];
+    const iconless = speakIcons(pickText(niqqud, stem.text ?? '', stem.textNiqqud));
+    // Only analogy stems ("a : b :: c : ?") need symbols spoken; plain questions keep their "?".
+    const stemText = iconless.includes('::') ? speakSymbols(iconless) : iconless;
     const parts = [
         ...passage,
-        pickText(niqqud, stem.text ?? '', stem.textNiqqud),
+        stemText,
         stem.equation ? speakSymbols(stem.equation) : '',
-        ...(stem.pictureLines ?? []).map(speakSymbols),
+        ...(stem.pictureLines ?? []).map(l => speakSymbols(speakIcons(l))),
         ...(stem.pyramid ?? []).map(row => row.map(brick).join(', ')),
         stem.triangle ? stem.triangle.map(brick).join(', ') : '',
     ];
-    const lines = options.map((o, i) => `${OPTION_LABELS[i] ?? String(i + 1)}. ${o}`);
+    const lines = options.map((o, i) => `${OPTION_LABELS[i] ?? String(i + 1)}. ${speakSymbols(o)}`);
     return [...parts, ...lines].filter(Boolean).join('\n');
 }
 
@@ -100,7 +113,7 @@ export function ReadAloudButton({ stem, options, niqqud, autoRead }: ReadAloudBu
         synth.speak(u);
     }, [text, voice]);
 
-    // Click: optimistic `speaking`, then onstart/onend/onerror keep it true. autoRead relies on onstart alone.
+    // Click sets speaking optimistically; onend/onerror clear it, and autoRead waits for onstart.
     const start = useCallback(() => {
         speak();
         setSpeaking(true);

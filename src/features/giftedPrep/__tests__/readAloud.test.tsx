@@ -6,13 +6,15 @@ import { emptyPrepProgress, loadPrepProgress, migratePrepProgress, savePrepProgr
 import { ReadAloudButton, buildReadAloudText } from '../components/ReadAloudButton';
 import { exerciseItem, missingItem } from '../engine/arithmetic';
 import { numberPictureItem } from '../engine/pictures';
+import { compareItem } from '../engine/mathCompare';
 import { pyramidItem } from '../engine/mathReasoning2';
 import { triangleItem } from '../engine/mathReasoning4';
 import { pickOptions } from '../engine/niqqud';
+import type { PrepItem } from '../types';
 
 const wrapper = ({ children }: { children: ReactNode }) => <PrepProgressProvider profileId="kid">{children}</PrepProgressProvider>;
 
-// Real generated items (not hand-written fixtures), so stem/option twins are authentic.
+const spoken = (i: PrepItem) => buildReadAloudText(i.stem, i.options, false);
 const item = exerciseItem(7, 2);
 const stem = item.stem;
 const options = pickOptions(false, item.options);
@@ -20,7 +22,6 @@ const [opA, opB] = (stem.equation ?? '').split(/\s[+-]\s/).map(s => s.replace(/\
 
 interface FakeUtterance { text: string; lang: string; voice: unknown }
 type Listener = () => void;
-
 function installSpeech(initial: { lang: string; name: string }[]) {
     let voices = initial;
     const listeners = new Set<Listener>();
@@ -32,10 +33,7 @@ function installSpeech(initial: { lang: string; name: string }[]) {
         removeEventListener: (_: string, l: Listener) => listeners.delete(l),
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true, writable: true });
-    class Utterance implements FakeUtterance {
-        text: string; lang = ''; voice: unknown = null;
-        constructor(text: string) { this.text = text; }
-    }
+    class Utterance implements FakeUtterance { text: string; lang = ''; voice: unknown = null; constructor(text: string) { this.text = text; } }
     vi.stubGlobal('SpeechSynthesisUtterance', Utterance);
     return {
         synth,
@@ -45,7 +43,6 @@ function installSpeech(initial: { lang: string; name: string }[]) {
 
 const HE = { lang: 'he-IL', name: 'Carmit' };
 const EN = { lang: 'en-US', name: 'Zira' };
-
 const seedReadAloud = (on: boolean) => savePrepProgress('kid', { ...emptyPrepProgress(), readAloud: on });
 const view = () => render(<ReadAloudButton stem={stem} options={options} niqqud={false} />, { wrapper });
 
@@ -53,10 +50,7 @@ describe('readAloud persistence', () => {
     beforeEach(() => localStorage.clear());
 
     it('save -> load round-trips true, false and absent (undefined)', () => {
-        savePrepProgress('kid', { ...emptyPrepProgress(), readAloud: true });
-        expect(loadPrepProgress('kid').readAloud).toBe(true);
-        savePrepProgress('kid', { ...emptyPrepProgress(), readAloud: false });
-        expect(loadPrepProgress('kid').readAloud).toBe(false);
+        [true, false].forEach(on => { savePrepProgress('kid', { ...emptyPrepProgress(), readAloud: on }); expect(loadPrepProgress('kid').readAloud).toBe(on); });
         savePrepProgress('kid', emptyPrepProgress());
         expect(loadPrepProgress('kid').readAloud).toBeUndefined();
         expect(migratePrepProgress({ ...emptyPrepProgress(), readAloud: 'yes' }).readAloud).toBeUndefined();
@@ -66,8 +60,7 @@ describe('readAloud persistence', () => {
         const { result } = renderHook(() => usePrepProgress(), { wrapper });
         expect(result.current.readAloud).toBe(false);
         act(() => result.current.setReadAloud(true));
-        expect(result.current.readAloud).toBe(true);
-        expect(loadPrepProgress('kid').readAloud).toBe(true);
+        expect([result.current.readAloud, loadPrepProgress('kid').readAloud]).toEqual([true, true]);
     });
 });
 
@@ -89,34 +82,43 @@ describe('buildReadAloudText', () => {
 
     it('missing-number item: hidden operand is read as "כמה"', () => {
         const m = missingItem(7, 2);
-        const text = buildReadAloudText(m.stem, m.options, false);
+        const text = spoken(m);
         for (const s of ['כמה', 'שווה']) expect(text).toContain(s);
         m.options.forEach(o => expect(text).toContain(o));
     });
 
-    it('number-picture item: reads every picture line with operators spoken', () => {
-        const p = numberPictureItem(7, 2);
-        const text = buildReadAloudText(p.stem, p.options, false);
-        for (const line of p.stem.pictureLines ?? []) {
-            for (const tok of line.split(/\s+/).filter(t => /^[^+=\-−?]+$/.test(t))) expect(text).toContain(tok);
-        }
+    it('number-picture item: icons spoken as Hebrew nouns, operators spoken', () => {
+        const text = spoken(numberPictureItem(7, 2));
+        expect(text).toMatch(/תפוח|בננה|כוכב|דג|בלון|תות|כדור|פרח/);
+        expect(text).not.toMatch(/🍎|🍌|⭐|🐟|🎈|🍓|⚽|🌸/u);
         expect(text).toContain('שווה');
+    });
+
+    it('options with operators are spoken (compare item)', () => {
+        const text = spoken(compareItem(7, 2));
+        expect(text).toMatch(/ועוד|פחות/);
+        expect(text).not.toMatch(/[+−]/);
+    });
+
+    it('analogy "::" stem speaks symbols; ordinary "?" stems are left alone', () => {
+        const a = buildReadAloudText({ text: 'עיפרון : לכתוב :: מכחול : ?' }, ['x'], false);
+        for (const w of ['לעומת', 'כמו']) expect(a).toContain(w);
+        expect(a.split('\n')[0]).toMatch(/כמה$/);
+        expect(buildReadAloudText({ text: 'שאלה?' }, ['x'], false)).toBe('שאלה?\nא. x');
     });
 
     it('pyramid and triangle items read their bricks/cells', () => {
         const py = pyramidItem(7, 2);
-        const pyText = buildReadAloudText(py.stem, py.options, false);
+        const pyText = spoken(py);
         expect(pyText).toContain('כמה');
         for (const n of (py.stem.pyramid ?? []).flat().filter(c => /^\d+$/.test(c))) expect(pyText).toContain(n);
-        const tr = triangleItem(7, 2);
-        const trText = buildReadAloudText(tr.stem, tr.options, false);
+        const trText = spoken(triangleItem(7, 2));
         expect((trText.match(/ריק|כמה|\d+/g) ?? []).length).toBeGreaterThanOrEqual(6);
     });
 
     it('passage title and text come before the question (niqqud twin when on)', () => {
         const passage = { id: 'p', title: 'כותרת', text: 'טקסט הקטע', titleNiqqud: 'כּוֹתֶרֶת', textNiqqud: 'טֶקְסְט' };
-        const s = { text: 'שאלה?', passage };
-        const plain = buildReadAloudText(s, ['x'], false);
+        const s = { text: 'שאלה?', passage }, plain = buildReadAloudText(s, ['x'], false);
         expect(plain.indexOf('כותרת')).toBeLessThan(plain.indexOf('טקסט הקטע'));
         expect(plain.indexOf('טקסט הקטע')).toBeLessThan(plain.indexOf('שאלה?'));
         expect(buildReadAloudText(s, ['x'], true)).toContain('כּוֹתֶרֶת');
@@ -184,8 +186,7 @@ describe('ReadAloudButton', () => {
     });
 
     it('autoRead speaks once on mount and cancels on unmount', () => {
-        const { synth } = installSpeech([HE]);
-        seedReadAloud(true);
+        const { synth } = installSpeech([HE]); seedReadAloud(true);
         const { unmount } = render(<ReadAloudButton stem={stem} options={options} niqqud={false} autoRead />, { wrapper });
         expect(synth.speak).toHaveBeenCalledTimes(1);
         synth.cancel.mockClear();
