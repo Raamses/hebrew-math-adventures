@@ -58,6 +58,29 @@ function TriangleView({ cells }: { readonly cells: readonly string[] }) {
     );
 }
 
+/**
+ * Number series as a row of chips read right to left (ADR 2026-12-gifted-prep-stage-b §4): dir="rtl" is pinned on
+ * the row, so t0 sits rightmost and '?' leftmost, while each term is its own LTR isolate so 125 never reads 521.
+ */
+function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
+    return (
+        <div dir="rtl" className="rounded-2xl bg-white border border-slate-200 p-3 flex flex-wrap items-center justify-center gap-1.5" data-testid="prep-series">
+            {terms.map((term, i) => (
+                <span
+                    key={i}
+                    dir="ltr"
+                    aria-label={term === '?' ? 'סימן שאלה' : term}
+                    className={term === '?'
+                        ? 'unicode-bidi-isolate font-rubik min-w-[44px] h-11 px-2.5 rounded-xl border-2 flex items-center justify-center text-xl border-indigo-500 bg-indigo-50 text-indigo-700 font-black'
+                        : 'unicode-bidi-isolate font-rubik min-w-[44px] h-11 px-2.5 rounded-xl border-2 flex items-center justify-center text-xl font-bold border-slate-200 bg-slate-50 text-slate-800'}
+                >
+                    {term}
+                </span>
+            ))}
+        </div>
+    );
+}
+
 /** Passage (if any), question text and an LTR-isolated equation (vault/rules/rtl-hebrew.md). */
 export function ItemStem({ stem, niqqud = false }: ItemStemProps) {
     const pick = (plain?: string, voc?: string) => pickText(niqqud, plain, voc);
@@ -86,6 +109,7 @@ export function ItemStem({ stem, niqqud = false }: ItemStemProps) {
             )}
             {stem.pyramid && <PyramidView rows={stem.pyramid} />}
             {stem.triangle && <TriangleView cells={stem.triangle} />}
+            {stem.series && <SeriesRowView terms={stem.series} />}
             {stem.figures && <FigureBoardView board={stem.figures} />}
             {stem.equation && (
                 <div

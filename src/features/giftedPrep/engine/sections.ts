@@ -3,7 +3,7 @@ import { mathItem } from './arithmetic';
 import { ANALOGY_ITEMS, LANGUAGE_ITEMS, READING_PASSAGES, languageItems, readingItems, type BankAnalogyItem, type BankLanguageItem, type BankPassage } from './bank';
 import { exerciseItem, missingItem, wordItem } from './arithmetic';
 import { balanceItem } from './mathCompare';
-import { sequenceItem } from './mathPatterns';
+import { numberSeriesV2Item } from './numberSeries';
 import { storyItem } from './mathWorld';
 import { numberPictureItem } from './pictures';
 import { figuralItem, type FiguralFamily } from './figuralBuild';
@@ -36,16 +36,16 @@ export function difficultyAt(i: number, count: number): Difficulty {
     return 2;
 }
 
-/** All numbers an item shows (operands and result), used by the repetition guard. */
+/** All numbers an item shows (operands, series terms and result), used by the repetition guard. */
 export function itemNumbers(item: PrepItem): number[] {
-    const text = `${item.stem.equation ?? ''} ${(item.stem.pictureLines ?? []).join(' ')} ${item.stem.pyramid ? pyramidText(item.stem.pyramid) : ''} ${item.stem.triangle ? triangleText(item.stem.triangle) : ''} ${item.stem.text ?? ''} ${item.options[item.answerIndex]}`;
+    const text = `${item.stem.equation ?? ''} ${(item.stem.pictureLines ?? []).join(' ')} ${(item.stem.series ?? []).join(' ')} ${item.stem.pyramid ? pyramidText(item.stem.pyramid) : ''} ${item.stem.triangle ? triangleText(item.stem.triangle) : ''} ${item.stem.text ?? ''} ${item.options[item.answerIndex]}`;
     return (text.match(/\d+/g) ?? []).map(Number);
 }
 
 const GUARD = 3;
-/** What makes two items "the same question": the equation or picture, else the text plus its options
+/** What makes two items "the same question": the equation, picture or number series, else the text plus its options
  * (compare / odd-one-out items share one stem text, so the options tell them apart). */
-export const stemKey = (item: PrepItem) => item.stem.equation ?? item.stem.pictureLines?.join('|')
+export const stemKey = (item: PrepItem) => item.stem.equation ?? item.stem.pictureLines?.join('|') ?? item.stem.series?.join('|')
     ?? (item.stem.pyramid && pyramidText(item.stem.pyramid))
     ?? (item.stem.triangle?.some(c => c) ? `${triangleText(item.stem.triangle)}|${item.stem.text}` : undefined)
     ?? `${item.stem.text ?? item.id}|${[...item.options].sort().join(',')}`;
@@ -88,10 +88,11 @@ const NUMBER_SENSE: readonly Maker[] = NUMBER_SENSE_TAGS.filter(t => t !== 'numb
 const REASONING: readonly Maker[] = REASONING_TAGS.map(t => REASONING_MAKERS[t]);
 const pickBy = (list: readonly Maker[], seed: number): Maker => list[seed % list.length];
 
-/** Per 10 items (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, PR #335): 2 series, 2 arithmetic, 2 word, 1 picture, 1 number sense, 2 reasoning. */
+/** Per 10 items (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, PR #335): 2 series, 2 arithmetic, 2 word, 1 picture, 1 number sense, 2 reasoning.
+ * Both series slots are number series v2 (B4, ADR §6): interleaved from d2, so a 10-item session (slot 5 is d2) has one. */
 const QUANT_SLOTS: readonly Maker[] = [
-    sequenceItem, exerciseItem, wordItem, numberPictureItem, (s, d) => pickBy(NUMBER_SENSE, s)(s, d),
-    sequenceItem, (s, d) => (s % 2 === 0 ? missingItem : balanceItem)(s, d), storyItem,
+    numberSeriesV2Item, exerciseItem, wordItem, numberPictureItem, (s, d) => pickBy(NUMBER_SENSE, s)(s, d),
+    numberSeriesV2Item, (s, d) => (s % 2 === 0 ? missingItem : balanceItem)(s, d), storyItem,
     (s, d) => pickBy(REASONING, s)(s, d), (s, d) => pickBy(REASONING, s >> 4)(s, d),
 ];
 
