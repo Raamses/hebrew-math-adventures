@@ -11,7 +11,8 @@ import { MockRoute } from './MockRoute';
 type Route =
     | { readonly name: 'hub' }
     | { readonly name: 'learn'; readonly section: PrepSection; readonly run: number }
-    | { readonly name: 'mock'; readonly run: number };
+    | { readonly name: 'mock'; readonly run: number }
+    | { readonly name: 'mockB'; readonly run: number };
 
 interface PrepScreenProps {
     readonly onExit: () => void;
@@ -40,6 +41,7 @@ export default function PrepScreen({ onExit }: PrepScreenProps) {
                         onBack={onExit}
                         onLearn={section => setRoute({ name: 'learn', section, run: Date.now() })}
                         onMock={() => setRoute({ name: 'mock', run: Date.now() })}
+                        onMockB={() => setRoute({ name: 'mockB', run: Date.now() })}
                     />
                 )}
                 {route.name === 'learn' && (
@@ -52,6 +54,9 @@ export default function PrepScreen({ onExit }: PrepScreenProps) {
                 )}
                 {route.name === 'mock' && (
                     <MockRoute key={route.run} onAgain={() => setRoute({ name: 'mock', run: Date.now() })} onExit={hub} />
+                )}
+                {route.name === 'mockB' && (
+                    <MockRoute key={route.run} track="stageB" onAgain={() => setRoute({ name: 'mockB', run: Date.now() })} onExit={hub} />
                 )}
             </div>
         </PrepProgressProvider>

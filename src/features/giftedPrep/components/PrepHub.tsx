@@ -9,9 +9,11 @@ interface PrepHubProps {
     readonly onBack: () => void;
     readonly onLearn: (section: PrepSection) => void;
     readonly onMock: () => void;
+    /** Stage-B practice test; the button shows with the Stage-B track and is disabled without a handler. */
+    readonly onMockB?: () => void;
 }
 
-export function PrepHub({ onBack, onLearn, onMock }: PrepHubProps) {
+export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
     const { t } = usePrepT();
     const { niqqud, setNiqqud } = usePrepProgress();
     // The mock runs the parts that have content (math always; reading once reviewed items exist)
@@ -68,6 +70,22 @@ export function PrepHub({ onBack, onLearn, onMock }: PrepHubProps) {
                 <section className="space-y-3" data-testid="prep-stage-b" aria-labelledby="prep-stage-b-title">
                     <h2 id="prep-stage-b-title" className="text-lg font-black text-slate-700 text-start">{t($ => $.prep.hub.stageB)}</h2>
                     <div className="grid gap-3">{stageB.map(section => tile(section))}</div>
+                    <button
+                        type="button"
+                        disabled={!onMockB}
+                        onClick={onMockB}
+                        data-testid="prep-mock-b"
+                        className={cn(
+                            'w-full flex items-center gap-3 rounded-2xl bg-indigo-600 text-white px-4 py-4 shadow-md text-start min-h-[64px]',
+                            onMockB ? 'active:scale-[0.98] transition-transform' : 'opacity-50',
+                        )}
+                    >
+                        <Timer size={28} aria-hidden="true" />
+                        <span className="flex-1">
+                            <span className="block font-bold text-lg">{t($ => $.prep.mockB.hubButton)}</span>
+                            <span className="block text-sm text-white/85">{t($ => $.prep.mockB.hubHint)}</span>
+                        </span>
+                    </button>
                 </section>
             )}
 
