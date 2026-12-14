@@ -135,4 +135,6 @@ export interface PrepProgressState {
     readonly seenIds: readonly string[];
     /** Show vocalized text (ניקוד). Optional in schema v1; absent means on (grade-2 readers). */
     readonly niqqud?: boolean;
+    /** Read questions aloud (he-IL Web Speech). Optional in schema v1; absent means off. */
+    readonly readAloud?: boolean;
 }

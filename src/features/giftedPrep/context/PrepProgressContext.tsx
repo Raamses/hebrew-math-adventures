@@ -10,6 +10,9 @@ interface PrepProgressValue {
     /** Vocalized text on/off for this profile (default on). */
     readonly niqqud: boolean;
     readonly setNiqqud: (on: boolean) => void;
+    /** Read-aloud on/off for this profile (default off). */
+    readonly readAloud: boolean;
+    readonly setReadAloud: (on: boolean) => void;
 }
 
 const PrepProgressContext = createContext<PrepProgressValue | null>(null);
@@ -35,10 +38,12 @@ export function PrepProgressProvider({ profileId, children }: PrepProgressProvid
     const addMock = useCallback((m: PrepMockResult) => update(s => recordMock(s, m)), [update]);
     const setNiqqud = useCallback((on: boolean) => update(s => ({ ...s, niqqud: on })), [update]);
     const niqqud = progress.niqqud ?? true;
+    const setReadAloud = useCallback((on: boolean) => update(s => ({ ...s, readAloud: on })), [update]);
+    const readAloud = progress.readAloud ?? false;
 
     const value = useMemo(
-        () => ({ progress, addAttempt, addMock, niqqud, setNiqqud }),
-        [progress, addAttempt, addMock, niqqud, setNiqqud],
+        () => ({ progress, addAttempt, addMock, niqqud, setNiqqud, readAloud, setReadAloud }),
+        [progress, addAttempt, addMock, niqqud, setNiqqud, readAloud, setReadAloud],
     );
     return <PrepProgressContext value={value}>{children}</PrepProgressContext>;
 }

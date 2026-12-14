@@ -979,6 +979,8 @@
       "hebrewOnly": "This area is in Hebrew, like the test",
       "niqqudOn": "Reading with niqqud",
       "niqqudOff": "Reading without niqqud",
+      "readAloudOn": "Read-aloud on",
+      "readAloudOff": "Read-aloud off",
       "stageB": "Stage B practice"
     },
     "sections": {
@@ -994,6 +996,10 @@
       "hint": "Practice area for the Stage A screening (grade 2)",
       "on": "On",
       "off": "Off"
+    },
+    "readAloud": {
+      "listen": "Read aloud",
+      "stop": "Stop reading"
     },
     "player": {
       "question": "Question {{n}} of {{total}}",
