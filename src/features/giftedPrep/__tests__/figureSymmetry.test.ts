@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canon, COLORS, label, SHAPES, type Figure, type Rotation, type Shape, type Size } from '../engine/figures';
+import { canon, COLORS, FILLS, label, MARK_SIDES, SHAPES, type Figure, type Rotation, type Shape, type Size } from '../engine/figures';
 import { figureTransform, PATH, SCALE } from '../engine/figurePaths';
 import { TURNS, turn, type Turn } from '../engine/figureAnalogy';
 
@@ -100,6 +100,34 @@ describe('symmetry canonicalization matches the drawing', () => {
         const s = SCALE[2];
         expect(r(tip(fig('flag', 0, true)))).toEqual(r([20 - 14 * s, 20 - 8 * s]));
         expect(r(tip(fig('flag', 90, true)))).toEqual(r([20 + 8 * s, 20 - 14 * s]));
+    });
+
+    it('Stage-B fill and marks: solid / no marks canonicalize away, marks sort and dedupe', () => {
+        const base = fig('triangle', 90, false);
+        // a Stage-A figure keeps exactly its old canonical form and label
+        expect(canon(base)).toEqual({ shape: 'triangle', color: 'red', size: 2, rot: 90, count: 1 });
+        expect(label(base)).toBe('משולש אדום בינוני שמצביע ימינה');
+        expect(canon({ ...base, fill: 'solid', marks: [] })).toEqual(canon(base));
+        expect(label({ ...base, fill: 'solid', marks: [] })).toBe(label(base));
+        const messy: Figure = { ...base, fill: 'outline', marks: ['left', 'top', 'left', 'bottom'] };
+        expect(canon(messy).marks).toEqual(['top', 'bottom', 'left']);
+        expect(label(messy)).toBe(label({ ...base, fill: 'outline', marks: ['top', 'bottom', 'left'] }));
+        expect(label(messy)).toBe('משולש אדום בינוני חלול שמצביע ימינה עם נקודות למעלה, למטה ומשמאל');
+        expect(label({ ...fig('square', 0, false), count: 2, fill: 'striped', marks: ['right'] })).toBe('2 ריבועים אדומים בינוניים מפוספסים עם נקודה מימין');
+    });
+
+    it('label stays a faithful key with every fill and every set of marks', () => {
+        const byLabel = new Map<string, string>();
+        const subsets = Array.from({ length: 16 }, (_, m) => MARK_SIDES.filter((_, i) => m & (1 << i)));
+        for (const s of SHAPES) for (const fill of FILLS) for (const marks of subsets) for (const f of orientations(s)) {
+            // reversed and doubled marks must land on the same canonical figure and label as the sorted ones
+            for (const g of [{ ...f, fill, marks }, { ...f, fill, marks: [...marks].reverse().concat(marks) }]) {
+                const k = JSON.stringify(canon(g));
+                expect(byLabel.get(label(g)) ?? k, label(g)).toBe(k);
+                byLabel.set(label(g), k);
+            }
+        }
+        expect(new Set(byLabel.values()).size).toBe(byLabel.size);
     });
 
     it('names the flag by where its pole points and where the cloth hangs', () => {

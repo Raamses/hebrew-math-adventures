@@ -1,7 +1,7 @@
 ---
 type: roadmap
 project: hebrew-math-adventures
-updated: 2026-08-24
+updated: 2026-12-14
 status: merged-to-main
 tags: [roadmap, current, work]
 ---
@@ -27,6 +27,11 @@ tags: [roadmap, current, work]
 ## Gifted-prep Stage-A blitz (2026-11-15 → 11-17, hand-built, target Stage A ~30.11)
 - PR order: main-red e2e fix → scaffold → arithmetic → reading + language (Ram reviews content) → learning mode + mock. ADR [[decisions/2026-11-gifted-prep-stage-a]].
 - Push to 30.11 (Ram 2026-11-16): G7.1 progress model + G7.3 adaptive practice (#295), C2 figural analogies (#294), G7.2 parent progress view in the parent zone (per-type accuracy + median time, 3 weakest types, last 20 mistakes with the correct answer).
+
+## Gifted-prep Stage-B track (2026-12-05 → target 2027-02-28)
+- ADR [[decisions/2026-12-gifted-prep-stage-b]], accepted by Ram 2026-12-14 (§5 amended: balanced 2×2 option set key / A′ / B′ / A′B′).
+- Merged on `main`: B0 ADR (#335), C3p verbal analogies round 1 va-001..024 (#336), B1 verbal / quant / figural sections + Stage-B hub (#337).
+- Open, in review: B6a read-aloud state + button (#338), B2 figural matrices v2 + oracle + 10k seed sweep (#339; `figural` ships 6 v2 matrices + 1 odd + 1 analogy until B3).
 
 ## Active Plan
 - [[plans/game-ideation-2026-08-23]] — comprehensive feature plan from ideation session (P0/P1/P2 priorities)
