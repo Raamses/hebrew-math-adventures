@@ -5,18 +5,20 @@ import { oddPuzzle } from './figureGrid';
 import { matrixV2Puzzle } from './figureGrid2';
 import { analogyPuzzle } from './figureAnalogy';
 import type { FigurePuzzle } from './figureSeries';
+import { seriesV2Puzzle } from './figureSeries2';
 import { mulberry32, shuffled, type Rng } from './prng';
 
 /**
  * Stage-B figural items (ADR 2026-12-gifted-prep-stage-b §2). The family comes from the caller, not from the
  * puzzle's `kind`, and sets the skill (`figure-<family>`), the id prefix and the existing stem. Options, drawn
  * option figures and the answer slot are built as in `figureItem` (pictures.ts, Stage A, not edited here).
- * B3 adds `'series'` (figureSeries2.ts).
+ * Series (B3) and matrices (B2) are the v2 makers, checked by their oracles.
  */
-export type FiguralFamily = 'matrix' | 'odd' | 'analogy';
+export type FiguralFamily = 'series' | 'matrix' | 'odd' | 'analogy';
 
 const MAKERS: Readonly<Record<FiguralFamily, (rng: Rng, difficulty: Difficulty) => FigurePuzzle>> = {
-    // v2 matrices only: the v1 matrixPuzzle stays in the Stage-A math mix (ADR §5 "clean split")
+    // v2 series and matrices only: v1 seriesPuzzle / matrixPuzzle stay in the Stage-A math mix (ADR §5 "clean split")
+    series: seriesV2Puzzle,
     matrix: matrixV2Puzzle,
     odd: oddPuzzle,
     analogy: analogyPuzzle,

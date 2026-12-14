@@ -30,8 +30,10 @@ tags: [roadmap, current, work]
 
 ## Gifted-prep Stage-B track (2026-12-05 → target 2027-02-28)
 - ADR [[decisions/2026-12-gifted-prep-stage-b]], accepted by Ram 2026-12-14 (§5 amended: balanced 2×2 option set key / A′ / B′ / A′B′).
-- Merged on `main`: B0 ADR (#335), C3p verbal analogies round 1 va-001..024 (#336), B1 verbal / quant / figural sections + Stage-B hub (#337).
-- Open, in review: B6a read-aloud state + button (#338), B2 figural matrices v2 + oracle + 10k seed sweep (#339; `figural` ships 6 v2 matrices + 1 odd + 1 analogy until B3).
+- Merged on `main`: B0 ADR (#335), C3p verbal analogies round 1 va-001..024 (#336), B1 verbal / quant / figural sections + Stage-B hub (#337), B6a read-aloud state + button (#338), B2 figural matrices v2 + oracle + 10k seed sweep (#339), nightly E2E fix for `unit-progression.spec.ts` (SeriesView `missingIndex` 0, #340).
+- In flight:
+  - **B3** figural series v2 (`feat/hma-sb-b3-figural-series-v2`): `figureSeries2.ts` (size / fill / colour cycles, rotation, marks added or removed round the frame; balanced 2×2 options) + independent `figureSeriesOracle.ts` + 10k-seed sweep per difficulty. `FIGURAL_SLOTS` switches the 3 series slots from v2 matrices to v2 series, so `figural` ships 3 series + 3 matrices + 1 odd + 1 analogy (ADR §2, §5).
+  - **B5a** Stage-B mock engine + `MockSectionB` (`prep.mockB.*` keys); unblocks B5b and, with B6a, B6b.
 
 ## Active Plan
 - [[plans/game-ideation-2026-08-23]] — comprehensive feature plan from ideation session (P0/P1/P2 priorities)
