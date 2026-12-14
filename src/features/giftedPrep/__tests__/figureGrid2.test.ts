@@ -91,11 +91,11 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
         const chi2 = pos.reduce((s, n) => s + (n - expected) ** 2 / expected, 0);
         const mean = times.reduce((s, t) => s + t, 0) / SEEDS;
         times.sort((a, b) => a - b);
-        const p999 = times[Math.floor(SEEDS * 0.999)];
+        const p999 = times[Math.min(SEEDS - 1, Math.floor(SEEDS * 0.999))];
         console.info(`[matrix v2 d${d}] ${SEEDS} items: mean ${mean.toFixed(4)} ms, p99.9 ${p999.toFixed(3)} ms, max ${times[SEEDS - 1].toFixed(3)} ms, answer slots ${pos.join('/')}, chi2 ${chi2.toFixed(2)}`);
         expect(chi2).toBeLessThan(CHI2_3DF_P01);
         expect(mean).toBeLessThan(1);
-        expect(p999).toBeLessThan(5);
+        if (SEEDS >= 1000) expect(p999).toBeLessThan(5);
     });
 
     it.each(DIFFS)('d%i: keeps the difficulty contract and reaches its rule families', d => {
@@ -158,12 +158,14 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
 
     it('draws outline, striped (own pattern per glyph) and the marks on their physical sides', () => {
         const base: Figure = { shape: 'square', color: 'blue', size: 2, rot: 0, count: 1 };
-        const outline = render(createElement(PrepFigure, { fig: { ...base, fill: 'outline' } })).container;
-        expect(outline.querySelector('svg g')?.getAttribute('fill')).toBe('none');
+        const outline = render(createElement(PrepFigure, { fig: { ...base, color: 'yellow', fill: 'outline' } })).container;
+        expect(outline.querySelector('svg g')?.getAttribute('fill')).toBe('none'); expect(outline.querySelector('svg g')?.getAttribute('stroke')).toBe('#b45309');
+        expect(outline.querySelector('svg g')?.getAttribute('stroke-width')).toBe('3.5'); expect(outline.querySelector('svg path')?.getAttribute('vector-effect')).toBe('non-scaling-stroke');
         const striped = render(createElement(PrepFigure, { fig: { ...base, count: 2, fill: 'striped' } })).container;
+        const pat = striped.querySelector('pattern')!; expect(pat.getAttribute('width')).toBe('8'); expect(pat.getAttribute('height')).toBe('8');
+        expect(pat.querySelectorAll('rect')[1]?.getAttribute('width')).toBe('4');
         const patterns = [...striped.querySelectorAll('pattern')].map(p => p.id);
-        expect(patterns).toHaveLength(2);
-        expect(new Set(patterns).size).toBe(2);
+        expect(patterns).toHaveLength(2); expect(new Set(patterns).size).toBe(2);
         expect([...striped.querySelectorAll('svg > g')].map(g => g.getAttribute('fill'))).toEqual(patterns.map(id => `url(#${id})`));
         const solid = render(createElement(PrepFigure, { fig: base })).container;
         expect(solid.querySelector('pattern')).toBeNull();
@@ -179,11 +181,11 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
 
     it('uses ids, stems and drawn options like the other figural families', () => {
         const built = item(42, 2);
-        expect(built.id).toBe('figural-matrix:2:42');
-        expect(built.source).toBe('procedural');
-        expect(built.seed).toBe(42);
-        expect(built.optionFigures).toHaveLength(4);
+        expect([built.id, built.source, built.seed, built.optionFigures?.length]).toEqual(['figural-matrix:2:42', 'procedural', 42, 4]);
         expect(built).toEqual(item(42, 2));
+        // a removing-marks item says the dot disappears (נעלמת), not that it goes down (יורדת)
+        const gone = Array.from({ length: 200 }, (_, s) => item(s + 1, 1)).find(x => x.explanation.includes('נעלמת'));
+        expect(gone?.explanation).toMatch(/נעלמת/); expect(gone?.explanation).not.toMatch(/יורדת/);
         for (const family of ['odd', 'analogy'] as const) {
             const other = figuralItem(7, 3, family);
             expect(other.id).toBe(`figural-${family}:3:7`);
