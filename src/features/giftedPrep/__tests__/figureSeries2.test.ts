@@ -34,7 +34,8 @@ function problems(built: PrepItem): string[] {
     const figs = built.optionFigures;
     if (!board || board.layout !== 'row' || !figs) return [`${built.id}: not a row item`];
     const n = board.cells.length;
-    say((n === 5 || n === 6) && board.cells.indexOf(null) === n - 1 && board.cells.filter(c => c === null).length === 1, '4 or 5 cells, then one "?"');
+    // 4 shown cells + "?": a 5-cell row never wraps at 375 px
+    say(n === 5 && board.cells.indexOf(null) === 4 && board.cells.filter(c => c === null).length === 1, '4 shown cells, then one "?"');
     say(built.section === 'figural' && built.skill === 'figure-series' && built.kind === 'math-picture', 'section / skill / kind');
     const verdict = evalSeriesV2(board, figs);
     say(JSON.stringify(verdict.defensible) === JSON.stringify([built.answerIndex]), `defensible ${JSON.stringify(verdict.defensible)} vs key ${built.answerIndex}`);
@@ -72,7 +73,7 @@ const families = (built: PrepItem): Family[] => {
 const WANT: Readonly<Record<Difficulty, readonly string[]>> = {
     1: ['size', 'fill', 'rot90', 'rot270', 'rot180', 'marks'],
     2: ['size+fill', 'size+color3', 'fill+color3', 'color2+rot180', 'rot90+marks', 'rot270+marks'],
-    3: ['size+rot90', 'size+rot270', 'size+rot180', 'fill+rot90', 'fill+rot270', 'fill+rot180', 'size+fill+color3', 'fill+marks'],
+    3: ['size+rot90', 'size+rot270', 'size+rot180', 'fill+rot90', 'fill+rot270', 'fill+rot180', 'size+fill+color2', 'fill+marks'],
 };
 
 describe('figural series v2: 10k-seed oracle sweep', () => {
@@ -115,21 +116,25 @@ describe('figural series v2: 10k-seed oracle sweep', () => {
             if (d === 1) expect(changing, msg).toHaveLength(1);
             // d2: two rules with the same period; d3: two rules with different periods, or three rules
             if (d === 2) expect([changing.length, periods.size], msg).toEqual([2, 1]);
-            if (d === 3) expect(fams.length === 3 || (fams.length === 2 && periods.size === 2), msg).toBe(true);
-            // marks run 4 steps from empty to full (or back): 4 shown cells and the "?"
-            if (fams.includes('marks')) expect(g, msg).toHaveLength(5);
+            // (three rules too: size + fill period 3 with colour period 2, so the row does not repeat every 3 steps)
+            if (d === 3) expect([2, 3].includes(fams.length) && periods.size === 2, msg).toBe(true);
+            if (d === 3 && fams.length === 3) expect(fams, msg).toEqual(['size', 'fill', 'color2']);
+            // every row, marks included (4 steps from empty to full, or back): 4 shown cells and the "?"
+            expect(g, msg).toHaveLength(5);
         }
         for (const combo of WANT[d]) expect(seen.has(combo), `d${d} reaches ${combo}`).toBe(true);
     });
 
-    it('the oracle is not vacuous: two broken rules, a duplicate key, a short period-3 prefix, a full row', () => {
+    it('the oracle is not vacuous: two broken rules, a duplicate key, a short period-3 prefix, 0 or 2 "?" cells', () => {
         const built = item(3, 2);
         const key = built.optionFigures![built.answerIndex];
         const twice: Figure = { ...key, count: 2, fill: key.fill === 'outline' ? 'striped' : 'outline' };
         const v = evalSeriesV2(built.stem.figures!, [key, twice, key]);
         expect(v.brokenCounts).toEqual([0, 2, 0]);
         expect(v.defensible).toEqual([0, 2]);
-        expect(() => evalSeriesV2({ layout: 'row', cells: full(built) }, [key])).toThrow('no missing cell');
+        expect(() => evalSeriesV2({ layout: 'row', cells: full(built) }, [key])).toThrow('exactly one missing cell');
+        const twoGaps = [...full(built).slice(0, -2), null, null];
+        expect(() => evalSeriesV2({ layout: 'row', cells: twoGaps }, [key])).toThrow('exactly one missing cell');
         // a period-3 guess needs one full repeat: [A, B, C, ?] leaves the fill open, [A, B, C, A, ?] pins it
         const base: Figure = { shape: 'circle', color: 'red', size: 2, rot: 0, count: 1 };
         const [a, b, c] = (['solid', 'outline', 'striped'] as const).map(fill => ({ ...base, fill }));

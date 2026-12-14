@@ -87,8 +87,8 @@ export interface SeriesVerdict {
 }
 
 export function evalSeriesV2(board: FigureBoard, options: readonly Figure[]): SeriesVerdict {
+    if (board.cells.filter(c => c === null).length !== 1) throw new Error('Series board must have exactly one missing cell');
     const missing = board.cells.indexOf(null);
-    if (missing < 0) throw new Error('Series board has no missing cell');
     const cells = board.cells.map(c => (c ? canon(c) : null));
     const opts = options.map(canon);
     const broken = opts.map(() => 0);
