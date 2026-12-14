@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Square, Volume2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { PrepStem } from '../types';
+import { pickText } from '../engine/niqqud';
 import { usePrepT } from '../hooks/usePrepT';
 import { usePrepProgress } from '../context/PrepProgressContext';
-
-const LETTERS = ['א', 'ב', 'ג', 'ד'] as const;
+import { OPTION_LABELS } from './OptionList';
 
 function getSynth(): SpeechSynthesis | null {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -28,7 +28,6 @@ export function useHebrewVoice(): SpeechSynthesisVoice | null {
         const synth = getSynth();
         if (!synth) return;
         const refresh = () => setVoice(pickHebrewVoice(synth));
-        refresh();
         if (typeof synth.addEventListener !== 'function') return;
         synth.addEventListener('voiceschanged', refresh);
         return () => synth.removeEventListener?.('voiceschanged', refresh);
@@ -36,12 +35,40 @@ export function useHebrewVoice(): SpeechSynthesisVoice | null {
     return voice;
 }
 
-/** Speech text: the question, then each option behind its Hebrew letter. Stays on the device. */
+/** Math/analogy symbols spoken as Hebrew words (equations, picture lines, analogies). */
+function speakSymbols(s: string): string {
+    return s
+        .replace(/::/g, ' כמו ')
+        .replace(/\s:\s/g, ' לעומת ')
+        .replace(/\+/g, ' ועוד ')
+        .replace(/(^|\s)[-−](?=\s|$)/g, ' פחות ')
+        .replace(/×/g, ' כפול ')
+        .replace(/÷/g, ' לחלק ')
+        .replace(/=/g, ' שווה ')
+        .replace(/\?/g, ' כמה ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+const brick = (c: string) => (c === '' ? 'ריק' : c === '?' ? 'כמה' : c);
+
+/** Speech text: passage, question, equation/puzzle parts, then each option behind its Hebrew letter. Stays on the device. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function buildReadAloudText(stem: PrepStem, options: readonly string[], niqqud: boolean): string {
-    const question = niqqud && stem.textNiqqud ? stem.textNiqqud : stem.text ?? '';
-    const lines = options.map((o, i) => `${LETTERS[i] ?? i + 1}. ${o}`);
-    return [question, ...lines].filter(Boolean).join('\n');
+    const pass = stem.passage;
+    const passage = pass
+        ? [pickText(niqqud, pass.title, pass.titleNiqqud), pickText(niqqud, pass.text, pass.textNiqqud)]
+        : [];
+    const parts = [
+        ...passage,
+        pickText(niqqud, stem.text ?? '', stem.textNiqqud),
+        stem.equation ? speakSymbols(stem.equation) : '',
+        ...(stem.pictureLines ?? []).map(speakSymbols),
+        ...(stem.pyramid ?? []).map(row => row.map(brick).join(', ')),
+        stem.triangle ? stem.triangle.map(brick).join(', ') : '',
+    ];
+    const lines = options.map((o, i) => `${OPTION_LABELS[i] ?? String(i + 1)}. ${o}`);
+    return [...parts, ...lines].filter(Boolean).join('\n');
 }
 
 interface ReadAloudButtonProps {
@@ -73,6 +100,7 @@ export function ReadAloudButton({ stem, options, niqqud, autoRead }: ReadAloudBu
         synth.speak(u);
     }, [text, voice]);
 
+    // Click: optimistic `speaking`, then onstart/onend/onerror keep it true. autoRead relies on onstart alone.
     const start = useCallback(() => {
         speak();
         setSpeaking(true);
