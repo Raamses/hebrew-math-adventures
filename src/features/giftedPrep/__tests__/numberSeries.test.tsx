@@ -8,6 +8,7 @@ import { buildQuant, itemNumbers, stemKey } from '../engine/sections';
 import { stripNiqqud } from '../engine/niqqud';
 import { mulberry32 } from '../engine/prng';
 import type { PrepItem, PrepStem } from '../types';
+import { oracle } from './mathOracles';
 
 /** ADR 2026-12-gifted-prep-stage-b §6: 3,000 seeds × 3 difficulties. PREP_SWEEP lowers it for local runs only. */
 const SEEDS = Number(process.env.PREP_SWEEP ?? 3_000);
@@ -90,6 +91,25 @@ describe('numberSeriesV2Item sweep (ADR §6)', () => {
             if (problems.length >= 20) break;
         }
         expect(problems).toEqual([]);
+    });
+
+    it("d1: the key's place among the sorted options is no giveaway, in rising and in falling rows", () => {
+        const ranks = { up: [0, 0, 0, 0], down: [0, 0, 0, 0] };
+        for (let seed = 1; seed <= SEEDS; seed++) {
+            const item = numberSeriesV2Item(seed, 1);
+            const shown = shownOf(item), key = keyOf(item);
+            const rank = item.options.map(Number).sort((a, b) => a - b).indexOf(key);
+            ranks[shown[1] > shown[0] ? 'up' : 'down'][rank]++;
+        }
+        for (const [dir, r] of Object.entries(ranks)) {
+            const total = r.reduce((a, b) => a + b, 0);
+            expect(total, dir).toBeGreaterThan(0);
+            for (const c of r) expect(c / total, `${dir} ranks ${r.join(', ')}`).toBeLessThan(0.5);
+        }
+    });
+
+    it('the math-sequence oracle skips a v2 row (no equation) instead of crashing', () => {
+        expect(oracle(numberSeriesV2Item(5, 2))).toBeNull();
     });
 
     it('is not vacuous: a second valid continuation in a distractor slot is rejected', () => {

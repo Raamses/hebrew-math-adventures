@@ -71,7 +71,8 @@ function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
                     key={i}
                     dir="ltr"
                     className={cn(
-                        // below sm the chips shrink so a d2/d3 row of 8 fits one 375px line
+                        // below sm the chips shrink: a 6-term d1 row fits one 375px line, and flex-wrap breaks an
+                        // 8-term d2/d3 row onto a second line when needed, so no row ever overflows the viewport
                         'unicode-bidi-isolate font-rubik rounded-xl border-2 flex items-center justify-center',
                         'min-w-[34px] h-9 px-1.5 text-base sm:min-w-[44px] sm:h-11 sm:px-2.5 sm:text-xl',
                         term === '?' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-black' : 'border-slate-200 bg-slate-50 text-slate-800 font-bold',

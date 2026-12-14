@@ -1,5 +1,6 @@
 import type { Difficulty, PrepItem } from '../types';
 import { ltr } from './arithmeticExplain';
+import { fillPair, stemPair } from './mathText';
 import { intBetween, mulberry32, shuffleOptions, type Rng } from './prng';
 
 /**
@@ -12,9 +13,6 @@ import { intBetween, mulberry32, shuffleOptions, type Rng } from './prng';
  * (proved by the brute-force oracle in __tests__/numberSeries.test.tsx).
  * Terms come out in logical order with '?' last; ItemStem draws them right to left (§4).
  */
-
-const STEM_TEXT = 'איזה מספר בא אחר כך?';
-const STEM_NIQQUD = 'אֵיזֶה מִסְפָּר בָּא אַחַר כָּךְ?';
 
 /** Largest number a difficulty may show or ask (ADR §6). */
 export const SERIES_MAX: Readonly<Record<Difficulty, number>> = { 1: 100, 2: 100, 3: 200 };
@@ -72,13 +70,14 @@ function constantStep(rng: Rng): Built {
     const d = signed(rng, 1, 9, randomSign(rng));
     const t = termsOf(startFor(rng, d, 6, max), d, 6);
     const shown = t.slice(0, 5), key = t[5], last = t[4];
-    const past = key + Math.sign(d);   // off by one, past the key (key - sign(d) is nearer `last`, often shown)
+    // random sides, so the key's place among the sorted options gives nothing away in rising or falling rows
+    const s1 = randomSign(rng), s2 = randomSign(rng), s3 = randomSign(rng);
     return {
         shown, key,
-        // one step too many; off by one; off by two; off by four
-        slips: [last + 2 * d, past, key + 2, key - 2, key + 4, key - 4],
-        // a shown term is no answer, and key ± 1 together would give the key away as the middle one
-        avoid: [...shown, key - Math.sign(d)],
+        // off by three; off by one; off by two; one step too many; then the other sides
+        slips: [key + 3 * s3, key + s1, key + 2 * s2, last + 2 * d, key - 2 * s2, key - 3 * s3],
+        // a shown term is no answer (that already blocks `last`), and key ± 1 together would give the key away
+        avoid: [...shown, key - s1],
         explanation: `בכל צעד ${stepWords(d)}: ${stepEquation(last, d)}. לכן המספר הבא הוא ${ltr(String(key))}.`,
     };
 }
@@ -137,7 +136,7 @@ export function numberSeriesV2Item(seed: number, difficulty: Difficulty): PrepIt
         section: 'quant',
         skill: 'number-pattern',
         difficulty,
-        stem: { text: STEM_TEXT, textNiqqud: STEM_NIQQUD, series: [...built.shown.map(String), '?'] },
+        stem: { ...fillPair(stemPair('sequenceNext')), series: [...built.shown.map(String), '?'] },
         options,
         answerIndex,
         explanation: built.explanation,
