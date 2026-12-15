@@ -13,6 +13,7 @@ import { BidiText } from './BidiText';
 import { ItemStem } from './ItemStem';
 import { OptionList } from './OptionList';
 import { QuitControl } from './QuitConfirm';
+import { ReadAloudButton } from './ReadAloudButton';
 
 /**
  * State (phase, choices, timer, per-item ms) belongs to ONE section. Callers (B5b) must remount per section,
@@ -88,7 +89,8 @@ export function MockSectionB({ part, partIndex, partCount, onDone, onQuit }: Moc
         if (phase === 'timed') { if (paused) spend(); else shownAt.current = Date.now(); }
         setMenuPaused(paused);
     };
-    const startTimed = () => { shownAt.current = Date.now(); setPhase('timed'); };    const goTo = (i: number) => { spend(); indexRef.current = i; setIndex(i); };
+    const startTimed = () => { shownAt.current = Date.now(); setPhase('timed'); };
+    const goTo = (i: number) => { spend(); indexRef.current = i; setIndex(i); };
     const choose = (c: number) => {
         choicesRef.current = choicesRef.current.map((v, i) => (i === index ? c : v));
         setChoices(choicesRef.current);
@@ -102,6 +104,8 @@ export function MockSectionB({ part, partIndex, partCount, onDone, onQuit }: Moc
     if (phase === 'done') return null;
     const ex = part.example;
     const item = part.items[index];
+    const exOptions = pickOptions(niqqud, ex.options, ex.optionsNiqqud);
+    const itemOptions = pickOptions(niqqud, item.options, item.optionsNiqqud);
     const blankCount = countBlanks(choices);
     const sectionName = t($ => $.prep.sections[part.section]);
 
@@ -130,8 +134,9 @@ export function MockSectionB({ part, partIndex, partCount, onDone, onQuit }: Moc
                 <>
                     <p className="text-slate-600" data-testid="prep-mockb-example-hint">{t($ => $.prep.mockB.exampleHint)}</p>
                     <ItemStem stem={ex.stem} niqqud={niqqud} />
+                    <ReadAloudButton key={ex.id} stem={ex.stem} options={exOptions} niqqud={niqqud} autoRead />
                     <OptionList
-                        options={pickOptions(niqqud, ex.options, ex.optionsNiqqud)} figures={ex.optionFigures} answerIndex={ex.answerIndex}
+                        options={exOptions} figures={ex.optionFigures} answerIndex={ex.answerIndex}
                         chosen={exampleChoice} reveal={exampleChoice !== undefined}
                         onChoose={c => { if (exampleChoice === undefined) setExampleChoice(c); }}
                     />
@@ -160,8 +165,9 @@ export function MockSectionB({ part, partIndex, partCount, onDone, onQuit }: Moc
                         })}
                     </nav>
                     <ItemStem stem={item.stem} niqqud={niqqud} />
+                    <ReadAloudButton key={item.id} stem={item.stem} options={itemOptions} niqqud={niqqud} />
                     <OptionList
-                        options={pickOptions(niqqud, item.options, item.optionsNiqqud)} figures={item.optionFigures} answerIndex={item.answerIndex}
+                        options={itemOptions} figures={item.optionFigures} answerIndex={item.answerIndex}
                         chosen={choices[index]} reveal={false} onChoose={choose}
                     />
                     {showBlanks ? (
