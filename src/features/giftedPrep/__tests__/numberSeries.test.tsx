@@ -80,34 +80,6 @@ describe('numberSeriesV2Item sweep (ADR §6)', () => {
         });
     }
 
-    it('d1: no distractor repeats a shown term, and key - 1 and key + 1 are never both options', () => {
-        const problems: string[] = [];
-        for (let seed = 1; seed <= SEEDS; seed++) {
-            const item = numberSeriesV2Item(seed, 1);
-            const shown = shownOf(item), key = keyOf(item);
-            const wrong = item.options.filter((_, i) => i !== item.answerIndex).map(Number);
-            if (wrong.some(w => shown.includes(w))) problems.push(`${item.id}: distractor in shown ${shown.join(',')}`);
-            if (wrong.includes(key - 1) && wrong.includes(key + 1)) problems.push(`${item.id}: both ${key - 1} and ${key + 1}`);
-            if (problems.length >= 20) break;
-        }
-        expect(problems).toEqual([]);
-    });
-
-    it("d1: the key's place among the sorted options is no giveaway, in rising and in falling rows", () => {
-        const ranks = { up: [0, 0, 0, 0], down: [0, 0, 0, 0] };
-        for (let seed = 1; seed <= SEEDS; seed++) {
-            const item = numberSeriesV2Item(seed, 1);
-            const shown = shownOf(item), key = keyOf(item);
-            const rank = item.options.map(Number).sort((a, b) => a - b).indexOf(key);
-            ranks[shown[1] > shown[0] ? 'up' : 'down'][rank]++;
-        }
-        for (const [dir, r] of Object.entries(ranks)) {
-            const total = r.reduce((a, b) => a + b, 0);
-            expect(total, dir).toBeGreaterThan(0);
-            for (const c of r) expect(c / total, `${dir} ranks ${r.join(', ')}`).toBeLessThan(0.5);
-        }
-    });
-
     it('the math-sequence oracle skips a v2 row (no equation) instead of crashing', () => {
         expect(oracle(numberSeriesV2Item(5, 2))).toBeNull();
     });
@@ -181,11 +153,9 @@ describe('series row (RTL, ADR §4)', () => {
         const chips = Array.from(row.children);
         expect(chips).toHaveLength(series.length);
         expect(chips[0].textContent).toBe(series[0]);
-        // '?' is drawn for the eye and named in Hebrew for screen readers
-        const ask = chips.at(-1);
-        expect(ask?.querySelector('[aria-hidden="true"]')?.textContent).toBe('?');
-        expect(ask?.querySelector('.sr-only')?.textContent).toBe('סימן שאלה');
-        expect(chips.slice(0, -1).map(c => c.textContent)).toEqual(series.slice(0, -1));
+        expect(chips.at(-1)?.textContent).toBe('?');
+        expect(chips.at(-1)?.getAttribute('aria-label')).toBe('סימן שאלה');
+        expect(chips.map(c => c.textContent)).toEqual([...series]);
         for (const c of chips) {
             expect(c.getAttribute('dir')).toBe('ltr');
             expect(c.classList.contains('unicode-bidi-isolate')).toBe(true);

@@ -62,6 +62,8 @@ function TriangleView({ cells }: { readonly cells: readonly string[] }) {
 /**
  * Number series as a row of chips read right to left (ADR 2026-12-gifted-prep-stage-b §4): dir="rtl" is pinned on
  * the row, so t0 sits rightmost and '?' leftmost, while each term is its own LTR isolate so 125 never reads 521.
+ * Chips are min-w-[34px] below sm and sm:min-w-[44px] from sm up; flex-wrap breaks a long row onto a second line,
+ * so it wraps cleanly with no horizontal overflow at 375px.
  */
 function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
     return (
@@ -70,15 +72,14 @@ function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
                 <span
                     key={i}
                     dir="ltr"
+                    aria-label={term === '?' ? 'סימן שאלה' : term}
                     className={cn(
-                        // below sm the chips shrink: a 6-term d1 row fits one 375px line, and flex-wrap breaks an
-                        // 8-term d2/d3 row onto a second line when needed, so no row ever overflows the viewport
                         'unicode-bidi-isolate font-rubik rounded-xl border-2 flex items-center justify-center',
                         'min-w-[34px] h-9 px-1.5 text-base sm:min-w-[44px] sm:h-11 sm:px-2.5 sm:text-xl',
                         term === '?' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-black' : 'border-slate-200 bg-slate-50 text-slate-800 font-bold',
                     )}
                 >
-                    {term === '?' ? <><span aria-hidden="true">?</span><span className="sr-only">סימן שאלה</span></> : term}
+                    {term}
                 </span>
             ))}
         </div>
