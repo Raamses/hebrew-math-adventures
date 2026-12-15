@@ -13,9 +13,12 @@ interface PrepHubProps {
     readonly onMockB?: () => void;
 }
 
+/** Hub settings switch (niqqud, read-aloud): one pill style, wraps cleanly at 375px. */
+const PILL = 'flex items-center gap-2 rounded-full bg-white border border-slate-200 px-4 py-2 text-slate-700 min-h-[44px]';
+
 export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
     const { t } = usePrepT();
-    const { niqqud, setNiqqud } = usePrepProgress();
+    const { niqqud, setNiqqud, readAloud, setReadAloud } = usePrepProgress();
     // The mock runs the parts that have content (math always; reading once reviewed items exist)
     const mockReady = getSectionBuilder('math') !== undefined;
     // Stage B: only sections that have content (no "soon" tiles); the whole track hides when none is ready
@@ -106,17 +109,30 @@ export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
                 </span>
             </button>
 
-            <button
-                type="button"
-                role="switch"
-                aria-checked={niqqud}
-                onClick={() => setNiqqud(!niqqud)}
-                data-testid="prep-niqqud-toggle"
-                className="mx-auto flex items-center gap-2 rounded-full bg-white border border-slate-200 px-4 py-2 text-slate-700 min-h-[44px]"
-            >
-                <span className={cn('w-3 h-3 rounded-full', niqqud ? 'bg-emerald-500' : 'bg-slate-300')} aria-hidden="true" />
-                {niqqud ? t($ => $.prep.hub.niqqudOn) : t($ => $.prep.hub.niqqudOff)}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={niqqud}
+                    onClick={() => setNiqqud(!niqqud)}
+                    data-testid="prep-niqqud-toggle"
+                    className={PILL}
+                >
+                    <span className={cn('w-3 h-3 rounded-full', niqqud ? 'bg-emerald-500' : 'bg-slate-300')} aria-hidden="true" />
+                    {niqqud ? t($ => $.prep.hub.niqqudOn) : t($ => $.prep.hub.niqqudOff)}
+                </button>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={readAloud}
+                    onClick={() => setReadAloud(!readAloud)}
+                    data-testid="prep-read-aloud-toggle"
+                    className={PILL}
+                >
+                    <span className={cn('w-3 h-3 rounded-full', readAloud ? 'bg-emerald-500' : 'bg-slate-300')} aria-hidden="true" />
+                    {readAloud ? t($ => $.prep.hub.readAloudOn) : t($ => $.prep.hub.readAloudOff)}
+                </button>
+            </div>
             <p className="text-center text-xs text-slate-400">{t($ => $.prep.hub.hebrewOnly)}</p>
         </div>
     );

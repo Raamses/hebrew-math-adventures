@@ -12,6 +12,7 @@ import { ItemStem } from './ItemStem';
 import { OptionList } from './OptionList';
 import { PrepSummary } from './PrepSummary';
 import { QuitControl } from './QuitConfirm';
+import { ReadAloudButton } from './ReadAloudButton';
 
 interface LearnSessionProps {
     readonly section: PrepSection;
@@ -44,6 +45,7 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
     const item = s.current;
     const answered = s.currentAnswer !== undefined;
     const last = s.index === s.total - 1;
+    const options = pickOptions(niqqud, item.options, item.optionsNiqqud);
 
     return (
         <div className="max-w-xl mx-auto px-4 py-4 space-y-4" data-testid="prep-learn-session">
@@ -58,8 +60,9 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
             </header>
 
             <ItemStem stem={item.stem} niqqud={niqqud} />
+            <ReadAloudButton key={item.id} stem={item.stem} options={options} niqqud={niqqud} />
             <OptionList
-                options={pickOptions(niqqud, item.options, item.optionsNiqqud)}
+                options={options}
                 figures={item.optionFigures}
                 chosen={s.currentAnswer?.chosen ?? undefined}
                 reveal
