@@ -80,6 +80,7 @@ export function buildReadAloudText(stem: PrepStem, options: readonly string[], n
         ...(stem.pictureLines ?? []).map(l => speakSymbols(speakIcons(l))),
         ...(stem.pyramid ?? []).map(row => row.map(brick).join(', ')),
         stem.triangle ? stem.triangle.map(brick).join(', ') : '',
+        stem.series ? stem.series.map(brick).join(', ') : '',
     ];
     const lines = options.map((o, i) => `${OPTION_LABELS[i] ?? String(i + 1)}. ${speakOption(o)}`);
     return [...parts, ...lines].filter(Boolean).join('\n');

@@ -1,4 +1,5 @@
 import { BookOpen } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { PrepStem } from '../types';
 import { pickText } from '../engine/niqqud';
 import { BidiText } from './BidiText';
@@ -58,6 +59,33 @@ function TriangleView({ cells }: { readonly cells: readonly string[] }) {
     );
 }
 
+/**
+ * Number series as a row of chips read right to left (ADR 2026-12-gifted-prep-stage-b §4): dir="rtl" is pinned on
+ * the row, so t0 sits rightmost and '?' leftmost, while each term is its own LTR isolate so 125 never reads 521.
+ * Chips are min-w-[34px] below sm and sm:min-w-[44px] from sm up; flex-wrap breaks a long row onto a second line,
+ * so it wraps cleanly with no horizontal overflow at 375px.
+ */
+function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
+    return (
+        <div dir="rtl" className="rounded-2xl bg-white border border-slate-200 p-3 flex flex-wrap items-center justify-center gap-1.5" data-testid="prep-series">
+            {terms.map((term, i) => (
+                <span
+                    key={i}
+                    dir="ltr"
+                    aria-label={term === '?' ? 'סימן שאלה' : term}
+                    className={cn(
+                        'unicode-bidi-isolate font-rubik rounded-xl border-2 flex items-center justify-center',
+                        'min-w-[34px] h-9 px-1.5 text-base sm:min-w-[44px] sm:h-11 sm:px-2.5 sm:text-xl',
+                        term === '?' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-black' : 'border-slate-200 bg-slate-50 text-slate-800 font-bold',
+                    )}
+                >
+                    {term}
+                </span>
+            ))}
+        </div>
+    );
+}
+
 /** Passage (if any), question text and an LTR-isolated equation (vault/rules/rtl-hebrew.md). */
 export function ItemStem({ stem, niqqud = false }: ItemStemProps) {
     const pick = (plain?: string, voc?: string) => pickText(niqqud, plain, voc);
@@ -86,6 +114,7 @@ export function ItemStem({ stem, niqqud = false }: ItemStemProps) {
             )}
             {stem.pyramid && <PyramidView rows={stem.pyramid} />}
             {stem.triangle && <TriangleView cells={stem.triangle} />}
+            {stem.series && <SeriesRowView terms={stem.series} />}
             {stem.figures && <FigureBoardView board={stem.figures} />}
             {stem.equation && (
                 <div
