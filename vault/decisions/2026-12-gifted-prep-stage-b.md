@@ -107,7 +107,7 @@ Total 28 items, 22 min timed (within 20–25 min for age 7–8); example screens
 
 ## 9. Content targets and pipeline (C1p–C8)
 - Carried over unchanged: original only (Stage-A ADR §8: never copy, scrape or paraphrase Ministry / Szold / Karni items); niqqud twins that strip to the plain text exactly, `niqqudProvenance` ("not been human-reviewed") in every bank file, Dicta Nakdan cross-check with counts logged in this ADR per round; content-word overlap ≤ 0.14 vs shipped items; agy-win blind-solves every draft and each disagreement or "two options fit" is a reviewer `flag` shown on Ram's phone review page; Ram approves the plain text; only `reviewStatus: "reviewed"` ships (`bank.test.ts`); promote passes **every** round's `decisions.json` (`node scripts/prep-content-promote.mjs r1 … rN`), or earlier rounds drop.
-- **Targets:** verbal analogies ≥ 50 reviewed (round 1 va-001..024 + round 2 va-025..060, C3p/C5/C8); `verbal-odd-one-out` ≥ 20 reviewed (C4: kind + 30 drafts, bank empty until approval, #323 pattern); language round 3 ≥ 30 reviewed (C6: synonym/antonym pairs + harder sentence completion, 40 drafts); reading round 6 promoted with rounds 1–5 and `rc-055-q2` decided (C1p, `KEY_REPEAT_REVIEWED` empty if approved).
+- **Targets:** verbal analogies ≥ 50 reviewed (round 1 va-001..024 + round 2 va-025..060, C3p/C5/C8); `verbal-odd-one-out` ≥ 20 reviewed (C4: kind + 30 drafts, bank empty until approval, #323 pattern); language round 3 ≥ 30 reviewed (C6: synonym/antonym pairs + harder sentence completion, 40 drafts); reading round 6 promoted with rounds 1–5 and the `rc-055` key repeat resolved (C1p: done 2026-12-15, `rc-055-q1` reworded, `KEY_REPEAT_REVIEWED` empty; see Content log).
 - **Dicta log:** per round, words checked / agreed / disagreements / fields corrected, appended under "Content log" below.
 
 ## 10. Kid wellbeing and quality gates (Q1–Q3)
@@ -150,3 +150,5 @@ Total 28 items, 22 min timed (within 20–25 min for age 7–8); example screens
 
 ## Content log
 (Dicta cross-checks and round outcomes, appended per round.)
+
+- **2026-12-15 — Reading round 6 + `rc-055-q1` (C1p, on main @ `1fa49229`, after `dd8725a1`).** Round 6 (`rc-141..rc-160`, 20 passages) Ram-approved and promoted together with rounds 1–5. Card `6335a158`: `rc-055-q1`'s key (title) reworded, Ram approved, from "השמש: הכוכב הקרוב אלינו" to "השמש: כוכב ענקי של גזים לוהטים" (twin re-vocalized; it strips to the plain text). It no longer shares content words with `rc-055-q2`'s key ("כי היא הכוכב הקרוב אלינו"), so `KEY_REPEAT_REVIEWED` in `bank.test.ts` is empty; a synthetic copy with the old key proves the guard still fires.

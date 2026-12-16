@@ -59,9 +59,8 @@ const keyOf = (q: BankQuestion) => q.options[q.answerIndex];
 // Content words only: niqqud and punctuation dropped, very common function words ignored.
 const KEY_STOP = new Set(['כי', 'של', 'שלו', 'שלה', 'את', 'על', 'עם', 'לא', 'הוא', 'היא', 'זה', 'גם', 'כל', 'אבל', 'או', 'יש', 'מה', 'אם', 'רק', 'כדי', 'לו', 'לה', 'אל', 'מאוד']);
 const contentWords = (s: string) => new Set(stripNiqqud(s).replace(/[^א-ת]+/g, ' ').split(' ').filter(w => w.length > 1 && !KEY_STOP.has(w)));
-// Shipped before the guard existed: rc-055-q2's key is contained in q1's title key. Board card 6335a158 rewords it
-// (Ram approves on a review page); remove the id here when that ships. Do not add to this list.
-const KEY_REPEAT_REVIEWED = new Set(['rc-055-q2']);
+// Card 6335a158 reworded rc-055-q1 (Ram, 2026-12-15), so zero exemptions remain. Do not add to this list.
+const KEY_REPEAT_REVIEWED = new Set<string>();
 function keyRepeats(p: BankPassage, exempt: ReadonlySet<string> = KEY_REPEAT_REVIEWED): string[] {
     const out: string[] = [];
     for (const m of p.questions.filter(q => q.skill === 'main-idea')) {
@@ -153,9 +152,10 @@ describe('gifted-prep Hebrew banks', () => {
 
     it('no key restates the main-idea key of its passage', () => {
         expect([...shippedP, ...draftP].flatMap(p => keyRepeats(p))).toEqual([]);
-        // The one exception is real and tracked (card 6335a158): without it, the guard catches it on the shipped data.
-        expect([...KEY_REPEAT_REVIEWED]).toEqual(['rc-055-q2']);
-        expect(keyRepeats(shippedP.find(p => p.id === 'rc-055')!, new Set())).toEqual(['rc-055-q2 repeats rc-055-q1']);
+        expect([...KEY_REPEAT_REVIEWED]).toEqual([]);
+        const rc055 = draftP.find(p => p.id === 'rc-055')!;
+        const old = { ...rc055, questions: rc055.questions.map((q, i) => i ? q : { ...q, options: q.options.map((o, j) => j === q.answerIndex ? 'השמש: הכוכב הקרוב אלינו' : o) }) };
+        expect(keyRepeats(old)).toEqual(['rc-055-q2 repeats rc-055-q1']); // non-vacuous: q1's pre-6335a158 key trips it
     });
 
     it('the key-repeat guard flags at 2+ shared content words covering 75% of the shorter key, and only then', () => {
