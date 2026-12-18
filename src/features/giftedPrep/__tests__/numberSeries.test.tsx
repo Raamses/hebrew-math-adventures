@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { ItemStem } from '../components/ItemStem';
 import { buildReadAloudText } from '../components/ReadAloudButton';
 import { questionText } from '../engine/mistakeDetails';
-import { numberSeriesV2Item, SERIES_MAX } from '../engine/numberSeries';
+import { interleaved as buildInterleaved, numberSeriesV2Item, SERIES_MAX } from '../engine/numberSeries';
 import { buildQuant, itemNumbers, stemKey } from '../engine/sections';
 import { stripNiqqud } from '../engine/niqqud';
 import { mulberry32 } from '../engine/prng';
@@ -105,6 +105,15 @@ describe('numberSeriesV2Item sweep (ADR §6)', () => {
 
     it('the math-sequence oracle skips a v2 row (no equation) instead of crashing', () => {
         expect(oracle(numberSeriesV2Item(5, 2))).toBeNull();
+    });
+
+    it('the equal-neighbour redraw stops after 500 draws instead of looping forever', () => {
+        // rng() = 0.1 always draws dA 2, dB 3, a 9.., b 9..: shown [9, 9, ...] has equal neighbours every time
+        let calls = 0;
+        const built = buildInterleaved(() => { calls++; return 0.1; }, 2);
+        expect(built.shown.slice(0, 2)).toEqual([9, 9]);
+        expect(built.key).toBe(18);
+        expect(calls).toBe(500 * 5 + 3);   // 500 draws × 5 rng calls, then the 3 distractor signs
     });
 
     it('is not vacuous: a second valid continuation in a distractor slot is rejected', () => {

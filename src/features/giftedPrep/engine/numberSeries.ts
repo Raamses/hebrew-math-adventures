@@ -70,10 +70,10 @@ function constantStep(rng: Rng): Built {
     const s1 = randomSign(rng), s2 = randomSign(rng), s3 = randomSign(rng);
     return {
         shown, key,
-        // one step too many (key + d) or off by three, then off by one / two / three on random sides so the key
-        // is not always the smallest or largest option. With |d| = 1 the 5 terms before the key are shown, so the near
-        // options all lie past the key (an end rank), which the other steps outweigh (numberSeries.test.tsx sweep).
-        slips: [...(rng() < 0.5 ? [last + 2 * d] : [key + 3 * s3]), key + s1, key + 2 * s2, last + 2 * d, key - 2 * s2, key - 3 * s3],
+        // one step too many (key + d), then off by one / two / three on random sides so the key is not always the
+        // smallest or largest option. With |d| = 1 the 5 terms before the key are shown, so the near options all lie
+        // past the key (an end rank), which the other steps outweigh (numberSeries.test.tsx sweep).
+        slips: [last + 2 * d, key + s1, key + 2 * s2, key - 2 * s2, key + 3 * s3, key - 3 * s3],
         avoid: [...shown, key - s1],
         explanation: `בכל צעד ${stepWords(d)}: ${stepEquation(last, d)}. לכן המספר הבא הוא ${ltr(String(key))}.`,
     };
@@ -111,10 +111,10 @@ const hasEqualNeighbours = (row: readonly number[]): boolean => row.some((n, i) 
 
 /**
  * Two equal neighbours read like a pause in one series, which blurs the two-series idea, so draw again; but at most
- * 500 draws, then keep the last one rather than throw (never crash a child's session). The distractor signs are
- * drawn once, after the accepted series.
+ * 500 draws, then keep the last one instead of looping forever. The distractor signs are drawn once, after the
+ * accepted series.
  */
-function interleaved(rng: Rng, difficulty: 2 | 3): Built {
+export function interleaved(rng: Rng, difficulty: 2 | 3): Built {
     let draw = drawInterleaved(rng, difficulty);
     for (let tries = 1; tries < 500 && hasEqualNeighbours(draw.shown); tries++) draw = drawInterleaved(rng, difficulty);
     const { dA, dB, a, b, shown } = draw;

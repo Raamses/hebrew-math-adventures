@@ -78,7 +78,7 @@ function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
                         term === '?' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-black' : 'border-slate-200 bg-slate-50 text-slate-800 font-bold',
                     )}
                 >
-                    {term === '?' ? <><span aria-hidden="true">?</span><span className="sr-only">סימן שאלה</span></> : term}
+                    {term === '?' ? <><span aria-hidden="true">?</span><span className="sr-only" dir="rtl">סימן שאלה</span></> : term}
                 </span>
             ))}
         </div>
