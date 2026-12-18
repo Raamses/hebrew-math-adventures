@@ -13,6 +13,9 @@ interface PrepProgressValue {
     /** Read-aloud on/off for this profile (default off). */
     readonly readAloud: boolean;
     readonly setReadAloud: (on: boolean) => void;
+    /** Strategy cards already shown before a Stage-B mock (default false). */
+    readonly strategySeen: boolean;
+    readonly markStrategySeen: () => void;
 }
 
 const PrepProgressContext = createContext<PrepProgressValue | null>(null);
@@ -40,10 +43,12 @@ export function PrepProgressProvider({ profileId, children }: PrepProgressProvid
     const niqqud = progress.niqqud ?? true;
     const setReadAloud = useCallback((on: boolean) => update(s => ({ ...s, readAloud: on })), [update]);
     const readAloud = progress.readAloud ?? false;
+    const markStrategySeen = useCallback(() => update(s => ({ ...s, strategySeen: true })), [update]);
+    const strategySeen = Boolean(progress.strategySeen);
 
     const value = useMemo(
-        () => ({ progress, addAttempt, addMock, niqqud, setNiqqud, readAloud, setReadAloud }),
-        [progress, addAttempt, addMock, niqqud, setNiqqud, readAloud, setReadAloud],
+        () => ({ progress, addAttempt, addMock, niqqud, setNiqqud, readAloud, setReadAloud, strategySeen, markStrategySeen }),
+        [progress, addAttempt, addMock, niqqud, setNiqqud, readAloud, setReadAloud, strategySeen, markStrategySeen],
     );
     return <PrepProgressContext value={value}>{children}</PrepProgressContext>;
 }

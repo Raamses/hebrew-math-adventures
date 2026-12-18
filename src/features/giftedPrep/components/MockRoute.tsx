@@ -12,6 +12,7 @@ import { MockSectionB } from './MockSectionB';
 import { MockIntro, MockResults, type PartResult } from './MockScreens';
 import { MockIntroB, MockResultsB, type PartResultB } from './MockResultsB';
 import { PrepSummary } from './PrepSummary';
+import { StrategyCards } from './StrategyCards';
 
 interface MockRouteProps {
     /** Which practice test: Stage A (reading + math, default) or Stage B (verbal, quant, figural). */
@@ -95,9 +96,10 @@ function StageAMock({ onAgain, onExit }: TrackProps) {
  * Stage-B practice test (Stage-B ADR §3): intro → verbal → quant → figural, each with its
  * example and own timer → results. The section index only moves forward: a finished section has no way back.
  * Stored mocks keep the schema-v1 shape `{ answered, correct, total }`; time used is shown, never stored.
+ * Before the very first one the strategy cards come first (ADR §8, B7b); closing or finishing them persists `strategySeen`.
  */
 function StageBMock({ onAgain, onExit }: TrackProps) {
-    const { progress, addMock } = usePrepProgress();
+    const { progress, addMock, strategySeen, markStrategySeen } = usePrepProgress();
     const analytics = usePrepAnalytics();
     const [parts] = useState<readonly MockPartB[]>(() => buildMockB(mulberry32(newSeed()), new Set(progress.seenIds)));
     const [phase, setPhase] = useState<Phase>({ name: 'intro' });
@@ -136,6 +138,7 @@ function StageBMock({ onAgain, onExit }: TrackProps) {
         setPhase({ name: 'done' });
     }, [phase, parts, results, addMock, analytics, startedAt]);
 
+    if (phase.name === 'intro' && !strategySeen) return <StrategyCards onClose={markStrategySeen} onDone={markStrategySeen} />;
     if (phase.name === 'intro') return <MockIntroB parts={parts} onStart={start} onBack={onExit} />;
     if (phase.name === 'part') {
         return (
