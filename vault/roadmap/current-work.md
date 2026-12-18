@@ -1,7 +1,7 @@
 ---
 type: roadmap
 project: hebrew-math-adventures
-updated: 2026-12-14
+updated: 2026-12-15
 status: merged-to-main
 tags: [roadmap, current, work]
 ---
@@ -30,12 +30,9 @@ tags: [roadmap, current, work]
 
 ## Gifted-prep Stage-B track (2026-12-05 → target 2027-02-28)
 - ADR [[decisions/2026-12-gifted-prep-stage-b]], accepted by Ram 2026-12-14 (§5 amended: balanced 2×2 option set key / A′ / B′ / A′B′).
-- Merged on `main`: B0 ADR (#335), C3p verbal analogies round 1 va-001..024 (#336), B1 verbal / quant / figural sections + Stage-B hub (#337), B6a read-aloud state + button (#338), B2 figural matrices v2 + oracle + 10k seed sweep (#339), nightly E2E fix for `unit-progression.spec.ts` (SeriesView `missingIndex` 0, #340), B5a Stage-B mock core (`MOCK_PLAN_B`, `MockSectionB`, `prep.mockB.*`, #341), B3 figural series v2 + independent oracle + 10k sweep (`figureSeries2.ts`, `figureSeriesOracle.ts`; `figural` now ships 3 series + 3 matrices + 1 odd + 1 analogy, #342).
+- Merged on `main`: B0 ADR (#335), C3p verbal analogies round 1 va-001..024 (#336), B1 verbal / quant / figural sections + Stage-B hub (#337), B6a read-aloud state + button (#338), B2 figural matrices v2 + oracle + 10k seed sweep (#339), nightly E2E fix for `unit-progression.spec.ts` (SeriesView `missingIndex` 0, #340), B5a Stage-B mock core (`MOCK_PLAN_B`, `MockSectionB`, `prep.mockB.*`, #341), B3 figural series v2 + independent oracle + 10k sweep (`figureSeries2.ts`, `figureSeriesOracle.ts`; `figural` now ships 3 series + 3 matrices + 1 odd + 1 analogy, #342), B4 quant number series v2 (#343): `engine/numberSeries.ts` `numberSeriesV2Item` (d1 constant step 0–100; d2 interleaved two series, 7 shown terms, 0–100; d3 interleaved with bigger and mostly opposite steps, 0–200), `PrepStem.series` drawn by `ItemStem`'s RTL chip row (each term an LTR isolate, ADR §4), both `buildQuant` series slots on v2, repetition guard / mistake view / read-aloud read `stem.series`, brute-force rule oracle over 3,000 seeds × 3 difficulties; B5b Stage-B mock wiring and Q1 E2E (#344); B6b read-aloud toggle and button wired into PrepHub, LearnSession, MockSection and MockSectionB (#345).
 - In flight:
-  - **B4** quant number series v2 (`feat/hma-sb-b4-quant-series-v2`): `engine/numberSeries.ts` `numberSeriesV2Item` (d1 constant step 0–100; d2 interleaved two series, 7 shown terms, 0–100; d3 interleaved with bigger and mostly opposite steps, 0–200), new `PrepStem.series` drawn by `ItemStem`'s RTL chip row (each term an LTR isolate, ADR §4), both `buildQuant` series slots switched from v1 `sequenceItem`, repetition guard (`itemNumbers`, `stemKey`) reads `stem.series`. Brute-force oracle (constStep / altTwoStep / secondDiff / interleaved) over 3,000 seeds × 3 difficulties in `numberSeries.test.tsx`. Stage-A `math-sequence` (`mathPatterns.ts`) unchanged.
-  - **B5b** Stage-B mock end report (`MockResultsB.tsx`) and wiring, on top of B5a (#341).
-  - B4 review fixes: `mistakeDetails.ts` (`questionText`) and `ReadAloudButton` (`buildReadAloudText`) now read `stem.series`, so the parent mistake view and read-aloud carry the numbers (read-aloud says "כמה" for "?"). Stem copy comes from `fillPair(stemPair('sequenceNext'))`. The `mathOracles` math-sequence oracle skips items with `stem.series` (returns `null`). Series chips use responsive `cn()` sizing (`min-w-[34px]` below `sm`, `sm:min-w-[44px]` from `sm` up) and wrap with no horizontal overflow on 375px.
-  - Follow-up card **B4b** (queued): d1/d2/d3 distractor balance (no shown-term distractors, no key ± 1 pair, balanced key rank), a non-throwing fallback for the `interleaved` redraw loop, and the `?` chip `sr-only` accessibility swap.
+  - **B4b** (`feat/hma-sb-b4b-series-distractors`): one distractor rule for d1, d2 and d3. The wrong answers are the step slips, then key + s1 / ± 2·s2 / ± 3·s3 on random sides, picked by `pickDistractors(key, max, slips, avoid)` with `avoid = [...shown, key - s1]`. It falls back to `outward(key, max)` without `avoid` only if 0..max has fewer than 3 free numbers. So no distractor repeats a shown term, key − 1 and key + 1 never both appear, and the key's sorted rank among the 4 options stays under 50% for d1 rising, d1 falling, d2 and d3 (3,000-seed sweep in `numberSeries.test.tsx`). The `interleaved` redraw loop stops after 500 draws and keeps the last one instead of throwing. The series `?` chip is now `aria-hidden` "?" plus `sr-only` "סימן שאלה" instead of `aria-label`.
 
 ## Active Plan
 - [[plans/game-ideation-2026-08-23]] — comprehensive feature plan from ideation session (P0/P1/P2 priorities)

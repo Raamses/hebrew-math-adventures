@@ -72,14 +72,13 @@ function SeriesRowView({ terms }: { readonly terms: readonly string[] }) {
                 <span
                     key={i}
                     dir="ltr"
-                    aria-label={term === '?' ? 'סימן שאלה' : term}
                     className={cn(
                         'unicode-bidi-isolate font-rubik rounded-xl border-2 flex items-center justify-center',
                         'min-w-[34px] h-9 px-1.5 text-base sm:min-w-[44px] sm:h-11 sm:px-2.5 sm:text-xl',
                         term === '?' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-black' : 'border-slate-200 bg-slate-50 text-slate-800 font-bold',
                     )}
                 >
-                    {term}
+                    {term === '?' ? <><span aria-hidden="true">?</span><span className="sr-only">סימן שאלה</span></> : term}
                 </span>
             ))}
         </div>
