@@ -84,15 +84,25 @@ export function recentPrepMistakes(
     return mistakesOf(state.attempts, max);
 }
 
-/**
- * B8 section lists: the same order as SECTION_ORDER / STAGE_B_ORDER in engine/sections.ts (parentProgress.test.tsx
- * checks it). Kept here so the parent panel, which ProfileManager loads eagerly, does not pull the item
- * generators and banks out of the lazy prep chunk.
- */
-export const STAGE_A_SECTIONS: readonly PrepSection[] = ['reading', 'language', 'math'];
-export const STAGE_B_SECTIONS: readonly StageBSection[] = ['verbal', 'quant', 'figural'];
-
 export type PrepSectionGroupId = 'stageA' | StageBSection;
+
+/**
+ * B8: the parent-view group of every section. Exhaustive over PrepSection, so a new section fails to compile
+ * until it is placed in a group. Key order = SECTION_ORDER then STAGE_B_ORDER (engine/sections.ts;
+ * parentProgress.test.tsx checks it). Kept here so the parent panel, which ProfileManager loads eagerly,
+ * does not pull the item generators and banks out of the lazy prep chunk.
+ */
+const SECTION_GROUP: Readonly<Record<PrepSection, PrepSectionGroupId>> = {
+    reading: 'stageA', language: 'stageA', math: 'stageA', verbal: 'verbal', quant: 'quant', figural: 'figural',
+};
+const ALL_SECTIONS = Object.keys(SECTION_GROUP) as readonly PrepSection[];
+
+export const STAGE_A_SECTIONS: readonly PrepSection[] = ALL_SECTIONS.filter(s => SECTION_GROUP[s] === 'stageA');
+export const STAGE_B_SECTIONS: readonly StageBSection[] = ALL_SECTIONS.flatMap(s => {
+    const group = SECTION_GROUP[s];
+    return group === 'stageA' ? [] : [group];
+});
+const GROUP_IDS: readonly PrepSectionGroupId[] = ['stageA', ...STAGE_B_SECTIONS];
 
 export interface PrepSectionGroup {
     readonly id: PrepSectionGroupId;
@@ -105,13 +115,9 @@ export interface PrepSectionGroup {
  * (reading / language / math), then one group per Stage-B section in test order. Groups with no attempts are left out.
  */
 export function derivePrepSectionGroups(state: PrepProgressState): readonly PrepSectionGroup[] {
-    const groupOf = (id: PrepSectionGroupId, sections: readonly PrepSection[]): PrepSectionGroup => ({
-        id, rows: derivePrepTypeProgress({ ...state, attempts: state.attempts.filter(a => sections.includes(a.section)) }),
-    });
-    return [
-        groupOf('stageA', STAGE_A_SECTIONS),
-        ...STAGE_B_SECTIONS.map(section => groupOf(section, [section])),
-    ].filter(g => g.rows.length > 0);
+    return GROUP_IDS.map((id): PrepSectionGroup => ({
+        id, rows: derivePrepTypeProgress({ ...state, attempts: state.attempts.filter(a => SECTION_GROUP[a.section] === id) }),
+    })).filter(g => g.rows.length > 0);
 }
 
 const DEFAULT_WEAKEST_COUNT = 3;

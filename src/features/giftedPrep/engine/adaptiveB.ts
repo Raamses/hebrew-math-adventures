@@ -1,20 +1,30 @@
-import type { PrepItem, PrepProgressState, SkillTag } from '../types';
-import { NUMBER_SENSE_TAGS, REASONING_TAGS } from './mathMakers';
+import type { Difficulty, PrepItem, PrepProgressState, SkillTag } from '../types';
+import { exerciseItem, missingItem, wordItem } from './arithmetic';
+import { figuralItem, type FiguralFamily } from './figuralBuild';
+import { balanceItem } from './mathCompare';
+import { NUMBER_SENSE_MAKERS, NUMBER_SENSE_TAGS, REASONING_MAKERS, REASONING_TAGS } from './mathMakers';
+import { storyItem } from './mathWorld';
 import type { StageBSection } from './mockB';
+import { numberSeriesV2Item } from './numberSeries';
+import { numberPictureItem } from './pictures';
 import { derivePrepTypeProgress } from './progress';
-import { type Rng } from './prng';
-import { getSectionBuilder } from './sections';
+import { shuffled, type Rng } from './prng';
+import { buildGuarded, getSectionBuilder } from './sections';
 
 /**
  * B8 Stage-B adaptive learning selector (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §8).
- * The section's own builder draws a candidate pool (so the repetition guard, the bag deck and the slot mix
- * stay the builder's); the session then takes STAGE_B_FLOOR item per type present in the pool and spends
- * the remaining slots on a weighted draw toward weak or unpracticed types. Weakness reads only that
- * section's attempts, so quant practice never moves the verbal or figural mix. `adaptive.ts` (Stage-A math) is unchanged.
+ * Per-type counts are STAGE_B_FLOOR item per type, then the remaining slots by a weighted draw toward weak or
+ * unpracticed types. Weakness reads only that section's attempts, so quant practice never moves the verbal or
+ * figural mix. `quant` and `figural` replace their builders' fixed slot mix with that per-type plan (shuffled
+ * across the session) and build through `buildGuarded`, the `adaptive.ts` pattern, so each session keeps the
+ * difficultyAt curve (easy to hard) and the repetition guard (no itemNumbers shared with the previous 3 items,
+ * no repeated stemKey, retried up to buildGuarded's MAX_TRIES). `verbal` draws a candidate pool of
+ * `count * POOL_FACTOR` from the shared bank, keeps the `seenIds` filter, picks per type from it and sorts by
+ * difficulty. `adaptive.ts` (Stage-A math) is unchanged.
  */
 
 export const STAGE_B_FLOOR = 1;
-/** Candidate pool size per session slot: enough of every type for the weighted extras. */
+/** Verbal candidate pool size per session slot: enough of every type for the weighted extras. */
 export const POOL_FACTOR = 3;
 
 const QUANT_TYPE: Readonly<Partial<Record<SkillTag, string>>> = {
@@ -31,31 +41,50 @@ export function stageBTypeOf(section: StageBSection, skill: SkillTag): string {
     return (section === 'quant' ? QUANT_TYPE[skill] : undefined) ?? skill;
 }
 
+type Maker = (seed: number, difficulty: Difficulty) => PrepItem;
+const pickBy = (list: readonly Maker[]): Maker => (seed, d) => list[seed % list.length](seed, d);
+const asQuant = (make: Maker): Maker => (seed, d) => ({ ...make(seed, d), section: 'quant' });
+
+/** One maker per type; each type name equals stageBTypeOf of the items it makes (makers as in sections.ts QUANT_SLOTS). */
+const QUANT_FAMILIES: readonly (readonly [string, Maker])[] = [
+    ['series', numberSeriesV2Item],
+    ['arithmetic', pickBy([exerciseItem, missingItem, balanceItem])],
+    ['word', pickBy([wordItem, storyItem])],
+    ['picture', numberPictureItem],
+    ['number-sense', pickBy(NUMBER_SENSE_TAGS.filter(t => t !== 'number-pattern').map(t => NUMBER_SENSE_MAKERS[t]))],
+    ['reasoning', pickBy(REASONING_TAGS.map(t => REASONING_MAKERS[t]))],
+];
+const QUANT_MAKERS: ReadonlyMap<string, Maker> = new Map(QUANT_FAMILIES.map(([type, make]): [string, Maker] => [type, asQuant(make)]));
+
+const FIGURAL_FAMILIES: readonly FiguralFamily[] = ['series', 'matrix', 'odd', 'analogy'];
+const FIGURAL_MAKERS: ReadonlyMap<string, Maker> = new Map(FIGURAL_FAMILIES.map((family): [string, Maker] =>
+    [`figure-${family}`, (seed, d) => figuralItem(seed, d, family)]));
+
+const PROCEDURAL: Readonly<Partial<Record<StageBSection, ReadonlyMap<string, Maker>>>> = {
+    quant: QUANT_MAKERS,
+    figural: FIGURAL_MAKERS,
+};
+
 /** Only this section's attempts (B8: Stage-A and other Stage-B sections never feed the weights). */
-export function sectionState(state: PrepProgressState, section: StageBSection): PrepProgressState {
+function sectionState(state: PrepProgressState, section: StageBSection): PrepProgressState {
     return { ...state, attempts: state.attempts.filter(a => a.section === section) };
 }
 
 /**
- * 1 + weakness of a type; weakness = max over its skills (those in the pool and those practiced in this
- * section) of 1 - accuracy, 0.5 for a skill with no attempts here. Always in [1, 2].
+ * 1 + weakness of a type; weakness = 1 - attempt-weighted accuracy over the type's practiced skills in this
+ * section (total correct / total attempts), 0.5 when none of them has an attempt here. Always in [1, 2], so one
+ * slip in a 15-skill family (quant `reasoning`) moves it only by that slip's share of the family's attempts.
  */
-export function stageBTypeWeight(
-    section: StageBSection, state: PrepProgressState, type: string, poolSkills: readonly SkillTag[] = [],
-): number {
-    const rows = derivePrepTypeProgress(sectionState(state, section));
-    const members = new Set<SkillTag>([...poolSkills, ...rows.map(r => r.skill)]
-        .filter(skill => stageBTypeOf(section, skill) === type));
-    const weakness = [...members].map(skill => {
-        const accuracy = rows.find(r => r.skill === skill)?.accuracy ?? null;
-        return accuracy == null ? 0.5 : 1 - accuracy;
-    });
-    return 1 + (weakness.length === 0 ? 0.5 : Math.max(...weakness));
+export function stageBTypeWeight(section: StageBSection, state: PrepProgressState, type: string): number {
+    const rows = derivePrepTypeProgress(sectionState(state, section)).filter(r => stageBTypeOf(section, r.skill) === type);
+    const attempts = rows.reduce((sum, r) => sum + r.attempts, 0);
+    const correct = rows.reduce((sum, r) => sum + r.correct, 0);
+    return 1 + (attempts === 0 ? 0.5 : 1 - correct / attempts);
 }
 
 /**
- * Per type (types in pool order): STAGE_B_FLOOR each, then the remaining slots by weighted draw with
- * replacement, never past what the pool holds of a type. At most `count` draws, so it always ends.
+ * Per type: STAGE_B_FLOOR each, then the remaining slots by weighted draw with replacement, never past a
+ * type's capacity. At most `count` draws, so it always ends.
  */
 export function stageBTypeCounts(
     rng: Rng, weights: readonly number[], capacity: readonly number[], count: number,
@@ -78,45 +107,44 @@ export function stageBTypeCounts(
     return counts;
 }
 
-/** `n` items spread evenly over a type's candidates, so a procedural type keeps its easy-to-hard spread. */
-const spread = <T>(list: readonly T[], n: number): T[] =>
-    Array.from({ length: n }, (_, k) => list[Math.floor((k * list.length) / n)]);
+/** Procedural sections: weighted per-type plan, shuffled, then built item by item through buildGuarded. */
+function buildProcedural(
+    section: StageBSection, makers: ReadonlyMap<string, Maker>, state: PrepProgressState, rng: Rng, count: number,
+): PrepItem[] {
+    const entries = [...makers];
+    const weights = entries.map(([type]) => stageBTypeWeight(section, state, type));
+    const counts = stageBTypeCounts(rng, weights, entries.map(() => count), count);
+    const plan = shuffled(rng, entries.flatMap(([, make], t) => Array.from({ length: counts[t] }, () => make)));
+    return buildGuarded(rng, plan.length, (seed, difficulty, i) => plan[i](seed, difficulty));
+}
+
+/** Verbal: weighted per-type pick from a bank pool (pool order within a type), topped up if short, easy to hard. */
+function buildFromBank(section: StageBSection, state: PrepProgressState, rng: Rng, count: number): PrepItem[] {
+    const builder = getSectionBuilder(section);
+    if (!builder) return [];
+    const seen = new Set(state.seenIds);
+    let pool = builder(rng, count * POOL_FACTOR, seen);
+    const unseen = pool.filter(item => !seen.has(item.id));
+    if (unseen.length >= count) pool = unseen;
+    const poolType = pool.map(item => stageBTypeOf(section, item.skill));
+    const types = [...new Set(poolType)];
+    const weights = types.map(type => stageBTypeWeight(section, state, type));
+    const capacity = types.map(type => poolType.filter(t => t === type).length);
+    const counts = stageBTypeCounts(rng, weights, capacity, count);
+    const picked = types.flatMap((type, t) => pool.map((_, i) => i).filter(i => poolType[i] === type).slice(0, counts[t]));
+    const chosen = new Set(picked);
+    for (let i = 0; i < pool.length && chosen.size < count; i++) chosen.add(i);
+    return [...chosen].map(i => pool[i]).sort((a, b) => a.difficulty - b.difficulty);
+}
 
 /**
- * One Stage-B learning session of `count` items (fewer only when the section's pool is smaller), easy to hard.
+ * One Stage-B learning session of `count` items (verbal: fewer only when the bank pool is smaller), easy to hard.
  * `verbal` keeps the `seen` filter: when the bank has `count` unseen items, seen ones are not drawn at all.
  */
 export function buildAdaptiveB(
     section: StageBSection, state: PrepProgressState, rng: Rng, count: number,
 ): PrepItem[] {
-    const builder = getSectionBuilder(section);
-    if (!builder || count <= 0) return [];
-    const seen = new Set(state.seenIds);
-    let pool = builder(rng, count * POOL_FACTOR, seen);
-    if (section === 'verbal') {
-        const fresh = pool.filter(item => !seen.has(item.id));
-        if (fresh.length >= count) pool = fresh;
-    }
-    const byType = new Map<string, number[]>();
-    pool.forEach((item, i) => {
-        const type = stageBTypeOf(section, item.skill);
-        byType.set(type, [...(byType.get(type) ?? []), i]);
-    });
-    const types = [...byType.keys()];
-    const poolSkills = pool.map(item => item.skill);
-    const weights = types.map(type => stageBTypeWeight(section, state, type, poolSkills));
-    const capacity = types.map(type => byType.get(type)?.length ?? 0);
-    const counts = stageBTypeCounts(rng, weights, capacity, count);
-
-    const picked = new Set<number>();
-    types.forEach((type, t) => {
-        const indices = byType.get(type) ?? [];
-        const chosen = section === 'verbal' ? indices.slice(0, counts[t]) : spread(indices, counts[t]);
-        chosen.forEach(i => picked.add(i));
-    });
-    // a short pool (capacity ran out): top up in pool order
-    for (let i = 0; i < pool.length && picked.size < count; i++) picked.add(i);
-    return [...picked]
-        .sort((a, b) => pool[a].difficulty - pool[b].difficulty || a - b)
-        .map(i => pool[i]);
+    if (count <= 0) return [];
+    const makers = PROCEDURAL[section];
+    return makers ? buildProcedural(section, makers, state, rng, count) : buildFromBank(section, state, rng, count);
 }

@@ -1,15 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createElement, type ReactNode } from 'react';
+import { render, screen } from '@testing-library/react';
 import {
     buildAdaptiveB, POOL_FACTOR, STAGE_B_FLOOR, stageBTypeCounts, stageBTypeOf, stageBTypeWeight,
 } from '../engine/adaptiveB';
 import type { StageBSection } from '../engine/mockB';
 import { REASONING_TAGS } from '../engine/mathMakers';
-import { getSectionBuilder } from '../engine/sections';
+import { difficultyAt, getSectionBuilder, itemNumbers, stemKey } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
-import { LEARN_COUNT } from '../components/LearnRoute';
+import { LEARN_COUNT, LearnRoute } from '../components/LearnRoute';
+import { PrepProgressProvider } from '../context/PrepProgressContext';
 import {
     PREP_SCHEMA_VERSION, type PrepAttempt, type PrepItem, type PrepProgressState, type PrepSection, type SkillTag,
 } from '../types';
+
+// F1.2: a pass-through spy, so LearnRoute's routing is observable; every engine test below runs the real code.
+vi.mock('../engine/adaptiveB', async importOriginal => {
+    const real = await importOriginal<typeof import('../engine/adaptiveB')>();
+    return { ...real, buildAdaptiveB: vi.fn(real.buildAdaptiveB) };
+});
+vi.mock('@/hooks/useAnalytics', () => ({ useAnalytics: () => ({ logEvent: () => undefined }) }));
 
 const SECTIONS: readonly StageBSection[] = ['verbal', 'quant', 'figural'];
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -58,11 +68,10 @@ describe('B8 buildAdaptiveB seed sweep', () => {
         }
     });
 
-    it('is deterministic for the same seed and state, and orders easy to hard', () => {
+    it('is deterministic for the same seed and state', () => {
         for (const section of SECTIONS) {
-            const a = buildAdaptiveB(section, WEAK_QUANT, mulberry32(42), LEARN_COUNT);
-            expect(buildAdaptiveB(section, WEAK_QUANT, mulberry32(42), LEARN_COUNT)).toEqual(a);
-            a.slice(1).forEach((item, i) => expect(item.difficulty).toBeGreaterThanOrEqual(a[i].difficulty));
+            expect(buildAdaptiveB(section, WEAK_QUANT, mulberry32(42), LEARN_COUNT))
+                .toEqual(buildAdaptiveB(section, WEAK_QUANT, mulberry32(42), LEARN_COUNT));
         }
     });
 
@@ -79,14 +88,50 @@ describe('B8 buildAdaptiveB seed sweep', () => {
     });
 });
 
+describe('B8 the emitted session keeps the curve and the repetition guard (F1.1, F1.3)', () => {
+    const CURVE = Array.from({ length: LEARN_COUNT }, (_, k) => difficultyAt(k, LEARN_COUNT));
+
+    it.each(['quant', 'figural'] as const)('%s: 4 x d1, 5 x d2, 3 x d3 in difficultyAt order (seeds 1..20, neutral and weak)', section => {
+        expect([1, 2, 3].map(d => CURVE.filter(c => c === d).length)).toEqual([4, 5, 3]);
+        for (const state of [EMPTY, WEAK_QUANT]) {
+            for (const seed of SEEDS) {
+                expect(buildAdaptiveB(section, state, mulberry32(seed), LEARN_COUNT).map(i => i.difficulty), `${section} seed ${seed}`)
+                    .toEqual(CURVE);
+            }
+        }
+    });
+
+    it('quant: every stem is new and no item shares a number with the 3 before it (seeds 1..20, neutral and weak)', () => {
+        for (const state of [EMPTY, WEAK_QUANT]) {
+            for (const seed of SEEDS) {
+                const items = buildAdaptiveB('quant', state, mulberry32(seed), LEARN_COUNT);
+                expect(new Set(items.map(stemKey)).size, `seed ${seed}`).toBe(items.length);
+                items.forEach((item, k) => {
+                    const recent = new Set(items.slice(Math.max(0, k - 3), k).flatMap(itemNumbers));
+                    expect(itemNumbers(item).filter(n => recent.has(n)), `seed ${seed} slot ${k} ${item.id}`).toEqual([]);
+                });
+            }
+        }
+    });
+});
+
 describe('B8 weakness is section-isolated', () => {
     it('type weight reads only the section\'s attempts: 2 for all-wrong, 1 for all-right, 1.5 unpracticed', () => {
         expect(stageBTypeWeight('quant', WEAK_QUANT, 'reasoning')).toBe(2);
         expect(stageBTypeWeight('quant', WEAK_QUANT, 'series')).toBe(1);
-        expect(stageBTypeWeight('quant', EMPTY, 'reasoning', ['counting'])).toBe(1.5);
+        expect(stageBTypeWeight('quant', EMPTY, 'reasoning')).toBe(1.5);
         // the same mistakes in Stage-A math do not count for quant
         const inMath = makeState(QUANT_ATTEMPTS.map((a): PrepAttempt => ({ ...a, section: 'math' })));
-        expect(stageBTypeWeight('quant', inMath, 'reasoning', ['counting'])).toBe(1.5);
+        expect(stageBTypeWeight('quant', inMath, 'reasoning')).toBe(1.5);
+    });
+
+    it('a multi-skill family is weighted by its total accuracy, not its worst skill (F1.6)', () => {
+        // 19 right across reasoning skills + 1 wrong: weakness 1/20, not the wrong skill's 1
+        const right = Array.from({ length: 19 }, (_, i) => attempt('quant', REASONING_TAGS[i % REASONING_TAGS.length], true));
+        const slip = makeState([...right, attempt('quant', 'parity', false)]);
+        expect(stageBTypeWeight('quant', slip, 'reasoning')).toBeCloseTo(1.05, 10);
+        // single-skill types behave as before
+        expect(stageBTypeWeight('quant', slip, 'series')).toBe(1.5);
     });
 
     it('failing quant reasoning shifts the quant mix toward reasoning', () => {
@@ -122,5 +167,29 @@ describe('B8 verbal keeps the seen filter', () => {
             expect(items).toHaveLength(LEARN_COUNT);
             items.forEach(item => expect(seen.has(item.id), item.id).toBe(false));
         }
+    });
+});
+
+describe('B8 LearnRoute routes Stage-B sections to buildAdaptiveB (F1.2)', () => {
+    const renderRoute = (section: PrepSection) => {
+        vi.mocked(buildAdaptiveB).mockClear();
+        const wrapper = ({ children }: { children: ReactNode }) => createElement(PrepProgressProvider, { profileId: 'b8-route-kid', children });
+        render(createElement(LearnRoute, { section, onAgain: () => undefined, onExit: () => undefined }), { wrapper });
+    };
+
+    it('quant: the session shows the items buildAdaptiveB returned', () => {
+        renderRoute('quant');
+        expect(vi.mocked(buildAdaptiveB)).toHaveBeenCalledTimes(1);
+        const [section, , , count] = vi.mocked(buildAdaptiveB).mock.calls[0];
+        expect([section, count]).toEqual(['quant', LEARN_COUNT]);
+        const first = vi.mocked(buildAdaptiveB).mock.results[0].value as PrepItem[];
+        const text = screen.getByTestId('prep-learn-session').textContent ?? '';
+        first[0].options.forEach(option => expect(text).toContain(option));
+    });
+
+    it('math (Stage A) does not use buildAdaptiveB', () => {
+        renderRoute('math');
+        expect(screen.getByTestId('prep-learn-session')).toBeTruthy();
+        expect(vi.mocked(buildAdaptiveB)).not.toHaveBeenCalled();
     });
 });

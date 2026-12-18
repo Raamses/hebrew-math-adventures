@@ -4,7 +4,7 @@ import type { PrepItem, PrepSection } from '../types';
 import { buildAdaptiveMath } from '../engine/adaptive';
 import { buildAdaptiveB } from '../engine/adaptiveB';
 import type { StageBSection } from '../engine/mockB';
-import { getSectionBuilder } from '../engine/sections';
+import { getSectionBuilder, STAGE_B_ORDER } from '../engine/sections';
 import { mulberry32, newSeed } from '../engine/prng';
 import { usePrepProgress } from '../context/PrepProgressContext';
 import { LearnSession } from './LearnSession';
@@ -18,8 +18,8 @@ interface LearnRouteProps {
     readonly onExit: () => void;
 }
 
-const isStageB = (section: PrepSection): section is StageBSection =>
-    section === 'verbal' || section === 'quant' || section === 'figural';
+/** F1.7: derived from STAGE_B_ORDER, so a new Stage-B section is routed to buildAdaptiveB without editing this file. */
+const isStageB = (section: PrepSection): section is StageBSection => STAGE_B_ORDER.includes(section);
 
 /**
  * Builds one session's items once (fresh crypto seed per run), then hands them to the player.
