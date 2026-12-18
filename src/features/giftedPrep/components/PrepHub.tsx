@@ -20,7 +20,7 @@ const PILL = 'flex items-center gap-2 rounded-full bg-white border border-slate-
 
 export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
     const { t } = usePrepT();
-    const { niqqud, setNiqqud, readAloud, setReadAloud } = usePrepProgress();
+    const { niqqud, setNiqqud, readAloud, setReadAloud, markStrategySeen } = usePrepProgress();
     // Strategy mini-lessons open as an in-hub sheet (ADR stage-b §8: no new route)
     const [strategyOpen, setStrategyOpen] = useState(false);
     // The mock runs the parts that have content (math always; reading once reviewed items exist)
@@ -150,7 +150,8 @@ export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
                 </button>
             </div>
             <p className="text-center text-xs text-slate-400">{t($ => $.prep.hub.hebrewOnly)}</p>
-            {strategyOpen && <StrategyCards onClose={() => setStrategyOpen(false)} />}
+            {/* Dismissal/completion both mark strategy cards seen so Stage-B mock doesn't re-show them (ADR stage-b §8) */}
+            {strategyOpen && <StrategyCards onClose={() => { markStrategySeen(); setStrategyOpen(false); }} />}
         </div>
     );
 }

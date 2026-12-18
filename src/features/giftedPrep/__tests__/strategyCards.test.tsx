@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { PrepProgressProvider } from '../context/PrepProgressContext';
+import { PrepProgressProvider, usePrepProgress } from '../context/PrepProgressContext';
 import { PrepHub } from '../components/PrepHub';
 import { StrategyCards, type StrategyCardKey } from '../components/StrategyCards';
+import { SECTION_ORDER } from '../engine/sections';
+import { emptyPrepProgress, loadPrepProgress, savePrepProgress } from '../engine/storage';
 import he from '@/i18n/locales/he.json';
 import en from '@/i18n/locales/en.json';
 
@@ -18,7 +20,8 @@ vi.mock('../engine/sections', async importOriginal => {
     };
 });
 
-const wrapper = ({ children }: { children: ReactNode }) => <PrepProgressProvider profileId="strategy-kid">{children}</PrepProgressProvider>;
+const KID = 'strategy-kid';
+const wrapper = ({ children }: { children: ReactNode }) => <PrepProgressProvider profileId={KID}>{children}</PrepProgressProvider>;
 const tid = (id: string) => screen.getByTestId(id);
 const none = (id: string) => expect(screen.queryByTestId(id)).toBeNull();
 const fill = (s: string, vars: Readonly<Record<string, string | number>>) =>
@@ -127,6 +130,42 @@ describe('StrategyCards sheet', () => {
         expect([onDone.mock.calls.length, onClose.mock.calls.length]).toEqual([1, 0]);
         fireEvent.keyDown(tid('prep-strategy-sheet'), { key: 'Escape' });
         expect(onClose).toHaveBeenCalledTimes(1);
+    });
+});
+
+/** Shows what a freshly mounted provider read from storage. */
+function SeenProbe() {
+    return <span data-testid="seen-probe">{String(usePrepProgress().strategySeen)}</span>;
+}
+
+describe('hub sheet persists strategySeen (first mock skips the gate)', () => {
+    beforeEach(() => localStorage.clear());
+
+    it.each([
+        { via: 'close', ids: ['prep-strategy-close'] },
+        { via: 'done', ids: ['prep-strategy-step-3', 'prep-strategy-done'] },
+    ])('dismissing via $via marks it seen, immediately and after a remount', ({ ids }) => {
+        savePrepProgress(KID, { ...emptyPrepProgress(), niqqud: false });
+        const hub = () => render(<><PrepHub onBack={vi.fn()} onLearn={vi.fn()} onMock={vi.fn()} onMockB={vi.fn()} /><SeenProbe /></>, { wrapper });
+        const { unmount } = hub();
+        expect(tid('seen-probe').textContent).toBe('false');
+        expect(tid('prep-strategy-open').textContent).toContain('איך פותרים בחכמה?');
+        fireEvent.click(tid('prep-strategy-open'));
+        // opening alone does not count
+        expect(loadPrepProgress(KID).strategySeen).toBeUndefined();
+        ids.forEach(id => fireEvent.click(tid(id)));
+        none('prep-strategy-sheet');
+        expect(loadPrepProgress(KID).strategySeen).toBe(true);
+        expect(tid('seen-probe').textContent).toBe('true');
+        // Stage-A hub and the other stored settings are untouched
+        expect(loadPrepProgress(KID).niqqud).toBe(false);
+        expect(tid('prep-niqqud-toggle').getAttribute('aria-checked')).toBe('false');
+        [...SECTION_ORDER.map(s => `prep-learn-${s}`), 'prep-mock', 'prep-read-aloud-toggle'].forEach(id => expect(tid(id)).toBeTruthy());
+        unmount();
+        hub();
+        expect(loadPrepProgress(KID).strategySeen).toBe(true);
+        expect(tid('seen-probe').textContent).toBe('true');
+        none('prep-strategy-sheet');
     });
 });
 
