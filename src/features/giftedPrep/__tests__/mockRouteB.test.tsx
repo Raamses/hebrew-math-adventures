@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { PrepProgressProvider } from '../context/PrepProgressContext';
 import { PrepHub } from '../components/PrepHub';
 import { MockRoute } from '../components/MockRoute';
-import { loadPrepProgress } from '../engine/storage';
+import { emptyPrepProgress, loadPrepProgress, savePrepProgress } from '../engine/storage';
 import { MOCK_PLAN_B } from '../engine/mockB';
 import he from '@/i18n/locales/he.json';
 
@@ -73,7 +73,13 @@ describe('PrepHub Stage-B mock button', () => {
 });
 
 describe('MockRoute track="stageB"', () => {
-    beforeEach(() => { localStorage.clear(); logEvent.mockClear(); vi.useFakeTimers(); });
+    // strategy cards already seen, so these flows start at the intro (the first-mock gate is in strategyGate.test.tsx)
+    beforeEach(() => {
+        localStorage.clear();
+        savePrepProgress(KID, { ...emptyPrepProgress(), strategySeen: true });
+        logEvent.mockClear();
+        vi.useFakeTimers();
+    });
     afterEach(() => { vi.useRealTimers(); flags.noStageB = false; });
 
     it('intro → three sections, forward only → results with time used; stores one schema-v1 mock', () => {

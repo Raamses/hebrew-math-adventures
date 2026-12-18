@@ -43,7 +43,7 @@ async function stableSecondsLeft(page: Page): Promise<number> {
 
 /**
  * Q1 (ADR 2026-12-gifted-prep-stage-b §3, §10), Playwright clock API, no real waits:
- * hub -> Stage-B mock intro -> for each section: untimed example, skip and return inside the section, then the
+ * hub -> strategy cards (first Stage-B mock only) -> Stage-B mock intro -> for each section: untimed example, skip and return inside the section, then the
  * section's time runs out and the next section opens at once with no way back -> results count the blanks.
  */
 test('stage-B mock: expiry advances the section, no back navigation, blanks counted', async ({ page }) => {
@@ -64,6 +64,10 @@ test('stage-B mock: expiry advances the section, no back navigation, blanks coun
     await page.getByTestId('prep-tile').click();
     await page.getByTestId('prep-mock-b').click();
 
+    // A fresh profile sees the strategy cards once before the first Stage-B mock (ADR §8, B7b).
+    await expect(page.getByTestId('prep-strategy-sheet')).toBeVisible();
+    await page.getByTestId('prep-strategy-close').click();
+    await expect(page.getByTestId('prep-strategy-sheet')).toHaveCount(0);
     await expect(page.getByTestId('prep-mockb-intro')).toBeVisible();
     await page.getByTestId('prep-mockb-begin').click();
 

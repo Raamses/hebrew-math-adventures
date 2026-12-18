@@ -38,6 +38,7 @@ export function migratePrepProgress(raw: unknown): PrepProgressState {
         seenIds: Array.isArray(obj.seenIds) ? obj.seenIds.slice(-MAX_SEEN) : [],
         ...(typeof obj.niqqud === 'boolean' ? { niqqud: obj.niqqud } : {}),
         ...(typeof obj.readAloud === 'boolean' ? { readAloud: obj.readAloud } : {}),
+        ...(typeof obj.strategySeen === 'boolean' ? { strategySeen: obj.strategySeen } : {}),
     };
 }
 

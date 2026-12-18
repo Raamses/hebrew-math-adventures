@@ -139,4 +139,6 @@ export interface PrepProgressState {
     readonly niqqud?: boolean;
     /** Read questions aloud (he-IL Web Speech). Optional in schema v1; absent means off. */
     readonly readAloud?: boolean;
+    /** Strategy cards seen before the first Stage-B mock. Optional in schema v1; absent means not yet. */
+    readonly strategySeen?: boolean;
 }
