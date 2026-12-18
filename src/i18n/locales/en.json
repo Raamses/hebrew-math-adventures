@@ -1105,6 +1105,7 @@
       "title": "Thinking Academy progress",
       "empty": "No practice yet. Accuracy, time and mistakes appear here after the first practice.",
       "byType": "By question type",
+      "stageAGroup": "Stage A",
       "type": "Type",
       "accuracy": "Accuracy",
       "median": "Median time",

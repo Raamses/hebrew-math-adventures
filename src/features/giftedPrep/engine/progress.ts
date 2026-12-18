@@ -1,5 +1,6 @@
-import type { PrepAttempt, PrepProgressState, SkillTag } from '../types';
+import type { PrepAttempt, PrepProgressState, PrepSection, SkillTag } from '../types';
 import { SKILL_TAGS } from '../types';
+import type { StageBSection } from './mockB';
 
 /** One wrong attempt, as surfaced to the parent/adaptive views. */
 export interface PrepMistake {
@@ -81,6 +82,36 @@ export function recentPrepMistakes(
     max: number = DEFAULT_RECENT_MISTAKES_CAP,
 ): readonly PrepMistake[] {
     return mistakesOf(state.attempts, max);
+}
+
+/**
+ * B8 section lists: the same order as SECTION_ORDER / STAGE_B_ORDER in engine/sections.ts (parentProgress.test.tsx
+ * checks it). Kept here so the parent panel, which ProfileManager loads eagerly, does not pull the item
+ * generators and banks out of the lazy prep chunk.
+ */
+export const STAGE_A_SECTIONS: readonly PrepSection[] = ['reading', 'language', 'math'];
+export const STAGE_B_SECTIONS: readonly StageBSection[] = ['verbal', 'quant', 'figural'];
+
+export type PrepSectionGroupId = 'stageA' | StageBSection;
+
+export interface PrepSectionGroup {
+    readonly id: PrepSectionGroupId;
+    /** derivePrepTypeProgress over this group's attempts only; never empty. */
+    readonly rows: readonly PrepTypeProgress[];
+}
+
+/**
+ * B8 (ADR 2026-12-gifted-prep-stage-b §8): attempts split by `attempt.section`: one Stage-A group
+ * (reading / language / math), then one group per Stage-B section in test order. Groups with no attempts are left out.
+ */
+export function derivePrepSectionGroups(state: PrepProgressState): readonly PrepSectionGroup[] {
+    const groupOf = (id: PrepSectionGroupId, sections: readonly PrepSection[]): PrepSectionGroup => ({
+        id, rows: derivePrepTypeProgress({ ...state, attempts: state.attempts.filter(a => sections.includes(a.section)) }),
+    });
+    return [
+        groupOf('stageA', STAGE_A_SECTIONS),
+        ...STAGE_B_SECTIONS.map(section => groupOf(section, [section])),
+    ].filter(g => g.rows.length > 0);
 }
 
 const DEFAULT_WEAKEST_COUNT = 3;
