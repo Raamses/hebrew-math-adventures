@@ -1,6 +1,9 @@
 import type { Difficulty, PrepItem, PrepSection } from '../types';
 import { mathItem } from './arithmetic';
-import { ANALOGY_ITEMS, LANGUAGE_ITEMS, READING_PASSAGES, languageItems, readingItems, type BankAnalogyItem, type BankLanguageItem, type BankPassage } from './bank';
+import {
+    ANALOGY_ITEMS, LANGUAGE_ITEMS, READING_PASSAGES, VERBAL_ODD_ONE_OUT_ITEMS, languageItems, readingItems,
+    type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankVerbalOddOneOutItem,
+} from './bank';
 import { exerciseItem, missingItem, wordItem } from './arithmetic';
 import { balanceItem } from './mathCompare';
 import { numberSeriesV2Item } from './numberSeries';
@@ -116,25 +119,28 @@ export const buildFigural: SectionBuilder = (rng, count) =>
  * Pooling per ADR 2026-12-gifted-prep-stage-b §2 (PR #335, D2: "shared, not moved"): `verbal` and
  * `language` draw the SAME Stage-A pool (word-meaning + sentence-completion + analogies); only the
  * recorded `section` differs, and B8 splits Stage-A/Stage-B attempts by `attempt.section`.
+ * `verbal-odd-one-out` (C4) is Stage-B-only: it joins `verbal` and never enters `language`.
  */
 export function makeBuilders(
     passages: readonly BankPassage[],
     items: readonly BankLanguageItem[],
     analogies: readonly BankAnalogyItem[] = [],
+    oddOneOut: readonly BankVerbalOddOneOutItem[] = [],
 ): Partial<Record<PrepSection, SectionBuilder>> {
     const sharedPool: readonly (BankLanguageItem | BankAnalogyItem)[] = [...items, ...analogies];
+    const verbalPool: readonly (BankLanguageItem | BankAnalogyItem | BankVerbalOddOneOutItem)[] = [...sharedPool, ...oddOneOut];
     return {
         math: buildMath,
         quant: buildQuant,
         // procedural, so always present (B2); its series slots come from figureSeries2.ts (B3)
         figural: buildFigural,
-        ...(sharedPool.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool, 'verbal') } : {}),
+        ...(verbalPool.length > 0 ? { verbal: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, verbalPool, 'verbal') } : {}),
         ...(passages.length > 0 ? { reading: (rng: Rng, n: number, seen: ReadonlySet<string>) => readingItems(rng, n, seen, passages) } : {}),
         ...(sharedPool.length > 0 ? { language: (rng: Rng, n: number, seen: ReadonlySet<string>) => languageItems(rng, n, seen, sharedPool) } : {}),
     };
 }
 
-const BUILDERS = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS);
+const BUILDERS = makeBuilders(READING_PASSAGES, LANGUAGE_ITEMS, ANALOGY_ITEMS, VERBAL_ODD_ONE_OUT_ITEMS);
 
 export function getSectionBuilder(section: PrepSection): SectionBuilder | undefined {
     return BUILDERS[section];

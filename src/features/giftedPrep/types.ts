@@ -36,7 +36,8 @@ export type PrepKind =
     | 'reading'              // question about a passage
     | 'word-meaning'
     | 'sentence-completion'
-    | 'verbal-analogy';      // יחסי מילים: "ספר : לקרוא :: עט : ?"
+    | 'verbal-analogy'       // יחסי מילים: "ספר : לקרוא :: עט : ?"
+    | 'verbal-odd-one-out';  // Stage-B verbal only: which word does not belong? (never in Stage-A language)
 
 /** Every skill tag; bank JSON is validated against this list at load (engine/bank.ts). */
 export const SKILL_TAGS = [
@@ -45,7 +46,7 @@ export const SKILL_TAGS = [
     'work-backwards', 'sum-difference', 'position', 'counting', 'parity', 'number-wall', 'calendar',
     'number-machine', 'hidden-digit', 'clues', 'scales', 'magic-triangle', 'logic-grid', 'fair-share', 'heads-legs',
     'literal', 'inference', 'vocabulary', 'main-idea', 'sequence',
-    'word-meaning', 'sentence-completion', 'verbal-analogy',
+    'word-meaning', 'sentence-completion', 'verbal-analogy', 'verbal-odd-one-out',
     'figure-series', 'figure-matrix', 'figure-odd', 'figure-analogy',
 ] as const;
 export type SkillTag = typeof SKILL_TAGS[number];

@@ -1,21 +1,30 @@
 import readingJson from '../content/he/reading.json';
 import languageJson from '../content/he/language.json';
 import analogiesJson from '../content/he/analogies.json';
+import oddOneOutJson from '../content/he/oddOneOut.json';
 import type { Difficulty, PrepItem, PrepSection } from '../types';
 import { BagDeck } from './bagDeck';
 import { shuffleOptions, type Rng } from './prng';
-import { parseAnalogyBank, parseLanguageBank, parseReadingBank, type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion } from './bankSchema';
+import {
+    parseAnalogyBank, parseLanguageBank, parseReadingBank, parseVerbalOddOneOutBank,
+    type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion, type BankVerbalOddOneOutItem,
+} from './bankSchema';
 
 /**
  * Curated Hebrew banks (ADR 2026-11-gifted-prep-stage-a §8). Drafts live in content-drafts/ (never
  * bundled); scripts/prep-content-promote.mjs copies only items Ram approved into content/he/, and
  * __tests__/bank.test.ts fails if anything shipped is not `reviewed`.
  */
-export type { BankAnalogyItem, BankLanguageItem, BankPassage, BankQuestion } from './bankSchema';
+export type { BankAnalogyItem, BankLanguageItem, BankPassage, BankQuestion, BankVerbalOddOneOutItem } from './bankSchema';
+
+/** Any item the language / verbal bag deck can draw. */
+type LanguagePoolItem = BankLanguageItem | BankAnalogyItem | BankVerbalOddOneOutItem;
 
 export const READING_PASSAGES: readonly BankPassage[] = parseReadingBank(readingJson);
 export const LANGUAGE_ITEMS: readonly BankLanguageItem[] = parseLanguageBank(languageJson);
 export const ANALOGY_ITEMS: readonly BankAnalogyItem[] = parseAnalogyBank(analogiesJson);
+/** Stage-B verbal only (C4); ships empty until Ram approves drafts from content-drafts/gifted-prep/he/oddOneOut.json. */
+export const VERBAL_ODD_ONE_OUT_ITEMS: readonly BankVerbalOddOneOutItem[] = parseVerbalOddOneOutBank(oddOneOutJson);
 
 const asDifficulty = (n: number): Difficulty => (n <= 1 ? 1 : n >= 3 ? 3 : 2);
 
@@ -58,7 +67,7 @@ export function readingItems(rng: Rng, count: number, seen: ReadonlySet<string>,
 
 function drawLanguagePool(
     rng: Rng, count: number, seen: ReadonlySet<string>,
-    pool: readonly (BankLanguageItem | BankAnalogyItem)[],
+    pool: readonly LanguagePoolItem[],
     section: PrepSection = 'language',
 ): PrepItem[] {
     if (pool.length === 0) return [];
@@ -71,7 +80,7 @@ function drawLanguagePool(
 
 export function languageItems(
     rng: Rng, count: number, seen: ReadonlySet<string>,
-    pool: readonly (BankLanguageItem | BankAnalogyItem)[] = LANGUAGE_ITEMS,
+    pool: readonly LanguagePoolItem[] = LANGUAGE_ITEMS,
     section: PrepSection = 'language',
 ): PrepItem[] {
     return drawLanguagePool(rng, count, seen, pool, section);
