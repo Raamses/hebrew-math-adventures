@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import { derivePrepTypeProgress, recentPrepMistakes, weakestPrepTypes } from '../engine/progress';
+import {
+    derivePrepSectionGroups, derivePrepTypeProgress, recentPrepMistakes, STAGE_A_SECTIONS, STAGE_B_SECTIONS, weakestPrepTypes,
+} from '../engine/progress';
+import { SECTION_ORDER, STAGE_B_ORDER } from '../engine/sections';
 import { mistakeDetails, questionText } from '../engine/mistakeDetails';
 import { exerciseItem } from '../engine/arithmetic';
 import { PrepProgressPanel } from '../components/PrepProgressPanel';
@@ -99,5 +102,43 @@ describe('G7.2 PrepProgressPanel', () => {
         const many = Array.from({ length: 30 }, (_, i) => attempt({ itemId: `m${i}`, correct: false, at: i, question: `${i}`, answer: '0' }));
         render(<PrepProgressPanel progress={state(many)} />);
         expect(screen.getAllByTestId('prep-progress-mistake')).toHaveLength(20);
+    });
+});
+
+describe('B8 Stage-A / Stage-B section groups', () => {
+    const mixed: PrepAttempt[] = [
+        attempt({ skill: 'add', correct: true }),
+        attempt({ skill: 'literal', section: 'reading', correct: false, at: 2 }),
+        attempt({ skill: 'word-meaning', section: 'language', correct: true }),
+        attempt({ skill: 'number-pattern', section: 'quant', correct: false, at: 3 }),
+        attempt({ skill: 'add', section: 'quant', correct: true }),
+    ];
+
+    it('keeps its section lists in step with engine/sections.ts', () => {
+        expect(STAGE_A_SECTIONS).toEqual(SECTION_ORDER);
+        expect(STAGE_B_SECTIONS).toEqual(STAGE_B_ORDER);
+    });
+
+    it('derivePrepSectionGroups: Stage A first, then only the practiced Stage-B sections, rows per group', () => {
+        const groups = derivePrepSectionGroups(state(mixed));
+        expect(groups.map(g => g.id)).toEqual(['stageA', 'quant']);
+        expect(groups[0].rows.map(r => r.skill)).toEqual(['add', 'literal', 'word-meaning']);
+        expect(groups[1].rows.map(r => [r.skill, r.attempts, r.accuracy])).toEqual([['add', 1, 1], ['number-pattern', 1, 0]]);
+        expect(derivePrepSectionGroups(state([]))).toEqual([]);
+        expect(derivePrepSectionGroups(state([attempt({ section: 'figural', skill: 'figure-odd' })])).map(g => g.id)).toEqual(['figural']);
+    });
+
+    it('PrepProgressPanel renders each group with its own rows; weakest and mistakes still span all sections', () => {
+        render(<PrepProgressPanel progress={state(mixed)} />);
+        const stageA = screen.getByTestId('prep-progress-group-stageA');
+        const quant = screen.getByTestId('prep-progress-group-quant');
+        expect(screen.queryByTestId('prep-progress-group-verbal')).toBeNull();
+        expect(screen.queryByTestId('prep-progress-group-figural')).toBeNull();
+        expect(within(stageA).getAllByTestId('prep-progress-type').map(r => r.dataset.skill)).toEqual(['add', 'literal', 'word-meaning']);
+        expect(within(quant).getAllByTestId('prep-progress-type').map(r => r.dataset.skill)).toEqual(['add', 'number-pattern']);
+        expect(within(stageA).getByRole('heading').textContent).not.toBe('');
+        expect(within(quant).getByRole('heading').textContent).not.toBe('');
+        expect(screen.getAllByTestId('prep-progress-weak-type').map(r => r.dataset.skill)).toEqual(['number-pattern', 'literal']);
+        expect(screen.getAllByTestId('prep-progress-mistake')).toHaveLength(2);
     });
 });

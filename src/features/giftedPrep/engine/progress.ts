@@ -1,5 +1,6 @@
-import type { PrepAttempt, PrepProgressState, SkillTag } from '../types';
+import type { PrepAttempt, PrepProgressState, PrepSection, SkillTag } from '../types';
 import { SKILL_TAGS } from '../types';
+import type { StageBSection } from './mockB';
 
 /** One wrong attempt, as surfaced to the parent/adaptive views. */
 export interface PrepMistake {
@@ -81,6 +82,42 @@ export function recentPrepMistakes(
     max: number = DEFAULT_RECENT_MISTAKES_CAP,
 ): readonly PrepMistake[] {
     return mistakesOf(state.attempts, max);
+}
+
+export type PrepSectionGroupId = 'stageA' | StageBSection;
+
+/**
+ * B8: the parent-view group of every section. Exhaustive over PrepSection, so a new section fails to compile
+ * until it is placed in a group. Key order = SECTION_ORDER then STAGE_B_ORDER (engine/sections.ts;
+ * parentProgress.test.tsx checks it). Kept here so the parent panel, which ProfileManager loads eagerly,
+ * does not pull the item generators and banks out of the lazy prep chunk.
+ */
+const SECTION_GROUP: Readonly<Record<PrepSection, PrepSectionGroupId>> = {
+    reading: 'stageA', language: 'stageA', math: 'stageA', verbal: 'verbal', quant: 'quant', figural: 'figural',
+};
+const ALL_SECTIONS = Object.keys(SECTION_GROUP) as readonly PrepSection[];
+
+export const STAGE_A_SECTIONS: readonly PrepSection[] = ALL_SECTIONS.filter(s => SECTION_GROUP[s] === 'stageA');
+export const STAGE_B_SECTIONS: readonly StageBSection[] = ALL_SECTIONS.flatMap(s => {
+    const group = SECTION_GROUP[s];
+    return group === 'stageA' ? [] : [group];
+});
+const GROUP_IDS: readonly PrepSectionGroupId[] = ['stageA', ...STAGE_B_SECTIONS];
+
+export interface PrepSectionGroup {
+    readonly id: PrepSectionGroupId;
+    /** derivePrepTypeProgress over this group's attempts only; never empty. */
+    readonly rows: readonly PrepTypeProgress[];
+}
+
+/**
+ * B8 (ADR 2026-12-gifted-prep-stage-b §8): attempts split by `attempt.section`: one Stage-A group
+ * (reading / language / math), then one group per Stage-B section in test order. Groups with no attempts are left out.
+ */
+export function derivePrepSectionGroups(state: PrepProgressState): readonly PrepSectionGroup[] {
+    return GROUP_IDS.map((id): PrepSectionGroup => ({
+        id, rows: derivePrepTypeProgress({ ...state, attempts: state.attempts.filter(a => SECTION_GROUP[a.section] === id) }),
+    })).filter(g => g.rows.length > 0);
 }
 
 const DEFAULT_WEAKEST_COUNT = 3;

@@ -92,7 +92,8 @@ describe('makeBuilders', () => {
     });
 });
 
-describe('buildQuant mix pin at LEARN_COUNT (F1.4)', () => {
+describe('buildQuant builder mix pin at LEARN_COUNT (F1.4; mock + adaptive candidate pool)', () => {
+    // B8: learn sessions route through buildAdaptiveB; this pins the builder's own mix (mock + candidate pool).
     it('keeps the 10-slot family mix over LEARN_COUNT items', () => {
         // Slot 4 (number-sense) is item-seed dependent: pickBy(list, seed) =
         // NUMBER_SENSE_MAKERS[NUMBER_SENSE_TAGS_WITHOUT_NUMBER_PATTERN[seed % 5]]; for seed 7 that is
