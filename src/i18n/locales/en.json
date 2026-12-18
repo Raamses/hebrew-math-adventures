@@ -1064,6 +1064,41 @@
       "again": "Another practice test",
       "home": "Back"
     },
+    "strategy": {
+      "hubButton": "How to solve smart",
+      "hubHint": "Four short tips, one minute each",
+      "title": "Smart solving tips",
+      "intro": "Four short tips that help in every part.",
+      "steps": "The tips",
+      "step": "Tip {{n}} of {{total}}",
+      "stepLabel": "Tip {{n}}: {{title}}",
+      "prev": "Previous",
+      "next": "Next",
+      "done": "Got it!",
+      "close": "Close",
+      "cards": {
+        "eliminate": {
+          "title": "Cross out what cannot be right",
+          "body": "First look for the answers that are surely wrong and cross them out in your head. That leaves fewer options to choose from.",
+          "example": "For example: looking for an even number? Any answer with an odd number is out right away."
+        },
+        "skip": {
+          "title": "Skip and come back, in the same part",
+          "body": "Stuck on a hard question? Skip to the next one and come back to it before the part ends. A finished part stays closed.",
+          "example": "For example: question 3 is hard? Go on to question 4, and come back to question 3 at the end of the part."
+        },
+        "grid": {
+          "title": "Check every row and every column",
+          "body": "A shape grid has a rule. Find it in one row, then check that it works in the other rows and in every column too.",
+          "example": "For example: in the first row the shape grows in each box? Check that it also happens in the second row, and look at the columns too."
+        },
+        "noBlank": {
+          "title": "Never leave a blank",
+          "body": "No points are taken off for a guess. If you are not sure, cross out what you can and choose the answer that fits best.",
+          "example": "For example: one minute left and two questions still open? Choose an answer for each of them."
+        }
+      }
+    },
     "parent": {
       "open": "Academy progress",
       "close": "Close progress",

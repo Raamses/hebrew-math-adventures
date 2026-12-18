@@ -1,9 +1,11 @@
-import { ArrowRight, Timer } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Lightbulb, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { PrepSection } from '../types';
 import { SECTION_EMOJI, SECTION_ORDER, STAGE_B_ORDER, getSectionBuilder } from '../engine/sections';
 import { usePrepT } from '../hooks/usePrepT';
 import { usePrepProgress } from '../context/PrepProgressContext';
+import { StrategyCards } from './StrategyCards';
 
 interface PrepHubProps {
     readonly onBack: () => void;
@@ -19,6 +21,8 @@ const PILL = 'flex items-center gap-2 rounded-full bg-white border border-slate-
 export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
     const { t } = usePrepT();
     const { niqqud, setNiqqud, readAloud, setReadAloud } = usePrepProgress();
+    // Strategy mini-lessons open as an in-hub sheet (ADR stage-b §8: no new route)
+    const [strategyOpen, setStrategyOpen] = useState(false);
     // The mock runs the parts that have content (math always; reading once reviewed items exist)
     const mockReady = getSectionBuilder('math') !== undefined;
     // Stage B: only sections that have content (no "soon" tiles); the whole track hides when none is ready
@@ -73,6 +77,18 @@ export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
                 <section className="space-y-3" data-testid="prep-stage-b" aria-labelledby="prep-stage-b-title">
                     <h2 id="prep-stage-b-title" className="text-lg font-black text-slate-700 text-start">{t($ => $.prep.hub.stageB)}</h2>
                     <div className="grid gap-3">{stageB.map(section => tile(section))}</div>
+                    <button
+                        type="button"
+                        onClick={() => setStrategyOpen(true)}
+                        data-testid="prep-strategy-open"
+                        className="w-full flex items-center gap-3 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-start min-h-[56px] active:scale-[0.98] transition-transform"
+                    >
+                        <Lightbulb size={24} className="text-amber-600 shrink-0" aria-hidden="true" />
+                        <span className="flex-1">
+                            <span className="block font-bold text-slate-700">{t($ => $.prep.strategy.hubButton)}</span>
+                            <span className="block text-sm text-slate-500">{t($ => $.prep.strategy.hubHint)}</span>
+                        </span>
+                    </button>
                     <button
                         type="button"
                         disabled={!onMockB}
@@ -134,6 +150,7 @@ export function PrepHub({ onBack, onLearn, onMock, onMockB }: PrepHubProps) {
                 </button>
             </div>
             <p className="text-center text-xs text-slate-400">{t($ => $.prep.hub.hebrewOnly)}</p>
+            {strategyOpen && <StrategyCards onClose={() => setStrategyOpen(false)} />}
         </div>
     );
 }
