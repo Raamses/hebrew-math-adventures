@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { ItemStem } from '../components/ItemStem';
 import { buildReadAloudText } from '../components/ReadAloudButton';
 import { questionText } from '../engine/mistakeDetails';
-import { numberSeriesV2Item, SERIES_MAX } from '../engine/numberSeries';
+import { interleaved as buildInterleaved, numberSeriesV2Item, SERIES_MAX } from '../engine/numberSeries';
 import { buildQuant, itemNumbers, stemKey } from '../engine/sections';
 import { stripNiqqud } from '../engine/niqqud';
 import { mulberry32 } from '../engine/prng';
@@ -80,8 +80,40 @@ describe('numberSeriesV2Item sweep (ADR §6)', () => {
         });
     }
 
+    it('distractors: never a shown term, never key - 1 and key + 1 together, key rank under 50% (d1 up / down, d2, d3)', () => {
+        const ranks: Record<string, number[]> = { 'd1 up': [0, 0, 0, 0], 'd1 down': [0, 0, 0, 0], d2: [0, 0, 0, 0], d3: [0, 0, 0, 0] };
+        const problems: string[] = [];
+        for (const d of [1, 2, 3] as const) {
+            for (let seed = 1; seed <= SEEDS; seed++) {
+                const item = numberSeriesV2Item(seed, d);
+                const shown = shownOf(item), key = keyOf(item), opts = item.options.map(Number);
+                const wrong = opts.filter(o => o !== key);
+                if (wrong.some(o => shown.includes(o)) && problems.length < 20) problems.push(`${item.id}: distractor repeats a shown term`);
+                if (opts.includes(key - 1) && opts.includes(key + 1) && problems.length < 20) problems.push(`${item.id}: key ± 1 both offered`);
+                const group = d === 1 ? (shown[1] > shown[0] ? 'd1 up' : 'd1 down') : `d${d}`;
+                ranks[group][opts.filter(o => o < key).length]++;
+            }
+        }
+        expect(problems).toEqual([]);
+        // |d| = 1 skews the key to an end rank (key - d.. are shown, so the near options all lie past the key),
+        // yet over all of d1 up and all of d1 down no rank reaches half the items
+        for (const [group, counts] of Object.entries(ranks)) {
+            const total = counts.reduce((a, b) => a + b, 0);
+            expect(Math.max(...counts) / total, `${group} key rank counts ${counts.join(', ')}`).toBeLessThan(0.5);
+        }
+    });
+
     it('the math-sequence oracle skips a v2 row (no equation) instead of crashing', () => {
         expect(oracle(numberSeriesV2Item(5, 2))).toBeNull();
+    });
+
+    it('the equal-neighbour redraw stops after 500 draws instead of looping forever', () => {
+        // rng() = 0.1 always draws dA 2, dB 3, a 9.., b 9..: shown [9, 9, ...] has equal neighbours every time
+        let calls = 0;
+        const built = buildInterleaved(() => { calls++; return 0.1; }, 2);
+        expect(built.shown.slice(0, 2)).toEqual([9, 9]);
+        expect(built.key).toBe(18);
+        expect(calls).toBe(500 * 5 + 3);   // 500 draws × 5 rng calls, then the 3 distractor signs
     });
 
     it('is not vacuous: a second valid continuation in a distractor slot is rejected', () => {
@@ -152,10 +184,11 @@ describe('series row (RTL, ADR §4)', () => {
         expect(row.getAttribute('dir')).toBe('rtl');
         const chips = Array.from(row.children);
         expect(chips).toHaveLength(series.length);
-        expect(chips[0].textContent).toBe(series[0]);
-        expect(chips.at(-1)?.textContent).toBe('?');
-        expect(chips.at(-1)?.getAttribute('aria-label')).toBe('סימן שאלה');
-        expect(chips.map(c => c.textContent)).toEqual([...series]);
+        expect(chips.slice(0, -1).map(c => c.textContent)).toEqual(series.slice(0, -1));
+        // '?' is drawn but hidden from screen readers, which read the visually hidden "סימן שאלה" instead
+        const ask = chips.at(-1);
+        expect(ask?.querySelector('[aria-hidden="true"]')?.textContent).toBe('?');
+        expect(ask?.querySelector('.sr-only')?.textContent).toBe('סימן שאלה');
         for (const c of chips) {
             expect(c.getAttribute('dir')).toBe('ltr');
             expect(c.classList.contains('unicode-bidi-isolate')).toBe(true);
