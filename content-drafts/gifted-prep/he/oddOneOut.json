@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "niqqudProvenance": "Machine-vocalized by an LLM (Claude Opus, 2026-12-18); not Dicta-checked; the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only.",
+ "niqqudProvenance": "Machine-vocalized by an LLM (Claude Opus, 2026-12-18); cross-checked against Dicta Nakdan on 2026-12-19 (589 words checked: 452 exact agreements, 120 ktiv-male letter differences, 17 vowel-pattern disagreements adjudicated in context, 4 fields corrected); the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only.",
  "items": [
   {
    "id": "vo-001",
@@ -318,11 +318,11 @@
     "מְקָרֵר",
     "מַחְשֵׁב",
     "סֵפֶר",
-    "מַזְגָּן"
+    "מַזְגָן"
    ],
    "answerIndex": 2,
    "explanation": "מקרר, מחשב ומזגן צריכים חשמל כדי לעבוד, אבל ספר לא צריך חשמל.",
-   "explanationNiqqud": "מְקָרֵר, מַחְשֵׁב וּמַזְגָּן צְרִיכִים חַשְׁמַל כְּדֵי לַעֲבוֹד, אֲבָל סֵפֶר לֹא צָרִיךְ חַשְׁמַל.",
+   "explanationNiqqud": "מְקָרֵר, מַחְשֵׁב וּמַזְגָן צְרִיכִים חַשְׁמַל כְּדֵי לַעֲבוֹד, אֲבָל סֵפֶר לֹא צָרִיךְ חַשְׁמַל.",
    "difficulty": 2,
    "reviewStatus": "draft",
    "source": "original"
@@ -641,13 +641,13 @@
    ],
    "optionsNiqqud": [
     "מְנוֹרָה",
-    "פַּנָּס",
+    "פָּנָס",
     "נֵר",
     "שֶׁמֶשׁ"
    ],
    "answerIndex": 3,
    "explanation": "מנורה, פנס ונר הם מקורות אור שאנשים עשו, אבל השמש היא מקור אור מהטבע.",
-   "explanationNiqqud": "מְנוֹרָה, פַּנָּס וְנֵר הֵם מְקוֹרוֹת אוֹר שֶׁאֲנָשִׁים עָשׂוּ, אֲבָל הַשֶּׁמֶשׁ הִיא מְקוֹר אוֹר מֵהַטֶּבַע.",
+   "explanationNiqqud": "מְנוֹרָה, פָּנָס וְנֵר הֵם מְקוֹרוֹת אוֹר שֶׁאֲנָשִׁים עָשׂוּ, אֲבָל הַשֶּׁמֶשׁ הִיא מְקוֹר אוֹר מֵהַטֶּבַע.",
    "difficulty": 3,
    "reviewStatus": "draft",
    "source": "original"

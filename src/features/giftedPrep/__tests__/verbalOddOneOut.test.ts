@@ -7,13 +7,11 @@ import { LANGUAGE_ITEMS, VERBAL_ODD_ONE_OUT_ITEMS } from '../engine/bank';
 import { parseVerbalOddOneOutBank } from '../engine/bankSchema';
 import { makeBuilders, type SectionBuilder } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
+import { hasNiqqud, stripNiqqud } from '../engine/niqqud';
 import type { PrepItem } from '../types';
 
-// C4 (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, §9): a Stage-B-only verbal kind; 30 drafts, shipped bank empty until Ram approves.
+// C4 (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, §9): a Stage-B-only verbal kind; 30 drafts, shipped once Ram approves.
 const ODD = 'verbal-odd-one-out';
-const MARKS = /[֑-ׇ]/g;
-const HAS_MARK = /[֑-ׇ]/;
-const strip = (s: string) => s.replace(MARKS, '');
 const drafts = parseVerbalOddOneOutBank(draftOddOneOut);
 const byId = new Map(drafts.map(d => [d.id, d]));
 const IDS = Array.from({ length: 30 }, (_, n) => `vo-${String(n + 1).padStart(3, '0')}`);
@@ -50,9 +48,9 @@ describe('verbal-odd-one-out bank (C4)', () => {
             expect(d.optionsNiqqud, `${d.id} option twins`).toHaveLength(4);
             pairs.forEach(([plain, voc]) => {
                 expect(voc, `${d.id} missing twin for "${plain}"`).toBeDefined();
-                expect(strip(voc!), d.id).toBe(plain);
-                expect(HAS_MARK.test(plain), `${d.id} plain text has marks`).toBe(false);
-                expect(HAS_MARK.test(voc!), `${d.id} twin has no marks`).toBe(true);
+                expect(stripNiqqud(voc!), d.id).toBe(plain);
+                expect(hasNiqqud(plain), `${d.id} plain text has marks`).toBe(false);
+                expect(hasNiqqud(voc!), `${d.id} twin has no marks`).toBe(true);
             });
         });
     });
@@ -74,11 +72,12 @@ describe('verbal-odd-one-out bank (C4)', () => {
         drafts.forEach(d => expect(d.explanation, d.id).toContain(d.options[d.answerIndex]));
     });
 
-    it('rejects an item whose kind is not verbal-odd-one-out, and a skill typo', () => {
+    it('rejects an item whose kind is not verbal-odd-one-out, a skill typo, and a valid but foreign skill', () => {
         const item = draftOddOneOut.items[0];
         expect(() => parseVerbalOddOneOutBank({ items: [{ ...item, kind: 'verbal-analogy' }] })).toThrow(/unknown kind/);
         expect(() => parseVerbalOddOneOutBank({ items: [{ ...item, kind: 'word-meaning' }] })).toThrow(/unknown kind/);
         expect(() => parseVerbalOddOneOutBank({ items: [{ ...item, skill: 'odd-one-out-verbal' }] })).toThrow(/unknown skill/);
+        expect(() => parseVerbalOddOneOutBank({ items: [{ ...item, skill: 'verbal-analogy' }] })).toThrow(/skill must be verbal-odd-one-out/);
     });
 });
 
