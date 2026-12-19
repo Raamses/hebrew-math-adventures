@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "niqqudProvenance": "Machine-vocalized by an LLM (2026-11-26); cross-checked against Dicta Nakdan on 2026-12-05 (486 words checked: 428 exact agreements, 58 disagreements = 44 ktiv-male letter differences + 14 vowel-pattern differences, all adjudicated as the existing niqqud being correct or an acceptable variant, 0 fields corrected); the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only.",
+ "niqqudProvenance": "Machine-vocalized by an LLM (2026-11-26); cross-checked against Dicta Nakdan on 2026-12-05 (486 words checked: 428 exact agreements, 58 disagreements = 44 ktiv-male letter differences + 14 vowel-pattern differences, all adjudicated as the existing niqqud being correct or an acceptable variant, 0 fields corrected); the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only. Round 2 items va-025..va-060 (2026-12-18): machine-vocalized by Claude Opus, then cross-checked against Dicta Nakdan on 2026-12-19 (598 words checked: 511 exact agreements, 71 ktiv-male letter differences, 16 vowel-pattern disagreements adjudicated in context, 1 field corrected; va-025 replaced in Fix R1). Fix R1 also reworded va-055's explanation and va-057's stem, options and explanation; that new wording postdates the Dicta check. Their niqqud has not been human-reviewed either.",
  "items": [
   {
    "id": "va-001",
@@ -605,23 +605,23 @@
   {
    "id": "va-025",
    "kind": "verbal-analogy",
-   "stem": "אצבע : יד :: בוהן : ?",
-   "stemNiqqud": "אֶצְבַּע : יָד :: בּוֹהֶן : ?",
+   "stem": "גלגל : אופניים :: כנף : ?",
+   "stemNiqqud": "גַּלְגַּל : אוֹפַנַּיִים :: כָּנָף : ?",
    "options": [
-    "ראש",
-    "אוזן",
-    "רגל",
-    "בטן"
+    "סירה",
+    "אוטובוס",
+    "מטוס",
+    "משאית"
    ],
    "optionsNiqqud": [
-    "רֹאשׁ",
-    "אוֹזֶן",
-    "רֶגֶל",
-    "בֶּטֶן"
+    "סִירָה",
+    "אוֹטוֹבּוּס",
+    "מָטוֹס",
+    "מַשָּׂאִית"
    ],
    "answerIndex": 2,
-   "explanation": "הבוהן היא חלק מהרגל, כמו שהאצבע היא חלק מהיד.",
-   "explanationNiqqud": "הַבּוֹהֶן הִיא חֵלֶק מֵהָרֶגֶל, כְּמוֹ שֶׁהָאֶצְבַּע הִיא חֵלֶק מֵהַיָּד.",
+   "explanation": "הכנף היא חלק מהמטוס, כמו שהגלגל הוא חלק מהאופניים.",
+   "explanationNiqqud": "הַכָּנָף הִיא חֵלֶק מֵהַמָּטוֹס, כְּמוֹ שֶׁהַגַּלְגַּל הוּא חֵלֶק מֵהָאוֹפַנַּיִים.",
    "difficulty": 1,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
@@ -947,7 +947,7 @@
    "answerIndex": 3,
    "explanation": "שלישי הוא המספר הסידורי של שלושה, כמו שראשון הוא המספר הסידורי של אחד.",
    "explanationNiqqud": "שְׁלִישִׁי הוּא הַמִּסְפָּר הַסִּידּוּרִי שֶׁל שְׁלוֹשָׁה, כְּמוֹ שֶׁרִאשׁוֹן הוּא הַמִּסְפָּר הַסִּידּוּרִי שֶׁל אֶחָד.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
    "source": "original"
@@ -1022,7 +1022,7 @@
    "answerIndex": 3,
    "explanation": "מענבים מכינים צימוקים, כמו שמחלב מכינים גבינה.",
    "explanationNiqqud": "מֵעֲנָבִים מְכִינִים צִימּוּקִים, כְּמוֹ שֶׁמֵּחָלָב מְכִינִים גְּבִינָה.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
    "source": "original"
@@ -1172,7 +1172,7 @@
    "answerIndex": 1,
    "explanation": "לריבוע יש ארבע צלעות, כמו שלמשולש יש שלוש צלעות.",
    "explanationNiqqud": "לְרִיבּוּעַ יֵשׁ אַרְבַּע צְלָעוֹת, כְּמוֹ שֶׁלִּמְשׁוּלָּשׁ יֵשׁ שָׁלוֹשׁ צְלָעוֹת.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
    "source": "original"
@@ -1370,9 +1370,9 @@
     "תָּמִיד"
    ],
    "answerIndex": 2,
-   "explanation": "אחרי הוא ההפך מלפני, כמו שמתחת הוא ההפך ממעל.",
-   "explanationNiqqud": "אַחֲרֵי הוּא הַהֶפֶךְ מִלִּפְנֵי, כְּמוֹ שֶׁמִּתַּחַת הוּא הַהֶפֶךְ מִמֵּעַל.",
-   "difficulty": 3,
+   "explanation": "אחרי הוא ההפך של לפני, כמו שמתחת הוא ההפך של מעל.",
+   "explanationNiqqud": "אַחֲרֵי הוּא הַהֶפֶךְ שֶׁל לִפְנֵי, כְּמוֹ שֶׁמִּתַּחַת הוּא הַהֶפֶךְ שֶׁל מֵעַל.",
+   "difficulty": 2,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
    "source": "original"
@@ -1397,7 +1397,7 @@
    "answerIndex": 1,
    "explanation": "כשיש יותר מאישה אחת אומרים נשים, כמו שכשיש יותר מתלמיד אחד אומרים תלמידים.",
    "explanationNiqqud": "כְּשֶׁיֵּשׁ יוֹתֵר מֵאִישָּׁה אַחַת אוֹמְרִים נָשִׁים, כְּמוֹ שֶׁכְּשֶׁיֵּשׁ יוֹתֵר מִתַּלְמִיד אֶחָד אוֹמְרִים תַּלְמִידִים.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
    "source": "original"
@@ -1405,23 +1405,23 @@
   {
    "id": "va-057",
    "kind": "verbal-analogy",
-   "stem": "רופא : ילד חולה :: וטרינר : ?",
-   "stemNiqqud": "רוֹפֵא : יֶלֶד חוֹלֶה :: וֵטֶרִינָר : ?",
+   "stem": "רופא : אדם :: וטרינר : ?",
+   "stemNiqqud": "רוֹפֵא : אָדָם :: וֵטֶרִינָר : ?",
    "options": [
-    "תרופה",
-    "מזרק",
-    "מרפאה",
-    "כלב חולה"
+    "תינוק",
+    "צמח",
+    "מכונית",
+    "כלב"
    ],
    "optionsNiqqud": [
-    "תְּרוּפָה",
-    "מַזְרֵק",
-    "מִרְפָּאָה",
-    "כֶּלֶב חוֹלֶה"
+    "תִּינוֹק",
+    "צֶמַח",
+    "מְכוֹנִית",
+    "כֶּלֶב"
    ],
    "answerIndex": 3,
-   "explanation": "וטרינר מטפל בכלב חולה, כמו שרופא מטפל בילד חולה.",
-   "explanationNiqqud": "וֵטֶרִינָר מְטַפֵּל בְּכֶלֶב חוֹלֶה, כְּמוֹ שֶׁרוֹפֵא מְטַפֵּל בְּיֶלֶד חוֹלֶה.",
+   "explanation": "וטרינר מטפל בכלב, כמו שרופא מטפל באדם.",
+   "explanationNiqqud": "וֵטֶרִינָר מְטַפֵּל בְּכֶלֶב, כְּמוֹ שֶׁרוֹפֵא מְטַפֵּל בְּאָדָם.",
    "difficulty": 3,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
@@ -1447,7 +1447,7 @@
    "answerIndex": 0,
    "explanation": "הפרי מגיע מהעץ, כמו שהגשם מגיע מהענן.",
    "explanationNiqqud": "הַפְּרִי מַגִּיעַ מֵהָעֵץ, כְּמוֹ שֶׁהַגֶּשֶׁם מַגִּיעַ מֵהֶעָנָן.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
    "source": "original"
