@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "niqqudProvenance": "Machine-vocalized by an LLM (2026-11-26); cross-checked against Dicta Nakdan on 2026-12-05 (486 words checked: 428 exact agreements, 58 disagreements = 44 ktiv-male letter differences + 14 vowel-pattern differences, all adjudicated as the existing niqqud being correct or an acceptable variant, 0 fields corrected); the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only.",
+ "niqqudProvenance": "Machine-vocalized by an LLM (2026-11-26); cross-checked against Dicta Nakdan on 2026-12-05 (486 words checked: 428 exact agreements, 58 disagreements = 44 ktiv-male letter differences + 14 vowel-pattern differences, all adjudicated as the existing niqqud being correct or an acceptable variant, 0 fields corrected); the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only. Round 2 items va-025..va-060 (2026-12-18): machine-vocalized by Claude Opus, then cross-checked against Dicta Nakdan on 2026-12-19 (598 words checked: 511 exact agreements, 71 ktiv-male letter differences, 16 vowel-pattern disagreements adjudicated in context, 0 fields corrected). Fix R1 replaced va-025, parallelized va-057, and reworded va-055's explanation to avoid literary ממעל; that new wording postdates the Dicta check. Their niqqud has not been human-reviewed either.",
  "items": [
   {
    "id": "va-001",
@@ -597,6 +597,906 @@
    "answerIndex": 3,
    "explanation": "המילה איפה שואלת על מקום, כמו שהמילה מתי שואלת על זמן.",
    "explanationNiqqud": "הַמִּילָּה אֵיפֹה שׁוֹאֶלֶת עַל מָקוֹם, כְּמוֹ שֶׁהַמִּילָּה מָתַי שׁוֹאֶלֶת עַל זְמַן.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-025",
+   "kind": "verbal-analogy",
+   "stem": "גלגל : אופניים :: כנף : ?",
+   "stemNiqqud": "גַּלְגַּל : אוֹפַנַּיִים :: כָּנָף : ?",
+   "options": [
+    "סירה",
+    "אוטובוס",
+    "מטוס",
+    "משאית"
+   ],
+   "optionsNiqqud": [
+    "סִירָה",
+    "אוֹטוֹבּוּס",
+    "מָטוֹס",
+    "מַשָּׂאִית"
+   ],
+   "answerIndex": 2,
+   "explanation": "הכנף היא חלק מהמטוס, כמו שהגלגל הוא חלק מהאופניים.",
+   "explanationNiqqud": "הַכָּנָף הִיא חֵלֶק מֵהַמָּטוֹס, כְּמוֹ שֶׁהַגַּלְגַּל הוּא חֵלֶק מֵהָאוֹפַנַּיִים.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-026",
+   "kind": "verbal-analogy",
+   "stem": "פיל : גדול :: עכבר : ?",
+   "stemNiqqud": "פִּיל : גָּדוֹל :: עַכְבָּר : ?",
+   "options": [
+    "קטן",
+    "כבד",
+    "גבוה",
+    "איטי"
+   ],
+   "optionsNiqqud": [
+    "קָטָן",
+    "כָּבֵד",
+    "גָּבוֹהַּ",
+    "אִיטִּי"
+   ],
+   "answerIndex": 0,
+   "explanation": "העכבר קטן מאוד, כמו שהפיל גדול מאוד.",
+   "explanationNiqqud": "הָעַכְבָּר קָטָן מְאוֹד, כְּמוֹ שֶׁהַפִּיל גָּדוֹל מְאוֹד.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-027",
+   "kind": "verbal-analogy",
+   "stem": "לפתוח : לסגור :: להדליק : ?",
+   "stemNiqqud": "לִפְתּוֹחַ : לִסְגּוֹר :: לְהַדְלִיק : ?",
+   "options": [
+    "לשבור",
+    "לנקות",
+    "לבנות",
+    "לכבות"
+   ],
+   "optionsNiqqud": [
+    "לִשְׁבּוֹר",
+    "לְנַקּוֹת",
+    "לִבְנוֹת",
+    "לְכַבּוֹת"
+   ],
+   "answerIndex": 3,
+   "explanation": "לכבות הוא ההפך מלהדליק, כמו שלסגור הוא ההפך מלפתוח.",
+   "explanationNiqqud": "לְכַבּוֹת הוּא הַהֶפֶךְ מִלְּהַדְלִיק, כְּמוֹ שֶׁלִּסְגּוֹר הוּא הַהֶפֶךְ מִלִּפְתּוֹחַ.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-028",
+   "kind": "verbal-analogy",
+   "stem": "בריכה : לשחות :: מטבח : ?",
+   "stemNiqqud": "בְּרֵיכָה : לִשְׂחוֹת :: מִטְבָּח : ?",
+   "options": [
+    "לישון",
+    "לבשל",
+    "לשחק",
+    "לקרוא"
+   ],
+   "optionsNiqqud": [
+    "לִישׁוֹן",
+    "לְבַשֵּׁל",
+    "לְשַׂחֵק",
+    "לִקְרוֹא"
+   ],
+   "answerIndex": 1,
+   "explanation": "המטבח הוא מקום לבשל בו, כמו שהבריכה היא מקום לשחות בו.",
+   "explanationNiqqud": "הַמִּטְבָּח הוּא מָקוֹם לְבַשֵּׁל בּוֹ, כְּמוֹ שֶׁהַבְּרֵיכָה הִיא מָקוֹם לִשְׂחוֹת בּוֹ.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-029",
+   "kind": "verbal-analogy",
+   "stem": "שלג : לבן :: דשא : ?",
+   "stemNiqqud": "שֶׁלֶג : לָבָן :: דֶּשֶׁא : ?",
+   "options": [
+    "כחול",
+    "צהוב",
+    "ירוק",
+    "שחור"
+   ],
+   "optionsNiqqud": [
+    "כָּחוֹל",
+    "צָהוֹב",
+    "יָרוֹק",
+    "שָׁחוֹר"
+   ],
+   "answerIndex": 2,
+   "explanation": "הצבע של הדשא הוא ירוק, כמו שהצבע של השלג הוא לבן.",
+   "explanationNiqqud": "הַצֶּבַע שֶׁל הַדֶּשֶׁא הוּא יָרוֹק, כְּמוֹ שֶׁהַצֶּבַע שֶׁל הַשֶּׁלֶג הוּא לָבָן.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-030",
+   "kind": "verbal-analogy",
+   "stem": "פרפר : עף :: נחש : ?",
+   "stemNiqqud": "פַּרְפַּר : עָף :: נָחָשׁ : ?",
+   "options": [
+    "זוחל",
+    "קופץ",
+    "דוהר",
+    "נובח"
+   ],
+   "optionsNiqqud": [
+    "זוֹחֵל",
+    "קוֹפֵץ",
+    "דּוֹהֵר",
+    "נוֹבֵחַ"
+   ],
+   "answerIndex": 0,
+   "explanation": "הנחש זוחל ממקום למקום, כמו שהפרפר עף ממקום למקום.",
+   "explanationNiqqud": "הַנָּחָשׁ זוֹחֵל מִמָּקוֹם לְמָקוֹם, כְּמוֹ שֶׁהַפַּרְפַּר עָף מִמָּקוֹם לְמָקוֹם.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-031",
+   "kind": "verbal-analogy",
+   "stem": "אבן : קשה :: כרית : ?",
+   "stemNiqqud": "אֶבֶן : קָשָׁה :: כָּרִית : ?",
+   "options": [
+    "כבדה",
+    "חדה",
+    "מלוחה",
+    "רכה"
+   ],
+   "optionsNiqqud": [
+    "כְּבֵדָה",
+    "חַדָּה",
+    "מְלוּחָה",
+    "רַכָּה"
+   ],
+   "answerIndex": 3,
+   "explanation": "הכרית רכה כשנוגעים בה, כמו שהאבן קשה כשנוגעים בה.",
+   "explanationNiqqud": "הַכָּרִית רַכָּה כְּשֶׁנּוֹגְעִים בָּהּ, כְּמוֹ שֶׁהָאֶבֶן קָשָׁה כְּשֶׁנּוֹגְעִים בָּהּ.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-032",
+   "kind": "verbal-analogy",
+   "stem": "סוכר : מתוק :: לימון : ?",
+   "stemNiqqud": "סוּכָּר : מָתוֹק :: לִימוֹן : ?",
+   "options": [
+    "מלוח",
+    "חמוץ",
+    "חריף",
+    "דביק"
+   ],
+   "optionsNiqqud": [
+    "מָלוּחַ",
+    "חָמוּץ",
+    "חָרִיף",
+    "דָּבִיק"
+   ],
+   "answerIndex": 1,
+   "explanation": "הטעם של הלימון חמוץ, כמו שהטעם של הסוכר מתוק.",
+   "explanationNiqqud": "הַטַּעַם שֶׁל הַלִּימוֹן חָמוּץ, כְּמוֹ שֶׁהַטַּעַם שֶׁל הַסּוּכָּר מָתוֹק.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-033",
+   "kind": "verbal-analogy",
+   "stem": "מלך : מלכה :: נסיך : ?",
+   "stemNiqqud": "מֶלֶךְ : מַלְכָּה :: נָסִיךְ : ?",
+   "options": [
+    "ארמון",
+    "כתר",
+    "נסיכים",
+    "נסיכה"
+   ],
+   "optionsNiqqud": [
+    "אַרְמוֹן",
+    "כֶּתֶר",
+    "נְסִיכִים",
+    "נְסִיכָה"
+   ],
+   "answerIndex": 3,
+   "explanation": "כשמדברים על בת אומרים נסיכה במקום נסיך, כמו שאומרים מלכה במקום מלך.",
+   "explanationNiqqud": "כְּשֶׁמְּדַבְּרִים עַל בַּת אוֹמְרִים נְסִיכָה בִּמְקוֹם נָסִיךְ, כְּמוֹ שֶׁאוֹמְרִים מַלְכָּה בִּמְקוֹם מֶלֶךְ.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-034",
+   "kind": "verbal-analogy",
+   "stem": "קיץ : חם :: חורף : ?",
+   "stemNiqqud": "קַיִץ : חַם :: חוֹרֶף : ?",
+   "options": [
+    "קר",
+    "יבש",
+    "מתוק",
+    "רועש"
+   ],
+   "optionsNiqqud": [
+    "קַר",
+    "יָבֵשׁ",
+    "מָתוֹק",
+    "רוֹעֵשׁ"
+   ],
+   "answerIndex": 0,
+   "explanation": "בחורף קר, כמו שבקיץ חם.",
+   "explanationNiqqud": "בַּחוֹרֶף קַר, כְּמוֹ שֶׁבַּקַּיִץ חַם.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-035",
+   "kind": "verbal-analogy",
+   "stem": "שמש : יום :: ירח : ?",
+   "stemNiqqud": "שֶׁמֶשׁ : יוֹם :: יָרֵחַ : ?",
+   "options": [
+    "בוקר",
+    "קיץ",
+    "לילה",
+    "שנה"
+   ],
+   "optionsNiqqud": [
+    "בּוֹקֶר",
+    "קַיִץ",
+    "לַיְלָה",
+    "שָׁנָה"
+   ],
+   "answerIndex": 2,
+   "explanation": "את הירח רואים בלילה, כמו שאת השמש רואים ביום.",
+   "explanationNiqqud": "אֶת הַיָּרֵחַ רוֹאִים בַּלַּיְלָה, כְּמוֹ שֶׁאֶת הַשֶּׁמֶשׁ רוֹאִים בַּיּוֹם.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-036",
+   "kind": "verbal-analogy",
+   "stem": "קוף : בננה :: ארנב : ?",
+   "stemNiqqud": "קוֹף : בָּנָנָה :: אַרְנָב : ?",
+   "options": [
+    "עצם",
+    "גזר",
+    "דג",
+    "גבינה"
+   ],
+   "optionsNiqqud": [
+    "עֶצֶם",
+    "גֶּזֶר",
+    "דָּג",
+    "גְּבִינָה"
+   ],
+   "answerIndex": 1,
+   "explanation": "הארנב אוהב לאכול גזר, כמו שהקוף אוהב לאכול בננה.",
+   "explanationNiqqud": "הָאַרְנָב אוֹהֵב לֶאֱכוֹל גֶּזֶר, כְּמוֹ שֶׁהַקּוֹף אוֹהֵב לֶאֱכוֹל בָּנָנָה.",
+   "difficulty": 1,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-037",
+   "kind": "verbal-analogy",
+   "stem": "יונה : נוצות :: דג : ?",
+   "stemNiqqud": "יוֹנָה : נוֹצוֹת :: דָּג : ?",
+   "options": [
+    "קוצים",
+    "קשקשים",
+    "צמר",
+    "קליפה"
+   ],
+   "optionsNiqqud": [
+    "קוֹצִים",
+    "קַשְׂקַשִּׂים",
+    "צֶמֶר",
+    "קְלִיפָּה"
+   ],
+   "answerIndex": 1,
+   "explanation": "גוף הדג מכוסה בקשקשים, כמו שגוף היונה מכוסה בנוצות.",
+   "explanationNiqqud": "גּוּף הַדָּג מְכוּסֶּה בְּקַשְׂקַשִּׂים, כְּמוֹ שֶׁגּוּף הַיּוֹנָה מְכוּסֶּה בְּנוֹצוֹת.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-038",
+   "kind": "verbal-analogy",
+   "stem": "אחד : ראשון :: שלושה : ?",
+   "stemNiqqud": "אֶחָד : רִאשׁוֹן :: שְׁלוֹשָׁה : ?",
+   "options": [
+    "שלוש",
+    "שלושים",
+    "שליש",
+    "שלישי"
+   ],
+   "optionsNiqqud": [
+    "שָׁלוֹשׁ",
+    "שְׁלוֹשִׁים",
+    "שְׁלִישׁ",
+    "שְׁלִישִׁי"
+   ],
+   "answerIndex": 3,
+   "explanation": "שלישי הוא המספר הסידורי של שלושה, כמו שראשון הוא המספר הסידורי של אחד.",
+   "explanationNiqqud": "שְׁלִישִׁי הוּא הַמִּסְפָּר הַסִּידּוּרִי שֶׁל שְׁלוֹשָׁה, כְּמוֹ שֶׁרִאשׁוֹן הוּא הַמִּסְפָּר הַסִּידּוּרִי שֶׁל אֶחָד.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-039",
+   "kind": "verbal-analogy",
+   "stem": "חתול : שריטה :: דבורה : ?",
+   "stemNiqqud": "חָתוּל : שְׂרִיטָה :: דְּבוֹרָה : ?",
+   "options": [
+    "עקיצה",
+    "דבש",
+    "פרח",
+    "כנף"
+   ],
+   "optionsNiqqud": [
+    "עֲקִיצָה",
+    "דְּבַשׁ",
+    "פֶּרַח",
+    "כָּנָף"
+   ],
+   "answerIndex": 0,
+   "explanation": "הדבורה יכולה לעשות עקיצה, כמו שהחתול יכול לעשות שריטה.",
+   "explanationNiqqud": "הַדְּבוֹרָה יְכוֹלָה לַעֲשׂוֹת עֲקִיצָה, כְּמוֹ שֶׁהֶחָתוּל יָכוֹל לַעֲשׂוֹת שְׂרִיטָה.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-040",
+   "kind": "verbal-analogy",
+   "stem": "רמזור אדום : לעצור :: רמזור ירוק : ?",
+   "stemNiqqud": "רַמְזוֹר אָדוֹם : לַעֲצוֹר :: רַמְזוֹר יָרוֹק : ?",
+   "options": [
+    "לחכות",
+    "לחזור",
+    "לעבור",
+    "לרוץ"
+   ],
+   "optionsNiqqud": [
+    "לְחַכּוֹת",
+    "לַחֲזוֹר",
+    "לַעֲבוֹר",
+    "לָרוּץ"
+   ],
+   "answerIndex": 2,
+   "explanation": "ברמזור, האור הירוק אומר לעבור, כמו שהאור האדום אומר לעצור.",
+   "explanationNiqqud": "בָּרַמְזוֹר, הָאוֹר הַיָּרוֹק אוֹמֵר לַעֲבוֹר, כְּמוֹ שֶׁהָאוֹר הָאָדוֹם אוֹמֵר לַעֲצוֹר.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-041",
+   "kind": "verbal-analogy",
+   "stem": "חלב : גבינה :: ענבים : ?",
+   "stemNiqqud": "חָלָב : גְּבִינָה :: עֲנָבִים : ?",
+   "options": [
+    "אשכול",
+    "גפן",
+    "תפוזים",
+    "צימוקים"
+   ],
+   "optionsNiqqud": [
+    "אֶשְׁכּוֹל",
+    "גֶּפֶן",
+    "תַּפּוּזִים",
+    "צִימּוּקִים"
+   ],
+   "answerIndex": 3,
+   "explanation": "מענבים מכינים צימוקים, כמו שמחלב מכינים גבינה.",
+   "explanationNiqqud": "מֵעֲנָבִים מְכִינִים צִימּוּקִים, כְּמוֹ שֶׁמֵּחָלָב מְכִינִים גְּבִינָה.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-042",
+   "kind": "verbal-analogy",
+   "stem": "אופה : לחם :: חקלאי : ?",
+   "stemNiqqud": "אוֹפֶה : לֶחֶם :: חַקְלַאי : ?",
+   "options": [
+    "ירקות",
+    "טרקטור",
+    "שדה",
+    "מזלג"
+   ],
+   "optionsNiqqud": [
+    "יְרָקוֹת",
+    "טְרַקְטוֹר",
+    "שָׂדֶה",
+    "מַזְלֵג"
+   ],
+   "answerIndex": 0,
+   "explanation": "החקלאי מגדל ירקות, כמו שהאופה מכין לחם.",
+   "explanationNiqqud": "הַחַקְלַאי מְגַדֵּל יְרָקוֹת, כְּמוֹ שֶׁהָאוֹפֶה מֵכִין לֶחֶם.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-043",
+   "kind": "verbal-analogy",
+   "stem": "אגרטל : פרח :: כלוב : ?",
+   "stemNiqqud": "אֲגַרְטָל : פֶּרַח :: כְּלוּב : ?",
+   "options": [
+    "דג",
+    "תוכי",
+    "עץ",
+    "חלון"
+   ],
+   "optionsNiqqud": [
+    "דָּג",
+    "תּוּכִּי",
+    "עֵץ",
+    "חַלּוֹן"
+   ],
+   "answerIndex": 1,
+   "explanation": "בכלוב שמים תוכי, כמו שבאגרטל שמים פרח.",
+   "explanationNiqqud": "בַּכְּלוּב שָׂמִים תּוּכִּי, כְּמוֹ שֶׁבָּאֲגַרְטָל שָׂמִים פֶּרַח.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-044",
+   "kind": "verbal-analogy",
+   "stem": "אתמול : היום :: היום : ?",
+   "stemNiqqud": "אֶתְמוֹל : הַיּוֹם :: הַיּוֹם : ?",
+   "options": [
+    "בוקר",
+    "שבוע",
+    "מחר",
+    "ערב"
+   ],
+   "optionsNiqqud": [
+    "בּוֹקֶר",
+    "שָׁבוּעַ",
+    "מָחָר",
+    "עֶרֶב"
+   ],
+   "answerIndex": 2,
+   "explanation": "אחרי היום מגיע מחר, כמו שאחרי אתמול הגיע היום.",
+   "explanationNiqqud": "אַחֲרֵי הַיּוֹם מַגִּיעַ מָחָר, כְּמוֹ שֶׁאַחֲרֵי אֶתְמוֹל הִגִּיעַ הַיּוֹם.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-045",
+   "kind": "verbal-analogy",
+   "stem": "פעמון : צלצול :: תוף : ?",
+   "stemNiqqud": "פַּעֲמוֹן : צִלְצוּל :: תּוֹף : ?",
+   "options": [
+    "תיפוף",
+    "שריקה",
+    "נביחה",
+    "זמזום"
+   ],
+   "optionsNiqqud": [
+    "תִּיפּוּף",
+    "שְׁרִיקָה",
+    "נְבִיחָה",
+    "זִמְזוּם"
+   ],
+   "answerIndex": 0,
+   "explanation": "התוף משמיע תיפוף, כמו שהפעמון משמיע צלצול.",
+   "explanationNiqqud": "הַתּוֹף מַשְׁמִיעַ תִּיפּוּף, כְּמוֹ שֶׁהַפַּעֲמוֹן מַשְׁמִיעַ צִלְצוּל.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-046",
+   "kind": "verbal-analogy",
+   "stem": "מברג : בורג :: פטיש : ?",
+   "stemNiqqud": "מַבְרֵג : בּוֹרֶג :: פַּטִּישׁ : ?",
+   "options": [
+    "מסור",
+    "מברשת",
+    "חבל",
+    "מסמר"
+   ],
+   "optionsNiqqud": [
+    "מַסּוֹר",
+    "מִבְרֶשֶׁת",
+    "חֶבֶל",
+    "מַסְמֵר"
+   ],
+   "answerIndex": 3,
+   "explanation": "בפטיש דופקים על מסמר, כמו שבמברג מסובבים בורג.",
+   "explanationNiqqud": "בְּפַטִּישׁ דּוֹפְקִים עַל מַסְמֵר, כְּמוֹ שֶׁבְּמַבְרֵג מְסוֹבְבִים בּוֹרֶג.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-047",
+   "kind": "verbal-analogy",
+   "stem": "משולש : שלוש :: ריבוע : ?",
+   "stemNiqqud": "מְשׁוּלָּשׁ : שָׁלוֹשׁ :: רִיבּוּעַ : ?",
+   "options": [
+    "חמש",
+    "ארבע",
+    "אחת",
+    "שבע"
+   ],
+   "optionsNiqqud": [
+    "חָמֵשׁ",
+    "אַרְבַּע",
+    "אַחַת",
+    "שֶׁבַע"
+   ],
+   "answerIndex": 1,
+   "explanation": "לריבוע יש ארבע צלעות, כמו שלמשולש יש שלוש צלעות.",
+   "explanationNiqqud": "לְרִיבּוּעַ יֵשׁ אַרְבַּע צְלָעוֹת, כְּמוֹ שֶׁלִּמְשׁוּלָּשׁ יֵשׁ שָׁלוֹשׁ צְלָעוֹת.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-048",
+   "kind": "verbal-analogy",
+   "stem": "מטוס : שדה תעופה :: רכבת : ?",
+   "stemNiqqud": "מָטוֹס : שְׂדֵה תְּעוּפָה :: רַכֶּבֶת : ?",
+   "options": [
+    "כביש",
+    "נמל",
+    "תחנה",
+    "גשר"
+   ],
+   "optionsNiqqud": [
+    "כְּבִישׁ",
+    "נָמָל",
+    "תַּחֲנָה",
+    "גֶּשֶׁר"
+   ],
+   "answerIndex": 2,
+   "explanation": "הרכבת עוצרת בתחנה כדי שנוסעים יעלו וירדו, כמו שהמטוס נוחת בשדה תעופה.",
+   "explanationNiqqud": "הָרַכֶּבֶת עוֹצֶרֶת בַּתַּחֲנָה כְּדֵי שֶׁנּוֹסְעִים יַעֲלוּ וְיֵרְדוּ, כְּמוֹ שֶׁהַמָּטוֹס נוֹחֵת בִּשְׂדֵה תְּעוּפָה.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-049",
+   "kind": "verbal-analogy",
+   "stem": "חרוז : שרשרת :: אות : ?",
+   "stemNiqqud": "חָרוּז : שַׁרְשֶׁרֶת :: אוֹת : ?",
+   "options": [
+    "מילה",
+    "מספר",
+    "עיפרון",
+    "צבע"
+   ],
+   "optionsNiqqud": [
+    "מִילָּה",
+    "מִסְפָּר",
+    "עִיפָּרוֹן",
+    "צֶבַע"
+   ],
+   "answerIndex": 0,
+   "explanation": "מחברים כמה אותיות ויוצרים מילה, כמו שמחברים כמה חרוזים ויוצרים שרשרת.",
+   "explanationNiqqud": "מְחַבְּרִים כַּמָּה אוֹתִיּוֹת וְיוֹצְרִים מִילָּה, כְּמוֹ שֶׁמְּחַבְּרִים כַּמָּה חֲרוּזִים וְיוֹצְרִים שַׁרְשֶׁרֶת.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-050",
+   "kind": "verbal-analogy",
+   "stem": "בית : חדר :: ספר : ?",
+   "stemNiqqud": "בַּיִת : חֶדֶר :: סֵפֶר : ?",
+   "options": [
+    "סופר",
+    "מדף",
+    "פרק",
+    "תיק"
+   ],
+   "optionsNiqqud": [
+    "סוֹפֵר",
+    "מַדָּף",
+    "פֶּרֶק",
+    "תִּיק"
+   ],
+   "answerIndex": 2,
+   "explanation": "ספר מחולק לפרקים, וכל פרק הוא חלק מהספר, כמו שבית מחולק לחדרים.",
+   "explanationNiqqud": "סֵפֶר מְחוּלָּק לִפְרָקִים, וְכָל פֶּרֶק הוּא חֵלֶק מֵהַסֵּפֶר, כְּמוֹ שֶׁבַּיִת מְחוּלָּק לַחֲדָרִים.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-051",
+   "kind": "verbal-analogy",
+   "stem": "כלב : יונק :: נשר : ?",
+   "stemNiqqud": "כֶּלֶב : יוֹנֵק :: נֶשֶׁר : ?",
+   "options": [
+    "דג",
+    "זוחל",
+    "חרק",
+    "ציפור"
+   ],
+   "optionsNiqqud": [
+    "דָּג",
+    "זוֹחֵל",
+    "חֶרֶק",
+    "צִיפּוֹר"
+   ],
+   "answerIndex": 3,
+   "explanation": "הנשר הוא סוג של ציפור, כמו שהכלב הוא סוג של יונק.",
+   "explanationNiqqud": "הַנֶּשֶׁר הוּא סוּג שֶׁל צִיפּוֹר, כְּמוֹ שֶׁהַכֶּלֶב הוּא סוּג שֶׁל יוֹנֵק.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-052",
+   "kind": "verbal-analogy",
+   "stem": "ללכת : לרוץ :: ללחוש : ?",
+   "stemNiqqud": "לָלֶכֶת : לָרוּץ :: לִלְחוֹשׁ : ?",
+   "options": [
+    "לשמוע",
+    "לצעוק",
+    "לשתוק",
+    "לכתוב"
+   ],
+   "optionsNiqqud": [
+    "לִשְׁמוֹעַ",
+    "לִצְעוֹק",
+    "לִשְׁתּוֹק",
+    "לִכְתּוֹב"
+   ],
+   "answerIndex": 1,
+   "explanation": "לצעוק זה כמו ללחוש אבל הרבה יותר חזק, כמו שלרוץ זה כמו ללכת אבל הרבה יותר מהר.",
+   "explanationNiqqud": "לִצְעוֹק זֶה כְּמוֹ לִלְחוֹשׁ אֲבָל הַרְבֵּה יוֹתֵר חָזָק, כְּמוֹ שֶׁלָּרוּץ זֶה כְּמוֹ לָלֶכֶת אֲבָל הַרְבֵּה יוֹתֵר מַהֵר.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-053",
+   "kind": "verbal-analogy",
+   "stem": "פרה : עדר :: זאב : ?",
+   "stemNiqqud": "פָּרָה : עֵדֶר :: זְאֵב : ?",
+   "options": [
+    "מאורה",
+    "יער",
+    "טרף",
+    "להקה"
+   ],
+   "optionsNiqqud": [
+    "מְאוּרָה",
+    "יַעַר",
+    "טֶרֶף",
+    "לַהֲקָה"
+   ],
+   "answerIndex": 3,
+   "explanation": "הרבה זאבים ביחד הם להקה, כמו שהרבה פרות ביחד הן עדר.",
+   "explanationNiqqud": "הַרְבֵּה זְאֵבִים בְּיַחַד הֵם לַהֲקָה, כְּמוֹ שֶׁהַרְבֵּה פָּרוֹת בְּיַחַד הֵן עֵדֶר.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-054",
+   "kind": "verbal-analogy",
+   "stem": "מפתח : דלת :: סיסמה : ?",
+   "stemNiqqud": "מַפְתֵּחַ : דֶּלֶת :: סִיסְמָה : ?",
+   "options": [
+    "מחשב",
+    "מכתב",
+    "שעון",
+    "ספר"
+   ],
+   "optionsNiqqud": [
+    "מַחְשֵׁב",
+    "מִכְתָּב",
+    "שָׁעוֹן",
+    "סֵפֶר"
+   ],
+   "answerIndex": 0,
+   "explanation": "עם סיסמה פותחים מחשב, כמו שעם מפתח פותחים דלת.",
+   "explanationNiqqud": "עִם סִיסְמָה פּוֹתְחִים מַחְשֵׁב, כְּמוֹ שֶׁעִם מַפְתֵּחַ פּוֹתְחִים דֶּלֶת.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-055",
+   "kind": "verbal-analogy",
+   "stem": "מעל : מתחת :: לפני : ?",
+   "stemNiqqud": "מֵעַל : מִתַּחַת :: לִפְנֵי : ?",
+   "options": [
+    "ליד",
+    "עכשיו",
+    "אחרי",
+    "תמיד"
+   ],
+   "optionsNiqqud": [
+    "לְיַד",
+    "עַכְשָׁיו",
+    "אַחֲרֵי",
+    "תָּמִיד"
+   ],
+   "answerIndex": 2,
+   "explanation": "אחרי הוא ההפך של לפני, כמו שמתחת הוא ההפך של מעל.",
+   "explanationNiqqud": "אַחֲרֵי הוּא הַהֶפֶךְ שֶׁל לִפְנֵי, כְּמוֹ שֶׁמִּתַּחַת הוּא הַהֶפֶךְ שֶׁל מֵעַל.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-056",
+   "kind": "verbal-analogy",
+   "stem": "תלמיד : תלמידים :: אישה : ?",
+   "stemNiqqud": "תַּלְמִיד : תַּלְמִידִים :: אִישָּׁה : ?",
+   "options": [
+    "אנשים",
+    "נשים",
+    "בנות",
+    "דודות"
+   ],
+   "optionsNiqqud": [
+    "אֲנָשִׁים",
+    "נָשִׁים",
+    "בָּנוֹת",
+    "דּוֹדוֹת"
+   ],
+   "answerIndex": 1,
+   "explanation": "כשיש יותר מאישה אחת אומרים נשים, כמו שכשיש יותר מתלמיד אחד אומרים תלמידים.",
+   "explanationNiqqud": "כְּשֶׁיֵּשׁ יוֹתֵר מֵאִישָּׁה אַחַת אוֹמְרִים נָשִׁים, כְּמוֹ שֶׁכְּשֶׁיֵּשׁ יוֹתֵר מִתַּלְמִיד אֶחָד אוֹמְרִים תַּלְמִידִים.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-057",
+   "kind": "verbal-analogy",
+   "stem": "רופא : אדם :: וטרינר : ?",
+   "stemNiqqud": "רוֹפֵא : אָדָם :: וֵטֶרִינָר : ?",
+   "options": [
+    "תינוק",
+    "צמח",
+    "מכונית",
+    "כלב"
+   ],
+   "optionsNiqqud": [
+    "תִּינוֹק",
+    "צֶמַח",
+    "מְכוֹנִית",
+    "כֶּלֶב"
+   ],
+   "answerIndex": 3,
+   "explanation": "וטרינר מטפל בכלב, כמו שרופא מטפל באדם.",
+   "explanationNiqqud": "וֵטֶרִינָר מְטַפֵּל בְּכֶלֶב, כְּמוֹ שֶׁרוֹפֵא מְטַפֵּל בְּאָדָם.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-058",
+   "kind": "verbal-analogy",
+   "stem": "גשם : ענן :: פרי : ?",
+   "stemNiqqud": "גֶּשֶׁם : עָנָן :: פְּרִי : ?",
+   "options": [
+    "עץ",
+    "מיץ",
+    "סל",
+    "קליפה"
+   ],
+   "optionsNiqqud": [
+    "עֵץ",
+    "מִיץ",
+    "סַל",
+    "קְלִיפָּה"
+   ],
+   "answerIndex": 0,
+   "explanation": "הפרי מגיע מהעץ, כמו שהגשם מגיע מהענן.",
+   "explanationNiqqud": "הַפְּרִי מַגִּיעַ מֵהָעֵץ, כְּמוֹ שֶׁהַגֶּשֶׁם מַגִּיעַ מֵהֶעָנָן.",
+   "difficulty": 2,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-059",
+   "kind": "verbal-analogy",
+   "stem": "שאלה : תשובה :: בעיה : ?",
+   "stemNiqqud": "שְׁאֵלָה : תְּשׁוּבָה :: בְּעָיָה : ?",
+   "options": [
+    "טעות",
+    "קושי",
+    "פתרון",
+    "מבחן"
+   ],
+   "optionsNiqqud": [
+    "טָעוּת",
+    "קוֹשִׁי",
+    "פִּתְרוֹן",
+    "מִבְחָן"
+   ],
+   "answerIndex": 2,
+   "explanation": "לבעיה מחפשים פתרון, כמו שלשאלה מחפשים תשובה.",
+   "explanationNiqqud": "לִבְעָיָה מְחַפְּשִׂים פִּתְרוֹן, כְּמוֹ שֶׁלִּשְׁאֵלָה מְחַפְּשִׂים תְּשׁוּבָה.",
+   "difficulty": 3,
+   "skill": "verbal-analogy",
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "va-060",
+   "kind": "verbal-analogy",
+   "stem": "עיתון : קורא :: הצגה : ?",
+   "stemNiqqud": "עִיתּוֹן : קוֹרֵא :: הַצָּגָה : ?",
+   "options": [
+    "שחקן",
+    "צופה",
+    "במה",
+    "כרטיס"
+   ],
+   "optionsNiqqud": [
+    "שַׂחְקָן",
+    "צוֹפֶה",
+    "בָּמָה",
+    "כַּרְטִיס"
+   ],
+   "answerIndex": 1,
+   "explanation": "הצופה רואה את ההצגה, כמו שהקורא קורא את העיתון.",
+   "explanationNiqqud": "הַצּוֹפֶה רוֹאֶה אֶת הַהַצָּגָה, כְּמוֹ שֶׁהַקּוֹרֵא קוֹרֵא אֶת הָעִיתּוֹן.",
    "difficulty": 3,
    "skill": "verbal-analogy",
    "reviewStatus": "draft",
