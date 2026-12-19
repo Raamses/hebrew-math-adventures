@@ -33,7 +33,11 @@ describe('analogy row (RTL)', () => {
         const names = (n: number) => within(screen.getByTestId(`prep-analogy-pair-${n}`))
             .getAllByLabelText(/./).map(el => el.getAttribute('aria-label'));
         expect(names(1)).toEqual([label(A), label(B)]);
-        expect(names(2)).toEqual([label(C), '?']);
+        // the asked cell is a named image "סימן שאלה" (never a raw "?"); its drawn "?" is hidden from screen readers
+        expect(names(2)).toEqual([label(C), 'סימן שאלה']);
+        const ask = within(screen.getByTestId('prep-analogy-pair-2')).getByRole('img', { name: 'סימן שאלה' });
+        expect(ask.querySelector('[aria-hidden="true"]')?.textContent).toBe('?');
+        expect(screen.queryByLabelText('?')).toBeNull();
         // pair 1 comes before pair 2 in the DOM, with the hidden "כמו" between them for screen readers
         expect(row.textContent).toContain('כמו');
         const [p1, p2] = [screen.getByTestId('prep-analogy-pair-1'), screen.getByTestId('prep-analogy-pair-2')];

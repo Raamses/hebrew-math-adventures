@@ -56,6 +56,15 @@ describe('magic triangle rendering', () => {
         expect(cells.filter(c => c === '?')).toHaveLength(1);
     });
 
+    it('names the asked circle "סימן שאלה" (never a raw "?") and an empty one "ריק", numbers as-is', () => {
+        const item = triangleItem(1037, 2);
+        render(<ItemStem stem={item.stem} niqqud />);
+        const name = screen.getByTestId('prep-triangle').querySelector('svg')!.getAttribute('aria-label')!;
+        expect(name.split(', ')).toEqual(item.stem.triangle!.map(c => (c === '?' ? 'סימן שאלה' : c || 'ריק')));
+        expect(name).toContain('סימן שאלה');
+        expect(name).not.toContain('?');
+    });
+
     it('the parent view reads a filled triangle; an empty one falls back to the question text', () => {
         expect(mistakeDetails(triangleItem(1037, 2), null).question).toMatch(/^▲ (\d+|\?)( (\d+|\?)){5}$/);
         for (let seed = 1; seed <= 200; seed++) {

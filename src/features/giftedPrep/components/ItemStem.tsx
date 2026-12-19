@@ -41,11 +41,14 @@ function PyramidView({ rows }: { readonly rows: readonly (readonly string[])[] }
 /** Circle centres for the triangle cells, in the order of PrepStem.triangle (viewBox 240 × 210). */
 const TRIANGLE_AT: readonly (readonly [number, number])[] = [[120, 28], [74, 105], [28, 182], [120, 182], [212, 182], [166, 105]];
 
+/** Screen-reader name of a triangle circle: 'ריק' when empty, 'סימן שאלה' for the asked one (as in the pyramid/series). */
+const cellName = (c: string) => (c === '' ? 'ריק' : c === '?' ? 'סימן שאלה' : c);
+
 /** Magic triangle: a drawn triangle with 6 circles, corners and middles of each side. Always LTR (numbers). */
 function TriangleView({ cells }: { readonly cells: readonly string[] }) {
     return (
         <div dir="ltr" className="unicode-bidi-isolate rounded-2xl bg-white border border-slate-200 py-3 flex justify-center" data-testid="prep-triangle">
-            <svg viewBox="0 0 240 210" width={240} height={210} role="img" aria-label={cells.map(c => c || 'ריק').join(', ')}>
+            <svg viewBox="0 0 240 210" width={240} height={210} role="img" aria-label={cells.map(cellName).join(', ')}>
                 <polygon points="120,28 28,182 212,182" fill="none" stroke="#f59e0b" strokeWidth={4} strokeLinejoin="round" />
                 {cells.map((c, i) => (
                     <g key={i} data-testid="prep-triangle-cell">

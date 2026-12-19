@@ -150,9 +150,9 @@ describe('figural series v2: 10k-seed oracle sweep', () => {
         expect(row.getAttribute('dir')).toBe('rtl');
         expect(row.dataset.layout).toBe('row');
         const names = [...row.children].map(c => c.firstElementChild?.getAttribute('aria-label'));
-        expect(names).toEqual(board.cells.map(c => (c ? label(c) : '?')));
+        expect(names).toEqual(board.cells.map(c => (c ? label(c) : 'סימן שאלה')));
         expect(names[0]).toBe(label(board.cells[0]!));
-        expect(names[names.length - 1]).toBe('?');
+        expect(names[names.length - 1]).toBe('סימן שאלה');
     });
 
     it('uses ids and stems like the other figural families, and says a dot disappears (נעלמת), not goes down', () => {
