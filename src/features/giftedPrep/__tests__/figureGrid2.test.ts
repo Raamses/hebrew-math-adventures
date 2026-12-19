@@ -148,7 +148,7 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
         expect(grid.getAttribute('dir')).toBe('rtl');
         expect(grid.dataset.layout).toBe('grid');
         const names = [...grid.children].map(c => c.firstElementChild?.getAttribute('aria-label'));
-        expect(names).toEqual(board.cells.map(c => (c ? label(c) : '?')));
+        expect(names).toEqual(board.cells.map(c => (c ? label(c) : 'סימן שאלה')));
         unmount();
         const row = { layout: 'row' as const, cells: [board.cells.find(c => c !== null)!, null] };
         render(createElement(FigureBoardView, { board: row }));

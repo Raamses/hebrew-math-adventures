@@ -70,9 +70,14 @@ export function PrepFigure({ fig, px = 40, className }: { readonly fig: Figure; 
     );
 }
 
+/** The asked cell is named like a figure (role="img"), "סימן שאלה" as in the pyramid/series; the drawn "?" is hidden. */
 const Cell = ({ fig }: { readonly fig: Figure | null }) => (
     <div className="min-w-[56px] min-h-[56px] rounded-xl bg-slate-50 flex items-center justify-center">
-        {fig ? <PrepFigure fig={fig} /> : <span className="font-rubik text-3xl font-black text-indigo-600" aria-label="?">?</span>}
+        {fig ? <PrepFigure fig={fig} /> : (
+            <span role="img" aria-label="סימן שאלה" className="font-rubik text-3xl font-black text-indigo-600">
+                <span aria-hidden="true">?</span>
+            </span>
+        )}
     </div>
 );
 
