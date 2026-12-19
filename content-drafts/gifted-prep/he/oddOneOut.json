@@ -1,0 +1,756 @@
+{
+ "schemaVersion": 1,
+ "niqqudProvenance": "Machine-vocalized by an LLM (Claude Opus, 2026-12-18); not Dicta-checked; the niqqud has not been human-reviewed. Ram's approve pass covers the plain text only.",
+ "items": [
+  {
+   "id": "vo-001",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "כלב",
+    "חתול",
+    "פטיש",
+    "סוס"
+   ],
+   "optionsNiqqud": [
+    "כֶּלֶב",
+    "חָתוּל",
+    "פַּטִּישׁ",
+    "סוּס"
+   ],
+   "answerIndex": 2,
+   "explanation": "כלב, חתול וסוס הם בעלי חיים, אבל פטיש הוא כלי עבודה.",
+   "explanationNiqqud": "כֶּלֶב, חָתוּל וְסוּס הֵם בַּעֲלֵי חַיִּים, אֲבָל פַּטִּישׁ הוּא כְּלִי עֲבוֹדָה.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-002",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "כיסא",
+    "אגס",
+    "שזיף",
+    "אפרסק"
+   ],
+   "optionsNiqqud": [
+    "כִּיסֵּא",
+    "אַגָּס",
+    "שְׁזִיף",
+    "אֲפַרְסֵק"
+   ],
+   "answerIndex": 0,
+   "explanation": "אגס, שזיף ואפרסק הם פירות, אבל כיסא הוא רהיט.",
+   "explanationNiqqud": "אַגָּס, שְׁזִיף וַאֲפַרְסֵק הֵם פֵּירוֹת, אֲבָל כִּיסֵּא הוּא רָהִיט.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-003",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מטוס",
+    "אוטובוס",
+    "רכבת",
+    "חולצה"
+   ],
+   "optionsNiqqud": [
+    "מָטוֹס",
+    "אוֹטוֹבּוּס",
+    "רַכֶּבֶת",
+    "חוּלְצָה"
+   ],
+   "answerIndex": 3,
+   "explanation": "מטוס, אוטובוס ורכבת הם כלי תחבורה, אבל חולצה היא בגד.",
+   "explanationNiqqud": "מָטוֹס, אוֹטוֹבּוּס וְרַכֶּבֶת הֵם כְּלֵי תַּחְבּוּרָה, אֲבָל חוּלְצָה הִיא בֶּגֶד.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-004",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "אדום",
+    "שעון",
+    "כחול",
+    "צהוב"
+   ],
+   "optionsNiqqud": [
+    "אָדוֹם",
+    "שָׁעוֹן",
+    "כָּחוֹל",
+    "צָהוֹב"
+   ],
+   "answerIndex": 1,
+   "explanation": "אדום, כחול וצהוב הם צבעים, אבל שעון הוא חפץ שמראה את השעה.",
+   "explanationNiqqud": "אָדוֹם, כָּחוֹל וְצָהוֹב הֵם צְבָעִים, אֲבָל שָׁעוֹן הוּא חֵפֶץ שֶׁמַּרְאֶה אֶת הַשָּׁעָה.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-005",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מלפפון",
+    "עין",
+    "אוזן",
+    "יד"
+   ],
+   "optionsNiqqud": [
+    "מְלָפְפוֹן",
+    "עַיִן",
+    "אוֹזֶן",
+    "יָד"
+   ],
+   "answerIndex": 0,
+   "explanation": "עין, אוזן ויד הן חלקים של הגוף, אבל מלפפון הוא ירק.",
+   "explanationNiqqud": "עַיִן, אוֹזֶן וְיָד הֵן חֲלָקִים שֶׁל הַגּוּף, אֲבָל מְלָפְפוֹן הוּא יָרָק.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-006",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "תוף",
+    "חליל",
+    "כפית",
+    "גיטרה"
+   ],
+   "optionsNiqqud": [
+    "תּוֹף",
+    "חָלִיל",
+    "כַּפִּית",
+    "גִּיטָרָה"
+   ],
+   "answerIndex": 2,
+   "explanation": "תוף, חליל וגיטרה הם כלי נגינה, אבל בכפית משתמשים כדי לאכול.",
+   "explanationNiqqud": "תּוֹף, חָלִיל וְגִיטָרָה הֵם כְּלֵי נְגִינָה, אֲבָל בְּכַפִּית מִשְׁתַּמְּשִׁים כְּדֵי לֶאֱכוֹל.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-007",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "קיץ",
+    "בוקר",
+    "חורף",
+    "אביב"
+   ],
+   "optionsNiqqud": [
+    "קַיִץ",
+    "בּוֹקֶר",
+    "חוֹרֶף",
+    "אָבִיב"
+   ],
+   "answerIndex": 1,
+   "explanation": "קיץ, חורף ואביב הם עונות השנה, אבל בוקר הוא חלק מהיום.",
+   "explanationNiqqud": "קַיִץ, חוֹרֶף וְאָבִיב הֵם עוֹנוֹת הַשָּׁנָה, אֲבָל בּוֹקֶר הוּא חֵלֶק מֵהַיּוֹם.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-008",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "סיר",
+    "מחבת",
+    "קומקום",
+    "כרית"
+   ],
+   "optionsNiqqud": [
+    "סִיר",
+    "מַחֲבַת",
+    "קוּמְקוּם",
+    "כָּרִית"
+   ],
+   "answerIndex": 3,
+   "explanation": "סיר, מחבת וקומקום הם כלים במטבח, אבל כרית שמים על המיטה.",
+   "explanationNiqqud": "סִיר, מַחֲבַת וְקוּמְקוּם הֵם כֵּלִים בַּמִּטְבָּח, אֲבָל כָּרִית שָׂמִים עַל הַמִּיטָּה.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-009",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "נחש",
+    "תוכי",
+    "עורב",
+    "נשר"
+   ],
+   "optionsNiqqud": [
+    "נָחָשׁ",
+    "תּוּכִּי",
+    "עוֹרֵב",
+    "נֶשֶׁר"
+   ],
+   "answerIndex": 0,
+   "explanation": "תוכי, עורב ונשר הם ציפורים עם כנפיים ונוצות, אבל נחש הוא זוחל בלי כנפיים.",
+   "explanationNiqqud": "תּוּכִּי, עוֹרֵב וְנֶשֶׁר הֵם צִיפּוֹרִים עִם כְּנָפַיִים וְנוֹצוֹת, אֲבָל נָחָשׁ הוּא זוֹחֵל בְּלִי כְּנָפַיִים.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-010",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "כובע",
+    "לחם",
+    "מעיל",
+    "צעיף"
+   ],
+   "optionsNiqqud": [
+    "כּוֹבַע",
+    "לֶחֶם",
+    "מְעִיל",
+    "צָעִיף"
+   ],
+   "answerIndex": 1,
+   "explanation": "כובע, מעיל וצעיף שומרים עלינו חמים בחורף, אבל לחם הוא מאכל.",
+   "explanationNiqqud": "כּוֹבַע, מְעִיל וְצָעִיף שׁוֹמְרִים עָלֵינוּ חַמִּים בַּחוֹרֶף, אֲבָל לֶחֶם הוּא מַאֲכָל.",
+   "difficulty": 1,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-011",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "ינשוף",
+    "עטלף",
+    "גחלילית",
+    "תרנגולת"
+   ],
+   "optionsNiqqud": [
+    "יַנְשׁוּף",
+    "עֲטַלֵּף",
+    "גַּחְלִילִית",
+    "תַּרְנְגוֹלֶת"
+   ],
+   "answerIndex": 3,
+   "explanation": "ינשוף, עטלף וגחלילית פעילים בלילה, אבל תרנגולת פעילה ביום וישנה בלילה.",
+   "explanationNiqqud": "יַנְשׁוּף, עֲטַלֵּף וְגַחְלִילִית פְּעִילִים בַּלַּיְלָה, אֲבָל תַּרְנְגוֹלֶת פְּעִילָה בַּיּוֹם וִישֵׁנָה בַּלַּיְלָה.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-012",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "חסה",
+    "גזר",
+    "בצל",
+    "תפוח אדמה"
+   ],
+   "optionsNiqqud": [
+    "חַסָּה",
+    "גֶּזֶר",
+    "בָּצָל",
+    "תַּפּוּחַ אֲדָמָה"
+   ],
+   "answerIndex": 0,
+   "explanation": "גזר, בצל ותפוח אדמה גדלים מתחת לאדמה, אבל חסה גדלה מעל האדמה.",
+   "explanationNiqqud": "גֶּזֶר, בָּצָל וְתַפּוּחַ אֲדָמָה גְּדֵלִים מִתַּחַת לָאֲדָמָה, אֲבָל חַסָּה גְּדֵלָה מֵעַל הָאֲדָמָה.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-013",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מקרר",
+    "מחשב",
+    "ספר",
+    "מזגן"
+   ],
+   "optionsNiqqud": [
+    "מְקָרֵר",
+    "מַחְשֵׁב",
+    "סֵפֶר",
+    "מַזְגָּן"
+   ],
+   "answerIndex": 2,
+   "explanation": "מקרר, מחשב ומזגן צריכים חשמל כדי לעבוד, אבל ספר לא צריך חשמל.",
+   "explanationNiqqud": "מְקָרֵר, מַחְשֵׁב וּמַזְגָּן צְרִיכִים חַשְׁמַל כְּדֵי לַעֲבוֹד, אֲבָל סֵפֶר לֹא צָרִיךְ חַשְׁמַל.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-014",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "רופא",
+    "מרפאה",
+    "נגר",
+    "שוטר"
+   ],
+   "optionsNiqqud": [
+    "רוֹפֵא",
+    "מִרְפָּאָה",
+    "נַגָּר",
+    "שׁוֹטֵר"
+   ],
+   "answerIndex": 1,
+   "explanation": "רופא, נגר ושוטר הם אנשים, אבל מרפאה היא מקום שבו עובד רופא.",
+   "explanationNiqqud": "רוֹפֵא, נַגָּר וְשׁוֹטֵר הֵם אֲנָשִׁים, אֲבָל מִרְפָּאָה הִיא מָקוֹם שֶׁבּוֹ עוֹבֵד רוֹפֵא.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-015",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "לראות",
+    "לשמוע",
+    "להריח",
+    "לרוץ"
+   ],
+   "optionsNiqqud": [
+    "לִרְאוֹת",
+    "לִשְׁמוֹעַ",
+    "לְהָרִיחַ",
+    "לָרוּץ"
+   ],
+   "answerIndex": 3,
+   "explanation": "לראות, לשמוע ולהריח עושים בעזרת החושים, אבל לרוץ עושים בעזרת הרגליים.",
+   "explanationNiqqud": "לִרְאוֹת, לִשְׁמוֹעַ וּלְהָרִיחַ עוֹשִׂים בְּעֶזְרַת הַחוּשִׁים, אֲבָל לָרוּץ עוֹשִׂים בְּעֶזְרַת הָרַגְלַיִים.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-016",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "עט",
+    "סכין",
+    "גרזן",
+    "מסור"
+   ],
+   "optionsNiqqud": [
+    "עֵט",
+    "סַכִּין",
+    "גַּרְזֶן",
+    "מַסּוֹר"
+   ],
+   "answerIndex": 0,
+   "explanation": "סכין, גרזן ומסור הם כלים לחיתוך, אבל בעט כותבים.",
+   "explanationNiqqud": "סַכִּין, גַּרְזֶן וּמַסּוֹר הֵם כֵּלִים לְחִיתּוּךְ, אֲבָל בְּעֵט כּוֹתְבִים.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-017",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "דג",
+    "דולפין",
+    "גמל",
+    "כריש"
+   ],
+   "optionsNiqqud": [
+    "דָּג",
+    "דּוֹלְפִין",
+    "גָּמָל",
+    "כָּרִישׁ"
+   ],
+   "answerIndex": 2,
+   "explanation": "דג, דולפין וכריש חיים בים, אבל גמל חי במדבר.",
+   "explanationNiqqud": "דָּג, דּוֹלְפִין וְכָרִישׁ חַיִּים בַּיָּם, אֲבָל גָּמָל חַי בַּמִּדְבָּר.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-018",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "גזע",
+    "ציפור",
+    "ענף",
+    "עלה"
+   ],
+   "optionsNiqqud": [
+    "גֶּזַע",
+    "צִיפּוֹר",
+    "עָנָף",
+    "עָלֶה"
+   ],
+   "answerIndex": 1,
+   "explanation": "גזע, ענף ועלה הם חלקים של העץ, אבל ציפור רק יושבת על העץ.",
+   "explanationNiqqud": "גֶּזַע, עָנָף וְעָלֶה הֵם חֲלָקִים שֶׁל הָעֵץ, אֲבָל צִיפּוֹר רַק יוֹשֶׁבֶת עַל הָעֵץ.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-019",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מחברת",
+    "כדור",
+    "תפוז",
+    "גלגל"
+   ],
+   "optionsNiqqud": [
+    "מַחְבֶּרֶת",
+    "כַּדּוּר",
+    "תַּפּוּז",
+    "גַּלְגַּל"
+   ],
+   "answerIndex": 0,
+   "explanation": "כדור, תפוז וגלגל הם עגולים, אבל מחברת היא מלבנית.",
+   "explanationNiqqud": "כַּדּוּר, תַּפּוּז וְגַלְגַּל הֵם עֲגוּלִּים, אֲבָל מַחְבֶּרֶת הִיא מַלְבֵּנִית.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-020",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מסוק",
+    "עפיפון",
+    "בלון",
+    "סירה"
+   ],
+   "optionsNiqqud": [
+    "מַסּוֹק",
+    "עֲפִיפוֹן",
+    "בָּלוֹן",
+    "סִירָה"
+   ],
+   "answerIndex": 3,
+   "explanation": "מסוק, עפיפון ובלון עפים באוויר, אבל סירה שטה על המים.",
+   "explanationNiqqud": "מַסּוֹק, עֲפִיפוֹן וּבָלוֹן עָפִים בָּאֲווִיר, אֲבָל סִירָה שָׁטָה עַל הַמַּיִם.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-021",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "לצעוק",
+    "ללחוש",
+    "לקפוץ",
+    "לשיר"
+   ],
+   "optionsNiqqud": [
+    "לִצְעוֹק",
+    "לִלְחוֹשׁ",
+    "לִקְפּוֹץ",
+    "לָשִׁיר"
+   ],
+   "answerIndex": 2,
+   "explanation": "לצעוק, ללחוש ולשיר עושים עם הקול, אבל לקפוץ עושים עם הרגליים.",
+   "explanationNiqqud": "לִצְעוֹק, לִלְחוֹשׁ וְלָשִׁיר עוֹשִׂים עִם הַקּוֹל, אֲבָל לִקְפּוֹץ עוֹשִׂים עִם הָרַגְלַיִים.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-022",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "גשם",
+    "קשת בענן",
+    "שלג",
+    "ברד"
+   ],
+   "optionsNiqqud": [
+    "גֶּשֶׁם",
+    "קֶשֶׁת בֶּעָנָן",
+    "שֶׁלֶג",
+    "בָּרָד"
+   ],
+   "answerIndex": 1,
+   "explanation": "גשם, שלג וברד יורדים מהעננים אל האדמה, אבל קשת בענן רק רואים בשמיים.",
+   "explanationNiqqud": "גֶּשֶׁם, שֶׁלֶג וּבָרָד יוֹרְדִים מֵהָעֲנָנִים אֶל הָאֲדָמָה, אֲבָל קֶשֶׁת בֶּעָנָן רַק רוֹאִים בַּשָּׁמַיִים.",
+   "difficulty": 2,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-023",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "קרח",
+    "חלב",
+    "מיץ",
+    "תה"
+   ],
+   "optionsNiqqud": [
+    "קֶרַח",
+    "חָלָב",
+    "מִיץ",
+    "תֵּה"
+   ],
+   "answerIndex": 0,
+   "explanation": "חלב, מיץ ותה הם נוזלים שאפשר לשפוך, אבל קרח הוא מוצק, גם אם הוא עשוי ממים.",
+   "explanationNiqqud": "חָלָב, מִיץ וְתֵה הֵם נוֹזְלִים שֶׁאֶפְשָׁר לִשְׁפּוֹךְ, אֲבָל קֶרַח הוּא מוּצָק, גַּם אִם הוּא עָשׂוּי מִמַּיִם.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-024",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "שמח",
+    "עליז",
+    "עצוב",
+    "מאושר"
+   ],
+   "optionsNiqqud": [
+    "שָׂמֵחַ",
+    "עַלִּיז",
+    "עָצוּב",
+    "מְאוּשָּׁר"
+   ],
+   "answerIndex": 2,
+   "explanation": "שמח, עליז ומאושר אומרים כמעט אותו דבר, אבל עצוב הוא ההפך שלהם.",
+   "explanationNiqqud": "שָׂמֵחַ, עַלִּיז וּמְאוּשָּׁר אוֹמְרִים כִּמְעַט אוֹתוֹ דָּבָר, אֲבָל עָצוּב הוּא הַהֶפֶךְ שֶׁלָּהֶם.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-025",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "גדול",
+    "זעיר",
+    "ענק",
+    "עצום"
+   ],
+   "optionsNiqqud": [
+    "גָּדוֹל",
+    "זָעִיר",
+    "עֲנָק",
+    "עָצוּם"
+   ],
+   "answerIndex": 1,
+   "explanation": "גדול, ענק ועצום מתארים דברים גדולים, אבל זעיר פירושו קטן מאוד.",
+   "explanationNiqqud": "גָּדוֹל, עֲנָק וְעָצוּם מְתָאֲרִים דְּבָרִים גְּדוֹלִים, אֲבָל זָעִיר פֵּירוּשׁוֹ קָטָן מְאוֹד.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-026",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מנורה",
+    "פנס",
+    "נר",
+    "שמש"
+   ],
+   "optionsNiqqud": [
+    "מְנוֹרָה",
+    "פַּנָּס",
+    "נֵר",
+    "שֶׁמֶשׁ"
+   ],
+   "answerIndex": 3,
+   "explanation": "מנורה, פנס ונר הם מקורות אור שאנשים עשו, אבל השמש היא מקור אור מהטבע.",
+   "explanationNiqqud": "מְנוֹרָה, פַּנָּס וְנֵר הֵם מְקוֹרוֹת אוֹר שֶׁאֲנָשִׁים עָשׂוּ, אֲבָל הַשֶּׁמֶשׁ הִיא מְקוֹר אוֹר מֵהַטֶּבַע.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-027",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מטבע",
+    "ארנק",
+    "תיק",
+    "סל"
+   ],
+   "optionsNiqqud": [
+    "מַטְבֵּעַ",
+    "אַרְנָק",
+    "תִּיק",
+    "סַל"
+   ],
+   "answerIndex": 0,
+   "explanation": "ארנק, תיק וסל הם דברים ששמים בתוכם חפצים, אבל מטבע הוא חפץ ששמים בתוך ארנק.",
+   "explanationNiqqud": "אַרְנָק, תִּיק וְסַל הֵם דְּבָרִים שֶׁשָּׂמִים בְּתוֹכָם חֲפָצִים, אֲבָל מַטְבֵּעַ הוּא חֵפֶץ שֶׁשָּׂמִים בְּתוֹךְ אַרְנָק.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-028",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "אתמול",
+    "למעלה",
+    "מחר",
+    "עכשיו"
+   ],
+   "optionsNiqqud": [
+    "אֶתְמוֹל",
+    "לְמַעְלָה",
+    "מָחָר",
+    "עַכְשָׁיו"
+   ],
+   "answerIndex": 1,
+   "explanation": "המילים אתמול, מחר ועכשיו אומרות מתי, אבל המילה למעלה אומרת איפה.",
+   "explanationNiqqud": "הַמִּילִּים אֶתְמוֹל, מָחָר וְעַכְשָׁיו אוֹמְרוֹת מָתַי, אֲבָל הַמִּילָּה לְמַעְלָה אוֹמֶרֶת אֵיפֹה.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-029",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "מבשל",
+    "בישול",
+    "תבשיל",
+    "מזלג"
+   ],
+   "optionsNiqqud": [
+    "מְבַשֵּׁל",
+    "בִּישּׁוּל",
+    "תַּבְשִׁיל",
+    "מַזְלֵג"
+   ],
+   "answerIndex": 3,
+   "explanation": "המילים מבשל, בישול ותבשיל באות מאותה משפחה: ב-ש-ל. מזלג קשור לאוכל, אבל הוא לא מהמשפחה הזאת.",
+   "explanationNiqqud": "הַמִּילִּים מְבַשֵּׁל, בִּישּׁוּל וְתַבְשִׁיל בָּאוֹת מֵאוֹתָהּ מִשְׁפָּחָה: ב-ש-ל. מַזְלֵג קָשׁוּר לְאוֹכֶל, אֲבָל הוּא לֹא מֵהַמִּשְׁפָּחָה הַזֹּאת.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  },
+  {
+   "id": "vo-030",
+   "kind": "verbal-odd-one-out",
+   "skill": "verbal-odd-one-out",
+   "stem": "איזו מילה יוצאת דופן?",
+   "stemNiqqud": "אֵיזוֹ מִילָּה יוֹצֵאת דּוֹפֶן?",
+   "options": [
+    "דקה",
+    "שעה",
+    "מטר",
+    "שבוע"
+   ],
+   "optionsNiqqud": [
+    "דַּקָּה",
+    "שָׁעָה",
+    "מֶטֶר",
+    "שָׁבוּעַ"
+   ],
+   "answerIndex": 2,
+   "explanation": "דקה, שעה ושבוע מודדים זמן, אבל מטר מודד אורך.",
+   "explanationNiqqud": "דַּקָּה, שָׁעָה וְשָׁבוּעַ מוֹדְדִים זְמַן, אֲבָל מֶטֶר מוֹדֵד אוֹרֶךְ.",
+   "difficulty": 3,
+   "reviewStatus": "draft",
+   "source": "original"
+  }
+ ]
+}

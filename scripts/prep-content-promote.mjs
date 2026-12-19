@@ -5,7 +5,8 @@
 // an id missing from every file is not promoted.
 // decisions.json: { "<id>": { "status": "approve" | "edit" | "drop", "note"?: string }, ... } — exported from the
 // review page's store. Reading decisions are per passage (rc-NNN), language decisions per item (wm-NNN / sc-NNN),
-// verbal-analogy decisions per item (va-NNN; drafts in content-drafts/gifted-prep/he/analogies.json).
+// verbal-analogy decisions per item (va-NNN; drafts in content-drafts/gifted-prep/he/analogies.json),
+// verbal-odd-one-out decisions per item (vo-NNN; drafts in content-drafts/gifted-prep/he/oddOneOut.json, Stage-B only).
 // Only "approve" is promoted. "edit" stays in drafts until fixed and approved again; "drop" never ships.
 // Passages are shipped whole (up to 7 questions), so a mock reading part can run to 14-16 questions; engine/mock.ts
 // keeps each part's planned pace per question, so no manual MOCK_PLAN change is needed when promoting.
@@ -20,10 +21,13 @@ const REVIEW_ONLY = ['flag', 'note', 'genre'];
 const strip = obj => Object.fromEntries(Object.entries(obj).filter(([k]) => !REVIEW_ONLY.includes(k)));
 
 /** Pure core (tested in src/features/giftedPrep/__tests__/promote.test.ts). */
-export function promote({ reading, language, analogies = { items: [] } }, decisions, { reviewer = 'Ram', today, shipped = {} }) {
+export function promote(
+    { reading, language, analogies = { items: [] }, oddOneOut = { items: [] } }, decisions, { reviewer = 'Ram', today, shipped = {} },
+) {
     const approved = id => decisions[id]?.status === 'approve';
     const earlier = new Map([
         ...(shipped.reading?.passages ?? []), ...(shipped.language?.items ?? []), ...(shipped.analogies?.items ?? []),
+        ...(shipped.oddOneOut?.items ?? []),
     ]
         .filter(x => x.reviewedAt).map(x => [x.id, x]));
     const stamp = x => ({
@@ -34,12 +38,14 @@ export function promote({ reading, language, analogies = { items: [] } }, decisi
         .map(p => stamp(strip({ ...p, questions: p.questions.map(strip) })));
     const items = language.items.filter(i => approved(i.id)).map(i => stamp(strip(i)));
     const analogyItems = analogies.items.filter(i => approved(i.id)).map(i => stamp(strip(i)));
+    const oddItems = oddOneOut.items.filter(i => approved(i.id)).map(i => stamp(strip(i)));
     // Niqqud provenance travels with the bank: the approve gate covers the plain text only.
     const prov = bank => (bank.niqqudProvenance ? { niqqudProvenance: bank.niqqudProvenance } : {});
     return {
         reading: { schemaVersion: 1, ...prov(reading), passages },
         language: { schemaVersion: 1, ...prov(language), items },
         analogies: { schemaVersion: 1, ...prov(analogies), items: analogyItems },
+        oddOneOut: { schemaVersion: 1, ...prov(oddOneOut), items: oddItems },
     };
 }
 
@@ -67,24 +73,26 @@ function main() {
         reading: JSON.parse(readFileSync(`${DRAFTS}/reading.json`, 'utf8')),
         language: JSON.parse(readFileSync(`${DRAFTS}/language.json`, 'utf8')),
         analogies: JSON.parse(readFileSync(`${DRAFTS}/analogies.json`, 'utf8')),
+        oddOneOut: JSON.parse(readFileSync(`${DRAFTS}/oddOneOut.json`, 'utf8')),
     };
     // First promote of a bank: no shipped file yet, so nothing to carry over.
     const readShipped = f => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {});
     const shipped = {
         reading: readShipped(`${SHIPPED}/reading.json`), language: readShipped(`${SHIPPED}/language.json`),
-        analogies: readShipped(`${SHIPPED}/analogies.json`),
+        analogies: readShipped(`${SHIPPED}/analogies.json`), oddOneOut: readShipped(`${SHIPPED}/oddOneOut.json`),
     };
     const out = promote(drafts, decisions, { reviewer, today: new Date().toISOString().slice(0, 10), shipped });
     writeFileSync(`${SHIPPED}/reading.json`, JSON.stringify(out.reading, null, 1) + '\n');
     writeFileSync(`${SHIPPED}/language.json`, JSON.stringify(out.language, null, 1) + '\n');
     writeFileSync(`${SHIPPED}/analogies.json`, JSON.stringify(out.analogies, null, 1) + '\n');
+    writeFileSync(`${SHIPPED}/oddOneOut.json`, JSON.stringify(out.oddOneOut, null, 1) + '\n');
     const count = s => Object.values(decisions).filter(d => d.status === s).length;
     const qs = out.reading.passages.reduce((n, p) => n + p.questions.length, 0);
     console.log(`promoted ${out.reading.passages.length} passages (${qs} questions) + ${out.language.items.length} language items`
-        + ` + ${out.analogies.items.length} verbal-analogy items`);
+        + ` + ${out.analogies.items.length} verbal-analogy items + ${out.oddOneOut.items.length} verbal-odd-one-out items`);
     console.log(`decisions: approve ${count('approve')}, edit ${count('edit')}, drop ${count('drop')}, `
         + `pending ${drafts.reading.passages.length + drafts.language.items.length + drafts.analogies.items.length
-            - Object.keys(decisions).length}`);
+            + drafts.oddOneOut.items.length - Object.keys(decisions).length}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

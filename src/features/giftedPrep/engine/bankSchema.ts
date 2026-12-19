@@ -46,6 +46,14 @@ export interface BankAnalogyItem extends BankQuestion {
     readonly source: string;
 }
 
+/** Stage-B verbal only (ADR 2026-12-gifted-prep-stage-b §2): never drawn into the Stage-A `language` pool. */
+export interface BankVerbalOddOneOutItem extends BankQuestion {
+    readonly kind: 'verbal-odd-one-out';
+    readonly difficulty: number;
+    readonly reviewStatus: string;
+    readonly source: string;
+}
+
 type Raw = Record<string, unknown>;
 
 const isSkill = (v: unknown): v is SkillTag => typeof v === 'string' && (SKILL_TAGS as readonly string[]).includes(v);
@@ -112,6 +120,18 @@ export function parseAnalogyBank(json: { items: readonly unknown[] }): BankAnalo
         const o = raw as Raw;
         const id = String(o.id);
         if (o.kind !== 'verbal-analogy') throw new Error(`bank ${id}: unknown kind`);
+        return {
+            ...parseQuestion(o), kind: o.kind, difficulty: difficultyOf(o, id),
+            reviewStatus: str(o, 'reviewStatus', id), source: str(o, 'source', id),
+        };
+    });
+}
+
+export function parseVerbalOddOneOutBank(json: { items: readonly unknown[] }): BankVerbalOddOneOutItem[] {
+    return json.items.map(raw => {
+        const o = raw as Raw;
+        const id = String(o.id);
+        if (o.kind !== 'verbal-odd-one-out') throw new Error(`bank ${id}: unknown kind`);
         return {
             ...parseQuestion(o), kind: o.kind, difficulty: difficultyOf(o, id),
             reviewStatus: str(o, 'reviewStatus', id), source: str(o, 'source', id),
