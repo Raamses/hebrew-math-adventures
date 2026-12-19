@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "niqqudProvenance": "Machine-vocalized: LLM + Dicta Nakdan cross-check, 239 word-level disagreements adjudicated by Claude (2026-11-15). Ram's approve pass covered the plain text only; the niqqud has not been human-reviewed. New items wm-021..wm-040 and sc-021..sc-040 (2026-11-16): vocalized by Claude, then cross-checked word by word against Dicta Nakdan on 2026-11-16 (about 980 words; spelling-only differences ignored; 46 disagreements adjudicated in context by Claude, 10 fields corrected). Their niqqud has not been human-reviewed either.",
+ "niqqudProvenance": "Machine-vocalized: LLM + Dicta Nakdan cross-check, 239 word-level disagreements adjudicated by Claude (2026-11-15). Ram's approve pass covered the plain text only; the niqqud has not been human-reviewed. New items wm-021..wm-040 and sc-021..sc-040 (2026-11-16): vocalized by Claude, then cross-checked word by word against Dicta Nakdan on 2026-11-16 (about 980 words; spelling-only differences ignored; 46 disagreements adjudicated in context by Claude, 10 fields corrected). Their niqqud has not been human-reviewed either. Round 3 items wm-041..wm-060 and sc-041..sc-060 (2026-12-18): machine-vocalized by Claude Opus, then cross-checked against Dicta Nakdan on 2026-12-19 (1,072 words checked: 885 exact agreements, 154 ktiv-male letter differences, 33 vowel-pattern disagreements adjudicated in context, 2 fields corrected). Their niqqud has not been human-reviewed either.",
  "items": [
   {
    "id": "wm-001",
@@ -2040,7 +2040,7 @@
    ],
    "answerIndex": 2,
    "explanation": "מותש פירושו עייף מאוד, בלי כוח. ערני הוא דווקא ההפך של עייף.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
@@ -2065,7 +2065,7 @@
    ],
    "answerIndex": 3,
    "explanation": "ים סוער הוא ים עם רוח חזקה וגלים גבוהים. לכן הסירה לא יצאה לדרך.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
@@ -2115,7 +2115,7 @@
    ],
    "answerIndex": 2,
    "explanation": "שי הוא מתנה. למשל, קיבלנו שי לחג.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
@@ -2340,7 +2340,7 @@
    ],
    "answerIndex": 0,
    "explanation": "לשוחח פירושו לדבר עם מישהו. למשל, החברות שוחחו בהפסקה.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
@@ -2365,7 +2365,7 @@
    ],
    "answerIndex": 0,
    "explanation": "ההפך של מסוכן הוא בטוח. במקום בטוח אין סכנה.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
@@ -2469,8 +2469,8 @@
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
-   "stemNiqqud": "הַכְּבִישׁ הָיָה חֲלַקְלַק אַחֲרֵי הַגֶּשֶׁם, וְלָכֵן הַנֶּהָגִים נָסְעוּ לְאַט. מָה פֵּירוּשׁ הַמִּילָּה 'חֲלַקְלַק'?",
-   "explanationNiqqud": "חֲלַקְלַק פֵּירוּשׁוֹ שֶׁאֶפְשָׁר לְהַחֲלִיק עָלָיו בְּקַלּוּת. לָכֵן הַנֶּהָגִים נָסְעוּ לְאַט וּבִזְהִירוּת.",
+   "stemNiqqud": "הַכְּבִישׁ הָיָה חֲלַקְלַק אַחֲרֵי הַגֶּשֶׁם, וְלָכֵן הַנַּהָגִים נָסְעוּ לְאַט. מָה פֵּירוּשׁ הַמִּילָּה 'חֲלַקְלַק'?",
+   "explanationNiqqud": "חֲלַקְלַק פֵּירוּשׁוֹ שֶׁאֶפְשָׁר לְהַחֲלִיק עָלָיו בְּקַלּוּת. לָכֵן הַנַּהָגִים נָסְעוּ לְאַט וּבִזְהִירוּת.",
    "optionsNiqqud": [
     "מָלֵא בַּאֲבָנִים",
     "שֶׁאֶפְשָׁר לְהַחֲלִיק עָלָיו בְּקַלּוּת",
@@ -2490,7 +2490,7 @@
    ],
    "answerIndex": 1,
    "explanation": "לסיים פירושו לגמור. למשל, כשמסיימים את הארוחה, גומרים לאכול.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "word-meaning",
    "reviewStatus": "draft",
    "source": "original",
@@ -2525,7 +2525,7 @@
     "אֲבָל",
     "לָכֵן",
     "בִּמְקוֹם",
-    "לַמְרוֹת ש"
+    "לַמְרוֹת שֶׁ"
    ]
   },
   {
@@ -2545,12 +2545,12 @@
    "reviewStatus": "draft",
    "source": "original",
    "stemNiqqud": "הַפְּרָחִים בַּגִּינָּה נָבְלוּ ___ אַף אֶחָד לֹא הִשְׁקָה אוֹתָם.",
-   "explanationNiqqud": "הַפְּרָחִים נָבְלוּ בִּגְלַל שֶׁלֹּא הִשְׁקוּ אוֹתָם. 'מִשּׁוּם ש' מַסְבִּיר אֶת הַסִּיבָּה.",
+   "explanationNiqqud": "הַפְּרָחִים נָבְלוּ בִּגְלַל שֶׁלֹּא הִשְׁקוּ אוֹתָם. 'מִשּׁוּם שֶׁ' מַסְבִּיר אֶת הַסִּיבָּה.",
    "optionsNiqqud": [
     "אוּלָם",
     "לָכֵן",
-    "מִשּׁוּם ש",
-    "אַף עַל פִּי ש"
+    "מִשּׁוּם שֶׁ",
+    "אַף עַל פִּי שֶׁ"
    ]
   },
   {
@@ -2650,7 +2650,7 @@
     "לָכֵן",
     "כִּי",
     "אוּלָם",
-    "כְּדֵי ש"
+    "כְּדֵי שֶׁ"
    ]
   },
   {
@@ -2690,17 +2690,17 @@
    ],
    "answerIndex": 3,
    "explanation": "יש כאן שני דברים הפוכים: אחי קם מוקדם, ואני ישן עד מאוחר. 'בעוד ש' משווה בין שני דברים שונים.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "sentence-completion",
    "reviewStatus": "draft",
    "source": "original",
    "stemNiqqud": "אָחִי אוֹהֵב לָקוּם מוּקְדָּם בַּבּוֹקֶר, ___ אֲנִי אוֹהֵב לִישׁוֹן עַד מְאוּחָר.",
-   "explanationNiqqud": "יֵשׁ כָּאן שְׁנֵי דְּבָרִים הֲפוּכִים: אָחִי קָם מוּקְדָּם, וַאֲנִי יָשֵׁן עַד מְאוּחָר. 'בְּעוֹד ש' מַשְׁוֶוה בֵּין שְׁנֵי דְּבָרִים שׁוֹנִים.",
+   "explanationNiqqud": "יֵשׁ כָּאן שְׁנֵי דְּבָרִים הֲפוּכִים: אָחִי קָם מוּקְדָּם, וַאֲנִי יָשֵׁן עַד מְאוּחָר. 'בְּעוֹד שֶׁ' מַשְׁוֶוה בֵּין שְׁנֵי דְּבָרִים שׁוֹנִים.",
    "optionsNiqqud": [
     "כִּי",
     "לָכֵן",
-    "כְּדֵי ש",
-    "בְּעוֹד ש"
+    "כְּדֵי שֶׁ",
+    "בְּעוֹד שֶׁ"
    ]
   },
   {
@@ -2740,7 +2740,7 @@
    ],
    "answerIndex": 0,
    "explanation": "הכאב היה יכול לעצור את נוי, אבל היא המשיכה. לכן מתאים 'למרות'.",
-   "difficulty": 2,
+   "difficulty": 3,
    "skill": "sentence-completion",
    "reviewStatus": "draft",
    "source": "original",
@@ -2825,7 +2825,7 @@
     "אוּלָם",
     "לָכֵן",
     "אַף עַל פִּי כֵן",
-    "לַמְרוֹת ש"
+    "לַמְרוֹת שֶׁ"
    ]
   },
   {
@@ -2840,7 +2840,7 @@
    ],
    "answerIndex": 0,
    "explanation": "בלון שמנפחים יותר מדי מתפוצץ, ועושה רעש גדול. לכן המילה המתאימה היא 'התפוצץ'.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "sentence-completion",
    "reviewStatus": "draft",
    "source": "original",
@@ -2864,18 +2864,18 @@
     "אף על פי ש"
    ],
    "answerIndex": 2,
-   "explanation": "שירה לא ראתה את הלוח בגלל שישבה רחוק ושכחה את המשקפיים. 'משום ש' מסביר את הסיבה.",
+   "explanation": "שירה לא ראתה את הלוח בגלל שישבה רחוק ושכחה את המשקפיים. אחרי 'משום ש' באה הסיבה.",
    "difficulty": 3,
    "skill": "sentence-completion",
    "reviewStatus": "draft",
    "source": "original",
    "stemNiqqud": "שִׁירָה לֹא הִצְלִיחָה לִרְאוֹת אֶת הַלּוּחַ, ___ הִיא יָשְׁבָה בַּשּׁוּרָה הָאַחֲרוֹנָה וְשָׁכְחָה אֶת הַמִּשְׁקָפַיִים.",
-   "explanationNiqqud": "שִׁירָה לֹא רָאֲתָה אֶת הַלּוּחַ בִּגְלַל שֶׁיָּשְׁבָה רָחוֹק וְשָׁכְחָה אֶת הַמִּשְׁקָפַיִים. 'מִשּׁוּם ש' מַסְבִּיר אֶת הַסִּיבָּה.",
+   "explanationNiqqud": "שִׁירָה לֹא רָאֲתָה אֶת הַלּוּחַ בִּגְלַל שֶׁיָּשְׁבָה רָחוֹק וְשָׁכְחָה אֶת הַמִּשְׁקָפַיִים. אַחֲרֵי 'מִשּׁוּם שֶׁ' בָּאָה הַסִּיבָּה.",
    "optionsNiqqud": [
     "לָכֵן",
     "אוּלָם",
-    "מִשּׁוּם ש",
-    "אַף עַל פִּי ש"
+    "מִשּׁוּם שֶׁ",
+    "אַף עַל פִּי שֶׁ"
    ]
   },
   {
@@ -2914,17 +2914,17 @@
     "אם"
    ],
    "answerIndex": 2,
-   "explanation": "העוגה נראתה טעימה, ובכל זאת לא אכלו ממנה. כשיש ניגוד כזה מתאים 'למרות ש'.",
+   "explanation": "העוגה נראתה יפה, ובכל זאת לא אכלו ממנה. כשיש ניגוד כזה מתאים 'למרות ש'.",
    "difficulty": 3,
    "skill": "sentence-completion",
    "reviewStatus": "draft",
    "source": "original",
    "stemNiqqud": "___ הָעוּגָה נִרְאֲתָה יָפָה מְאוֹד, אַף אֶחָד לֹא רָצָה לֶאֱכוֹל מִמֶּנָּה, כִּי הִיא הָיְיתָה מְלוּחָה.",
-   "explanationNiqqud": "הָעוּגָה נִרְאֲתָה טְעִימָה, וּבְכָל זֹאת לֹא אָכְלוּ מִמֶּנָּה. כְּשֶׁיֵּשׁ נִיגּוּד כָּזֶה מַתְאִים 'לַמְרוֹת ש'.",
+   "explanationNiqqud": "הָעוּגָה נִרְאֲתָה יָפָה, וּבְכָל זֹאת לֹא אָכְלוּ מִמֶּנָּה. כְּשֶׁיֵּשׁ נִיגּוּד כָּזֶה מַתְאִים 'לַמְרוֹת שֶׁ'.",
    "optionsNiqqud": [
-    "כְּדֵי ש",
+    "כְּדֵי שֶׁ",
     "לָכֵן",
-    "לַמְרוֹת ש",
+    "לַמְרוֹת שֶׁ",
     "אִם"
    ]
   },
@@ -2940,7 +2940,7 @@
    ],
    "answerIndex": 1,
    "explanation": "כלב מכשכש בזנב וקופץ כשהוא שמח. הוא שמח כי המשפחה שלו חזרה הביתה.",
-   "difficulty": 3,
+   "difficulty": 2,
    "skill": "sentence-completion",
    "reviewStatus": "draft",
    "source": "original",
@@ -3000,7 +3000,7 @@
     "וְאִילּוּ",
     "לָכֵן",
     "כִּי",
-    "כְּדֵי ש"
+    "כְּדֵי שֶׁ"
    ]
   }
  ]

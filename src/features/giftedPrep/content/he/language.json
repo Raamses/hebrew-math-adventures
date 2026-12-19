@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "niqqudProvenance": "Machine-vocalized: LLM + Dicta Nakdan cross-check, 239 word-level disagreements adjudicated by Claude (2026-11-15). Ram's approve pass covered the plain text only; the niqqud has not been human-reviewed. New items wm-021..wm-040 and sc-021..sc-040 (2026-11-16): vocalized by Claude, then cross-checked word by word against Dicta Nakdan on 2026-11-16 (about 980 words; spelling-only differences ignored; 46 disagreements adjudicated in context by Claude, 10 fields corrected). Their niqqud has not been human-reviewed either.",
+ "niqqudProvenance": "Machine-vocalized: LLM + Dicta Nakdan cross-check, 239 word-level disagreements adjudicated by Claude (2026-11-15). Ram's approve pass covered the plain text only; the niqqud has not been human-reviewed. New items wm-021..wm-040 and sc-021..sc-040 (2026-11-16): vocalized by Claude, then cross-checked word by word against Dicta Nakdan on 2026-11-16 (about 980 words; spelling-only differences ignored; 46 disagreements adjudicated in context by Claude, 10 fields corrected). Their niqqud has not been human-reviewed either. Round 3 items wm-041..wm-060 and sc-041..sc-060 (2026-12-18): machine-vocalized by Claude Opus, then cross-checked against Dicta Nakdan on 2026-12-19 (1,072 words checked: 885 exact agreements, 154 ktiv-male letter differences, 33 vowel-pattern disagreements adjudicated in context, 2 fields corrected). Their niqqud has not been human-reviewed either.",
  "items": [
   {
    "id": "wm-001",
