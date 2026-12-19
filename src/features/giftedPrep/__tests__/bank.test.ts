@@ -104,6 +104,7 @@ describe('gifted-prep Hebrew banks', () => {
         for (const bank of banks as Record<string, unknown>[]) {
             if (hasTwins(bank)) expect(String(bank.niqqudProvenance)).toMatch(/not been human-reviewed/);
         }
+        expect(shippedAnalogies.niqqudProvenance).toBe(draftAnalogies.niqqudProvenance);
     });
 
     it('treats maqaf and paseq as plain punctuation, not niqqud', () => {
