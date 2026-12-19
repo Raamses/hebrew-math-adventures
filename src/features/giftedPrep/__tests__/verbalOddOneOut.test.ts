@@ -1,16 +1,16 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 // @ts-expect-error -- plain .mjs script without type declarations; exercised as JS
 import { promote } from '../../../../scripts/prep-content-promote.mjs';
 import draftOddOneOut from '../../../../content-drafts/gifted-prep/he/oddOneOut.json';
 import shippedOddOneOut from '../content/he/oddOneOut.json';
 import { LANGUAGE_ITEMS, VERBAL_ODD_ONE_OUT_ITEMS } from '../engine/bank';
 import { parseVerbalOddOneOutBank } from '../engine/bankSchema';
-import { makeBuilders, type SectionBuilder } from '../engine/sections';
+import { getSectionBuilder, makeBuilders, type SectionBuilder } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
 import { hasNiqqud, stripNiqqud } from '../engine/niqqud';
 import type { PrepItem } from '../types';
 
-// C4 (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, §9): a Stage-B-only verbal kind; 30 drafts, shipped once Ram approves.
+// C4 (ADR vault/decisions/2026-12-gifted-prep-stage-b.md §2, §9): a Stage-B-only verbal kind; 30 drafts, all promoted in C8.
 const ODD = 'verbal-odd-one-out';
 const drafts = parseVerbalOddOneOutBank(draftOddOneOut);
 const byId = new Map(drafts.map(d => [d.id, d]));
@@ -21,12 +21,17 @@ const drawMany = (build: SectionBuilder, rounds = 30, perRound = 10): PrepItem[]
     Array.from({ length: rounds }, (_, r) => build(mulberry32(r + 1), perRound, new Set())).flat();
 
 describe('verbal-odd-one-out bank (C4)', () => {
-    it('the shipped bank is schema-valid and holds only reviewed items that came from a draft', () => {
+    it('ships exactly vo-001..vo-030, reviewed, each identical to its draft apart from the review stamps', () => {
         const shipped = parseVerbalOddOneOutBank(shippedOddOneOut);
         expect(shipped).toEqual(VERBAL_ODD_ONE_OUT_ITEMS);
-        shipped.forEach(i => {
-            expect(i.reviewStatus, i.id).toBe('reviewed');
-            expect(byId.has(i.id), i.id).toBe(true);
+        expect(shipped.map(i => i.id)).toEqual(Array.from({ length: 30 }, (_, n) => 'vo-' + String(n + 1).padStart(3, '0')));
+        expect(shipped).toHaveLength(30);
+        shipped.forEach(i => expect(i.reviewStatus, i.id).toBe('reviewed'));
+        // A stale (e.g. pre-Dicta) promote differs from the current draft and fails here.
+        (shippedOddOneOut.items as Record<string, unknown>[]).forEach(i => {
+            const { reviewStatus: _s, reviewedBy: _b, reviewedAt: _a, ...rest } = i;
+            const { reviewStatus: _d, ...draft } = draftOddOneOut.items.find(d => d.id === i.id)!;
+            expect(rest, String(i.id)).toEqual(draft);
         });
     });
 
@@ -82,11 +87,6 @@ describe('verbal-odd-one-out bank (C4)', () => {
 });
 
 describe('verbal-odd-one-out is Stage-B verbal only (ADR stage-b §2)', () => {
-    afterEach(() => {
-        vi.doUnmock('../content/he/oddOneOut.json');
-        vi.resetModules();
-    });
-
     it('an odd-one-out-only pool lights up verbal and leaves the Stage-A language section absent', () => {
         const builders = makeBuilders([], [], [], drafts);
         expect(builders.language).toBeUndefined();
@@ -114,18 +114,16 @@ describe('verbal-odd-one-out is Stage-B verbal only (ADR stage-b §2)', () => {
         language.forEach(it => expect(it.section, it.id).toBe('language'));
     });
 
-    it('the app BUILDERS serve a shipped odd-one-out bank in verbal only (engine/sections.ts wiring)', async () => {
-        const reviewed = { ...draftOddOneOut, items: draftOddOneOut.items.map(i => ({ ...i, reviewStatus: 'reviewed' })) };
-        vi.resetModules();
-        vi.doMock('../content/he/oddOneOut.json', () => ({ default: reviewed }));
-        const { getSectionBuilder } = await import('../engine/sections');
-        const { VERBAL_ODD_ONE_OUT_ITEMS: wired } = await import('../engine/bank');
-        expect(wired).toHaveLength(30);
+    it('the real app BUILDERS serve the shipped odd-one-out bank in verbal only (engine/sections.ts wiring)', () => {
         const verbal = drawMany(getSectionBuilder('verbal')!);
         const language = drawMany(getSectionBuilder('language')!);
-        expect(verbal.filter(it => it.kind === ODD).length).toBeGreaterThan(0);
+        expect(verbal.length).toBeGreaterThanOrEqual(100);
         expect(language.length).toBeGreaterThanOrEqual(100);
-        expect(language.filter(it => it.kind === ODD).map(it => it.id)).toEqual([]);
+        const odd = verbal.filter(it => it.kind === ODD);
+        expect(odd.length).toBeGreaterThan(0);
+        odd.forEach(it => expect([it.section, it.skill], it.id).toEqual(['verbal', ODD]));
+        expect(language.filter(it => it.kind === ODD || it.skill === ODD).map(it => it.id)).toEqual([]);
+        language.forEach(it => expect(it.section, it.id).toBe('language'));
     });
 });
 

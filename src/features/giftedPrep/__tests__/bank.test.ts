@@ -9,7 +9,7 @@ import draftAnalogies from '../../../../content-drafts/gifted-prep/he/analogies.
 import draftOddOneOut from '../../../../content-drafts/gifted-prep/he/oddOneOut.json';
 import {
     ANALOGY_ITEMS, LANGUAGE_ITEMS, languageItems, readingItems,
-    type BankAnalogyItem, type BankPassage, type BankQuestion,
+    type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion, type BankVerbalOddOneOutItem,
 } from '../engine/bank';
 import { parseAnalogyBank, parseLanguageBank, parseReadingBank, parseVerbalOddOneOutBank } from '../engine/bankSchema';
 import { getSectionBuilder, makeBuilders } from '../engine/sections';
@@ -122,7 +122,7 @@ describe('gifted-prep Hebrew banks', () => {
 
     it('shipped and draft items are schema-valid and original', () => {
         [...shippedP, ...draftP].forEach(checkPassage);
-        [...shippedL, ...draftL, ...shippedO, ...draftO].forEach((i: BankQuestion & { source: string }) => {
+        [...shippedL, ...draftL, ...shippedO, ...draftO].forEach((i: BankLanguageItem | BankVerbalOddOneOutItem) => {
             expect(i.source, i.id).toBe('original');
             checkQuestion(i);
         });

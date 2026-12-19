@@ -23,7 +23,7 @@ type LanguagePoolItem = BankLanguageItem | BankAnalogyItem | BankVerbalOddOneOut
 export const READING_PASSAGES: readonly BankPassage[] = parseReadingBank(readingJson);
 export const LANGUAGE_ITEMS: readonly BankLanguageItem[] = parseLanguageBank(languageJson);
 export const ANALOGY_ITEMS: readonly BankAnalogyItem[] = parseAnalogyBank(analogiesJson);
-/** Stage-B verbal only (C4); ships empty until Ram approves drafts from content-drafts/gifted-prep/he/oddOneOut.json. */
+/** Ships the promoted `vo-*` items (all `reviewed`, C8); feeds the Stage-B `verbal` section only, never Stage-A `language`. */
 export const VERBAL_ODD_ONE_OUT_ITEMS: readonly BankVerbalOddOneOutItem[] = parseVerbalOddOneOutBank(oddOneOutJson);
 
 const asDifficulty = (n: number): Difficulty => (n <= 1 ? 1 : n >= 3 ? 3 : 2);
