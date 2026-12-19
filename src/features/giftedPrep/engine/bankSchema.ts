@@ -132,8 +132,10 @@ export function parseVerbalOddOneOutBank(json: { items: readonly unknown[] }): B
         const o = raw as Raw;
         const id = String(o.id);
         if (o.kind !== 'verbal-odd-one-out') throw new Error(`bank ${id}: unknown kind`);
+        const q = parseQuestion(o);
+        if (q.skill !== 'verbal-odd-one-out') throw new Error(`bank ${id}: skill must be verbal-odd-one-out`);
         return {
-            ...parseQuestion(o), kind: o.kind, difficulty: difficultyOf(o, id),
+            ...q, kind: o.kind, difficulty: difficultyOf(o, id),
             reviewStatus: str(o, 'reviewStatus', id), source: str(o, 'source', id),
         };
     });

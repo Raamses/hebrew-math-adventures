@@ -2,14 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 import shippedReading from '../content/he/reading.json';
 import shippedLanguage from '../content/he/language.json';
 import shippedAnalogies from '../content/he/analogies.json';
+import shippedOddOneOut from '../content/he/oddOneOut.json';
 import draftReading from '../../../../content-drafts/gifted-prep/he/reading.json';
 import draftLanguage from '../../../../content-drafts/gifted-prep/he/language.json';
 import draftAnalogies from '../../../../content-drafts/gifted-prep/he/analogies.json';
+import draftOddOneOut from '../../../../content-drafts/gifted-prep/he/oddOneOut.json';
 import {
     ANALOGY_ITEMS, LANGUAGE_ITEMS, languageItems, readingItems,
-    type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion,
+    type BankAnalogyItem, type BankLanguageItem, type BankPassage, type BankQuestion, type BankVerbalOddOneOutItem,
 } from '../engine/bank';
-import { parseAnalogyBank, parseLanguageBank, parseReadingBank } from '../engine/bankSchema';
+import { parseAnalogyBank, parseLanguageBank, parseReadingBank, parseVerbalOddOneOutBank } from '../engine/bankSchema';
 import { getSectionBuilder, makeBuilders } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
 import { SKILL_TAGS } from '../types';
@@ -84,16 +86,21 @@ describe('gifted-prep Hebrew banks', () => {
     // the content checks below run over the shipped items and over the still-unpromoted drafts.
     const shippedA = parseAnalogyBank(shippedAnalogies);
     const draftA = parseAnalogyBank(draftAnalogies);
+    // Verbal odd-one-out (C4, Stage-B verbal only): kind-specific checks live in verbalOddOneOut.test.ts.
+    const shippedO = parseVerbalOddOneOutBank(shippedOddOneOut);
+    const draftO = parseVerbalOddOneOutBank(draftOddOneOut);
 
     it('ships ONLY items Ram reviewed (ADR §8; the review covers the plain text)', () => {
         shippedP.forEach(p => expect(p.reviewStatus, p.id).toBe('reviewed'));
-        shippedL.forEach(i => expect(i.reviewStatus, i.id).toBe('reviewed'));
-        shippedA.forEach(i => expect(i.reviewStatus, i.id).toBe('reviewed'));
+        [...shippedL, ...shippedA, ...shippedO].forEach(i => expect(i.reviewStatus, i.id).toBe('reviewed'));
     });
 
     it('declares niqqud provenance whenever a bank carries vocalized twins (it is not part of the review)', () => {
         const hasTwins = (json: object) => JSON.stringify(json).includes('Niqqud"');
-        const banks = [shippedReading, shippedLanguage, shippedAnalogies, draftReading, draftLanguage, draftAnalogies];
+        const banks = [
+            shippedReading, shippedLanguage, shippedAnalogies, shippedOddOneOut,
+            draftReading, draftLanguage, draftAnalogies, draftOddOneOut,
+        ];
         for (const bank of banks as Record<string, unknown>[]) {
             if (hasTwins(bank)) expect(String(bank.niqqudProvenance)).toMatch(/not been human-reviewed/);
         }
@@ -115,7 +122,7 @@ describe('gifted-prep Hebrew banks', () => {
 
     it('shipped and draft items are schema-valid and original', () => {
         [...shippedP, ...draftP].forEach(checkPassage);
-        [...shippedL, ...draftL].forEach((i: BankLanguageItem) => {
+        [...shippedL, ...draftL, ...shippedO, ...draftO].forEach((i: BankLanguageItem | BankVerbalOddOneOutItem) => {
             expect(i.source, i.id).toBe('original');
             checkQuestion(i);
         });
@@ -176,6 +183,7 @@ describe('gifted-prep Hebrew banks', () => {
     it('ids are unique', () => {
         const ids = [
             ...draftP.flatMap(p => [p.id, ...p.questions.map(q => q.id)]), ...draftL.map(i => i.id), ...draftA.map(i => i.id),
+            ...draftO.map(i => i.id),
         ];
         expect(new Set(ids).size).toBe(ids.length);
     });
