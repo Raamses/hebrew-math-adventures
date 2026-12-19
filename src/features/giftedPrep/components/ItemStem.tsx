@@ -23,13 +23,13 @@ function PyramidView({ rows }: { readonly rows: readonly (readonly string[])[] }
                     {row.map((cell, c) => (
                         <div
                             key={c}
-                            aria-label={cell === '' ? 'ריק' : cell === '?' ? 'סימן שאלה' : cell}
+                            aria-label={cell === '' ? 'ריק' : cell === '?' ? undefined : cell}
                             data-testid="prep-pyramid-brick"
                             className={cell === '?'
                                 ? 'w-16 h-12 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 flex items-center justify-center font-rubik text-3xl font-black'
                                 : 'w-16 h-12 rounded-lg border-2 border-amber-400 bg-amber-50 text-slate-800 flex items-center justify-center font-rubik text-2xl font-bold'}
                         >
-                            {cell}
+                            {cell === '?' ? <><span aria-hidden="true">?</span><span className="sr-only" dir="rtl">סימן שאלה</span></> : cell}
                         </div>
                     ))}
                 </div>

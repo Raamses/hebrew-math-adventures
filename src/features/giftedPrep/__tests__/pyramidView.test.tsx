@@ -12,12 +12,29 @@ describe('number pyramid rendering', () => {
         render(<ItemStem stem={item.stem} niqqud />);
         const box = screen.getByTestId('prep-pyramid');
         expect(box.getAttribute('dir')).toBe('ltr');
-        const rows = [...box.children].map(r => [...r.children].map(b => b.textContent));
+        // visible text only: the asked brick's sr-only label is not part of what is drawn
+        const shown = (b: Element) => (b.querySelector('[aria-hidden="true"]') ?? b).textContent;
+        const rows = [...box.children].map(r => [...r.children].map(shown));
         expect(rows).toEqual(item.stem.pyramid!.map(r => [...r]));
         expect(rows.map(r => r.length)).toEqual([1, 2, 3]);
-        // the empty bricks and the asked one are named for screen readers
+        // the empty bricks are named for screen readers
         expect(screen.getAllByLabelText('ריק')).toHaveLength(2);
-        expect(screen.getByLabelText('סימן שאלה')).toBeTruthy();
+    });
+
+    it('the asked brick hides the drawn "?" and reads a visually hidden RTL "סימן שאלה" (same as the series row)', () => {
+        const item = pyramidItem(1222, 3);
+        render(<ItemStem stem={item.stem} niqqud />);
+        const asked = screen.getAllByTestId('prep-pyramid-brick').filter(b => b.querySelector('.sr-only'));
+        expect(asked).toHaveLength(1);
+        const brick = asked[0];
+        expect(brick.hasAttribute('aria-label')).toBe(false);
+        expect(brick.className).toContain('border-indigo-500');
+        const mark = brick.querySelector('[aria-hidden="true"]');
+        expect(mark?.textContent).toBe('?');
+        const label = brick.querySelector('.sr-only');
+        expect(label?.textContent).toBe('סימן שאלה');
+        expect(label?.getAttribute('dir')).toBe('rtl');
+        expect(screen.queryByLabelText('סימן שאלה')).toBeNull();
     });
 
     it('the parent view and the repeat guard read the pyramid, not only the shared question text', () => {
