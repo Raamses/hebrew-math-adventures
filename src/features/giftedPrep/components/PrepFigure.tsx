@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { Figure, FigureBoard, FigColor, MarkSide } from '../engine/figures';
 import { label, sortMarks } from '../engine/figures';
@@ -12,10 +12,22 @@ import { cn } from '@/lib/utils';
 const FILL: Readonly<Record<FigColor, string>> = {
     red: '#e11d48', blue: '#2563eb', green: '#16a34a', yellow: '#eab308', purple: '#9333ea',
 };
-/** Darker strokes for `outline` (no fill to carry the colour): each above 3:1 against the slate-50 cell (#f8fafc). */
+/**
+ * Darker strokes for `outline` (no fill to carry the colour): each above 3:1 against the slate-50 cell (#f8fafc).
+ * Yellow stays bright yellow (a dark amber read as brown/orange), so it is drawn over a dark backing ring instead.
+ */
 const OUTLINE_STROKE: Readonly<Record<FigColor, string>> = {
-    red: '#be123c', blue: '#1d4ed8', green: '#15803d', yellow: '#b45309', purple: '#7e22ce',
+    red: '#be123c', blue: '#1d4ed8', green: '#15803d', yellow: '#eab308', purple: '#7e22ce',
 };
+const BACKING = '#1e293b';
+
+interface Paint { readonly stroke?: string; readonly strokeWidth?: number; readonly fill?: string }
+/** The bare shape in 40×40 units, with optional paint overriding its `<g>`. */
+const ShapeEl = ({ fig, vectorEffect, paint }: { readonly fig: Figure; readonly vectorEffect?: 'non-scaling-stroke'; readonly paint?: Paint }) => (
+    fig.shape === 'circle'
+        ? <circle cx={20} cy={20} r={16} vectorEffect={vectorEffect} {...paint} />
+        : <path d={PATH[fig.shape]} vectorEffect={vectorEffect} {...paint} />
+);
 
 /** Dot centres on the physical sides of the 40×40 cell (SVG coordinates ignore dir="rtl", so right stays right). */
 const MARK_AT: Readonly<Record<MarkSide, readonly [number, number]>> = {
@@ -36,6 +48,8 @@ function Glyph({ fig, px }: { readonly fig: Figure; readonly px: number }) {
     const color = FILL[fig.color];
     const paint = outline ? 'none' : fill === 'striped' ? `url(#${patternId})` : color;
     const vectorEffect = outline ? 'non-scaling-stroke' : undefined;
+    // yellow outline: a dark ring under a bright yellow one, so it reads as yellow and still clears 3:1
+    const backed = outline && fig.color === 'yellow';
     return (
         <svg viewBox="0 0 40 40" width={px} height={px} aria-hidden="true" className="shrink-0">
             {fill === 'striped' && (
@@ -47,10 +61,13 @@ function Glyph({ fig, px }: { readonly fig: Figure; readonly px: number }) {
                 </defs>
             )}
             <g transform={figureTransform(fig)} fill={paint} stroke={outline ? OUTLINE_STROKE[fig.color] : '#1e293b'}
-                strokeWidth={outline ? 3.5 : 1.2} strokeLinejoin="round">
-                {fig.shape === 'circle'
-                    ? <circle cx={20} cy={20} r={16} vectorEffect={vectorEffect} />
-                    : <path d={PATH[fig.shape]} vectorEffect={vectorEffect} />}
+                strokeWidth={backed ? 3 : outline ? 3.5 : 1.2} strokeLinejoin="round">
+                {backed ? (
+                    <>
+                        <ShapeEl fig={fig} vectorEffect={vectorEffect} paint={{ stroke: BACKING, strokeWidth: 5.2, fill: 'none' }} />
+                        <ShapeEl fig={fig} vectorEffect={vectorEffect} paint={{ stroke: OUTLINE_STROKE.yellow, strokeWidth: 3, fill: 'none' }} />
+                    </>
+                ) : <ShapeEl fig={fig} vectorEffect={vectorEffect} />}
             </g>
             {sortMarks(fig.marks).map(side => (
                 <circle key={side} data-mark={side} cx={MARK_AT[side][0]} cy={MARK_AT[side][1]} r={3}
@@ -71,9 +88,10 @@ export function PrepFigure({ fig, px = 40, className }: { readonly fig: Figure; 
 }
 
 /** The asked cell is named like a figure (role="img"), "סימן שאלה" as in the pyramid/series; the drawn "?" is hidden. */
-const Cell = ({ fig }: { readonly fig: Figure | null }) => (
-    <div className="min-w-[56px] min-h-[56px] rounded-xl bg-slate-50 flex items-center justify-center">
-        {fig ? <PrepFigure fig={fig} /> : (
+const Cell = ({ fig, compact = false }: { readonly fig: Figure | null; readonly compact?: boolean }) => (
+    <div className={cn('rounded-xl bg-slate-50 flex items-center justify-center',
+        compact ? 'min-w-[44px] min-h-[44px] sm:min-w-[56px] sm:min-h-[56px]' : 'min-w-[56px] min-h-[56px]')}>
+        {fig ? <PrepFigure fig={fig} px={compact ? 32 : 40} /> : (
             <span role="img" aria-label="סימן שאלה" className="font-rubik text-3xl font-black text-indigo-600">
                 <span aria-hidden="true">?</span>
             </span>
@@ -107,18 +125,27 @@ function AnalogyRow({ cells }: { readonly cells: readonly (Figure | null)[] }) {
 /**
  * A series row, a 3×3 grid or an analogy. dir="rtl" is pinned on the board itself (ADR 2026-12 §4), not
  * inherited: cell 0 is rightmost, a series reads right to left like the booklet and each matrix row too.
+ * A series row puts a small hidden ← between cells; its compact cells keep 5 cells + 4 arrows on one line at 375 px
+ * (5 × 44 + 4 × 14 + 8 × 2 = 292 px, plus p-2 and the border).
  */
 export function FigureBoardView({ board }: { readonly board: FigureBoard }) {
     if (board.layout === 'analogy') return <AnalogyRow cells={board.cells} />;
+    const row = board.layout === 'row';
     return (
         <div
             dir="rtl"
             data-testid="prep-figures"
             data-layout={board.layout}
-            className={cn('rounded-2xl bg-white border border-slate-200 p-3 gap-2',
-                board.layout === 'grid' ? 'grid grid-cols-3 max-w-[260px] mx-auto' : 'flex flex-wrap justify-center')}
+            className={cn('rounded-2xl bg-white border border-slate-200',
+                row ? 'p-2 sm:p-3 flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5'
+                    : 'p-3 gap-2 grid grid-cols-3 max-w-[260px] mx-auto')}
         >
-            {board.cells.map((cell, i) => <Cell key={i} fig={cell} />)}
+            {board.cells.map((cell, i) => (
+                <Fragment key={i}>
+                    <Cell fig={cell} compact={row} />
+                    {row && i < board.cells.length - 1 && <ArrowLeft size={14} aria-hidden="true" className="shrink-0 text-slate-400" />}
+                </Fragment>
+            ))}
         </div>
     );
 }

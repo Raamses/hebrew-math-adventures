@@ -80,13 +80,13 @@ export function matrixV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
     const up = rng() < 0.5;
     const counts = Array.from({ length: 9 }, (_, i) => (main === 'count' ? (up ? at(i)[1] + 1 : 3 - at(i)[1]) : 1));
     if (main === 'count') says.push(`בכל שורה, מימין לשמאל, יש בכל פעם צורה אחת ${up ? 'יותר' : 'פחות'}`);
-    // marks: one dot added (or removed) per step, the same dot in every row; d1 starts every row the same
+    // marks: one dot added (or removed) per step, the same dot in every row; all rows share the same starting base
     let masks: Grid<number> = Array.from({ length: 9 }, () => 0);
-    const [d1, d2, a, b] = shuffled(rng, MARK_SIDES);
+    const [d1, d2, a] = shuffled(rng, MARK_SIDES);
     const adding = rng() < 0.5;
     if (main === 'marks') {
         const one = pick(rng, [0, bit(a)]);
-        const bases = difficulty === 1 ? [one, one, one] : shuffled(rng, [0, bit(a), bit(b)]);
+        const bases = [one, one, one];
         masks = bases.flatMap(base => {
             const seq = [base, base | bit(d1), base | bit(d1) | bit(d2)];
             return adding ? seq : seq.reverse();

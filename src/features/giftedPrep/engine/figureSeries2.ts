@@ -10,26 +10,24 @@ import { intBetween, pick, shuffled, type Rng } from './prng';
  * Figure series v2 (ADR 2026-12-gifted-prep-stage-b §5; figureSeries.ts stays the Stage-A maker). Every row is 4 shown
  * cells + "?" (null), so it fits 5 cells inside 375 px. Cells are in logical order 0 … 3, then "?"; the row is drawn
  * dir="rtl", so cell 0 is rightmost and "?" leftmost. Rules:
- *  - size cycle (period 3: small, medium, large or the other way, any start); never with marks, because size 3
- *    (SCALE[3] = 1) fills the whole cell and would cover the frame dots;
- *  - fill cycle (period 3, an order of solid / outline / striped);
- *  - colour cycle (period 2 or 3; only paired, at d2 / d3, never alone at d1);
+ *  - size2: small ↔ large alternation (period 2); never with marks, because size 3 (SCALE[3] = 1) fills the whole
+ *    cell and would cover the frame dots;
+ *  - fill2 / color2: two different fills / colours alternating (period 2; colour only paired, never alone at d1);
  *  - rotation of a pointing shape (arrow, triangle, flag): a quarter turn either way, or a half turn (period 2);
  *  - marks: one dot added, or removed, per step, going round the frame clockwise or anticlockwise (4 steps).
- * Size, fill and colour each start at their own random phase, so two cycles never march in lockstep across seeds.
- * d1 = one changing rule (size, fill, rotation or marks), all else constant; d2 = two rules with the same period
- * (3: size / fill / colour; 2: half turn + colour; 4 steps: quarter turn + marks); d3 = two rules with different
- * periods (a turn + fill or size; marks + fill) or three rules (size + fill + colour period 2: the row repeats only
- * after lcm(3, 3, 2) = 6 steps, so copying the figure 3 back fails). 4 shown cells pin every rule: a period-3 cycle
- * shows one full repeat ([0, 1, 2, 0] → 1), a period-2 cycle two ([0, 1, 0, 1] → 0), a turn its fixed step
- * ([0, 90, 180, 270] → 0), and marks all 4 steps from empty to full or back ([0 … 3] → 4).
+ * Every alternation shows two full repeats in the 4 shown cells (A, B, A, B → A), each at its own random phase.
+ * d1 = one changing rule (size2, fill2, rotation or marks), all else constant; d2 = two rules with the same period
+ * (2: size2 / fill2 / color2, or half turn + color2; 4: quarter turn + marks); d3 = exactly two rules with different
+ * periods (quarter turn + fill2, size2 or color2; marks + fill2 or color2), never three at once. 4 shown cells pin
+ * every rule: an alternation ([0, 1, 0, 1] → 0), a turn its fixed step ([0, 90, 180, 270] → 0), and marks all
+ * 4 steps from empty to full or back ([0 … 3] → 4).
  * Options are the balanced 2×2 set of figureGrid2.ts (ADR §5): key / A′ / B′ / A′B′, where A′ breaks attribute A,
  * B′ breaks attribute B and A′B′ both, with the same wrong values (invariants count as rules; at d1, B is one).
  * figureSeriesOracle.ts checks all of this independently over 10,000 seeds per difficulty.
  */
 
 type Turn = 'rot90' | 'rot270' | 'rot180';
-type Rule = 'size' | 'fill' | 'color2' | 'color3' | Turn | 'marks';
+type Rule = 'size2' | 'fill2' | 'color2' | Turn | 'marks';
 type Attr = 'shape' | 'color' | 'fill' | 'size' | 'rot' | 'marks';
 /** A figure as the values the rules act on (marks as a bit mask); a distractor is the key with some fields swapped. */
 interface Spec {
@@ -38,7 +36,7 @@ interface Spec {
 }
 
 const ATTR_OF: Readonly<Record<Rule, Attr>> = {
-    size: 'size', fill: 'fill', color2: 'color', color3: 'color', rot90: 'rot', rot270: 'rot', rot180: 'rot', marks: 'marks',
+    size2: 'size', fill2: 'fill', color2: 'color', rot90: 'rot', rot270: 'rot', rot180: 'rot', marks: 'marks',
 };
 const TURN: Readonly<Record<Turn, { readonly step: number; readonly say: string }>> = {
     rot90: { step: 90, say: 'רבע סיבוב עם כיוון השעון' },
@@ -66,19 +64,20 @@ function chooseRules(rng: Rng, difficulty: Difficulty): readonly Rule[] {
     const turn = pick(rng, ['rot90', 'rot270', 'rot180'] as const);
     const quarter = pick(rng, ['rot90', 'rot270'] as const);
     if (difficulty === 1) {
-        const one = pick(rng, ['size', 'fill', 'turn', 'marks'] as const);
+        const one = pick(rng, ['size2', 'fill2', 'turn', 'marks'] as const);
         return [one === 'turn' ? turn : one];
     }
     if (difficulty === 2) {
         const samePeriod: readonly (readonly Rule[])[] = [
-            ['size', 'fill'], ['size', 'color3'], ['fill', 'color3'], ['rot180', 'color2'], [quarter, 'marks'],
+            ['size2', 'fill2'], ['size2', 'color2'], ['fill2', 'color2'], ['rot180', 'color2'], [quarter, 'marks'],
         ];
         return pick(rng, samePeriod);
     }
-    const mix = pick(rng, ['periods', 'three', 'marks'] as const);
-    if (mix === 'three') return ['size', 'fill', 'color2'];
-    if (mix === 'marks') return ['marks', 'fill'];
-    return [turn, pick(rng, ['fill', 'size'] as const)];
+    // period 4 (quarter turn or marks) against period 2; marks never with size2 (size 3 would cover the dots)
+    const mixed: readonly (readonly Rule[])[] = [
+        [quarter, 'fill2'], [quarter, 'size2'], [quarter, 'color2'], ['marks', 'fill2'], ['marks', 'color2'],
+    ];
+    return pick(rng, mixed);
 }
 
 /** Shown cells before the "?": every rule is pinned by 4 (see the header), and 4 + "?" fits a 375 px row. */
@@ -90,9 +89,9 @@ export function seriesV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
     const turn = (['rot90', 'rot270', 'rot180'] as const).find(has);
     const marking = has('marks');
     const shape = pick(rng, turn ? POINTING : UPRIGHT);
-    const colors = shuffled(rng, COLORS).slice(0, has('color3') ? 3 : has('color2') ? 2 : 1);
-    const fills = has('fill') ? shuffled(rng, FILLS) : [pick(rng, FILLS)];
-    const sizes: readonly Size[] = has('size') ? (rng() < 0.5 ? [1, 2, 3] : [3, 2, 1])
+    const colors = shuffled(rng, COLORS).slice(0, has('color2') ? 2 : 1);
+    const fills = has('fill2') ? shuffled(rng, FILLS).slice(0, 2) : [pick(rng, FILLS)];
+    const sizes: readonly Size[] = has('size2') ? (rng() < 0.5 ? [1, 3] : [3, 1])
         : [pick(rng, SIZES.filter(s => !(marking && s === 3)))];
     // independent phases (a list of one has offset 0), so fill and colour never march in lockstep
     const offSize = intBetween(rng, 0, sizes.length - 1);
@@ -120,9 +119,10 @@ export function seriesV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
         switch (attr) {
             case 'shape': return { shape: pick(rng, (turn ? POINTING : UPRIGHT).filter(x => x !== shape)) };
             case 'color': return { color: pick(rng, (colors.length > 1 ? colors : COLORS).filter(x => x !== keySpec.color)) };
-            case 'fill': return { fill: pick(rng, FILLS.filter(x => x !== keySpec.fill)) };
-            // a marks series only shrinks: size 3 would cover the frame dots
-            case 'size': return { size: pick(rng, SIZES.filter(s => s !== keySpec.size && !(marking && s === 3))) };
+            case 'fill': return { fill: pick(rng, (fills.length > 1 ? fills : FILLS).filter(x => x !== keySpec.fill)) };
+            // size2: the other size; a marks series only shrinks: size 3 would cover the frame dots
+            case 'size': return { size: pick(rng, has('size2') ? sizes.filter(s => s !== keySpec.size)
+                : SIZES.filter(s => s !== keySpec.size && !(marking && s === 3))) };
             // did not turn this step, or turned the wrong way (both the same for a half turn)
             case 'rot': return { rot: pick(rng, [prev.rot, ((keySpec.rot + 180) % 360) as Rotation]) };
             // no dot added or removed this step
@@ -139,10 +139,10 @@ export function seriesV2Puzzle(rng: Rng, difficulty: Difficulty): FigurePuzzle {
     const again = (names: readonly string[]) => `${names.join(', ')}, ושוב מההתחלה`;
     const say = (r: Rule): string => {
         switch (r) {
-            case 'size': return `הגודל חוזר בסדר קבוע: ${again([0, 1, 2].map(i => sizeName(specAt(i).size)))}`;
-            case 'fill': return `המילוי חוזר בסדר קבוע: ${again([0, 1, 2].map(i => FILL_SAY[specAt(i).fill]))}`;
-            // from cell 0, so the order said matches the row (and the colour offset)
-            case 'color2': case 'color3': return `הצבע חוזר בסדר קבוע: ${again(colors.map((_, i) => colorName(specAt(i).color)))}`;
+            // from cell 0, so the order said matches the row (and each phase offset)
+            case 'size2': return `הגודל חוזר בסדר קבוע: ${again([0, 1].map(i => sizeName(specAt(i).size)))}`;
+            case 'fill2': return `המילוי חוזר בסדר קבוע: ${again([0, 1].map(i => FILL_SAY[specAt(i).fill]))}`;
+            case 'color2': return `הצבע חוזר בסדר קבוע: ${again([0, 1].map(i => colorName(specAt(i).color)))}`;
             case 'rot90': case 'rot270': case 'rot180': return `בכל צעד ה${shapeName(shape)} מסתובב ${TURN[r].say}`;
             case 'marks': return `${adding ? 'נוספת' : 'נעלמת'} בכל צעד נקודה אחת, מסביב למסגרת: ${order.map(s => sideName(s)).join(', ')}`;
         }
