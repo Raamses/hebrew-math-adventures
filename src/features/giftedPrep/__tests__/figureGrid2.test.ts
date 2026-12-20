@@ -107,6 +107,7 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
             const fams = families(built);
             fams.forEach(f => seen.add(f));
             const msg = `${built.id} ${changing.join('+')} ${fams.join('+')}`;
+            if (fams.includes('marks')) expect(new Set([0, 3, 6].map(i => attrValue(g[i], 'marks'))).size, `${msg}: rows share one base`).toBe(1);
             if (d === 1) {
                 expect(changing, msg).toHaveLength(1);
                 expect(built.stem.figures!.cells[8], msg).toBeNull();
@@ -159,8 +160,9 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
     it('draws outline, striped (own pattern per glyph) and the marks on their physical sides', () => {
         const base: Figure = { shape: 'square', color: 'blue', size: 2, rot: 0, count: 1 };
         const outline = render(createElement(PrepFigure, { fig: { ...base, color: 'yellow', fill: 'outline' } })).container;
-        expect(outline.querySelector('svg g')?.getAttribute('fill')).toBe('none'); expect(outline.querySelector('svg g')?.getAttribute('stroke')).toBe('#b45309');
-        expect(outline.querySelector('svg g')?.getAttribute('stroke-width')).toBe('3.5'); expect(outline.querySelector('svg path')?.getAttribute('vector-effect')).toBe('non-scaling-stroke');
+        const ring = (p: Element) => ['stroke', 'stroke-width', 'fill', 'vector-effect'].map(a => p.getAttribute(a) ?? '-').join(' '); // yellow: on a dark ring
+        expect([...outline.querySelectorAll('svg g path')].map(ring)).toEqual(['#1e293b 5.2 none non-scaling-stroke', '#eab308 3 none non-scaling-stroke']);
+        expect([...render(createElement(PrepFigure, { fig: { ...base, color: 'red', fill: 'outline' } })).container.querySelectorAll('svg g, svg g path')].map(ring)).toEqual(['#be123c 3.5 none -', '- - - non-scaling-stroke']);
         const striped = render(createElement(PrepFigure, { fig: { ...base, count: 2, fill: 'striped' } })).container;
         const pat = striped.querySelector('pattern')!; expect(pat.getAttribute('width')).toBe('8'); expect(pat.getAttribute('height')).toBe('8');
         expect(pat.querySelectorAll('rect')[1]?.getAttribute('width')).toBe('4');

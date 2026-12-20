@@ -57,23 +57,23 @@ function problems(built: PrepItem): string[] {
 const full = (built: PrepItem): Figure[] => (built.stem.figures?.cells ?? []).map(c => c ?? built.optionFigures![built.answerIndex]);
 const varies = (g: readonly Figure[], a: Attr) => new Set(g.map(f => attrValue(f, a))).size > 1;
 
-const FAMILIES = ['size', 'fill', 'color2', 'color3', 'rot90', 'rot270', 'rot180', 'marks'] as const;
+const FAMILIES = ['size2', 'fill2', 'color2', 'rot90', 'rot270', 'rot180', 'marks'] as const;
 type Family = typeof FAMILIES[number];
 /** The oracle's own rule name that shows each family (not the generator's). */
 const ORACLE_RULE: Readonly<Record<Family, string>> = {
-    size: 'size:Cycle3', fill: 'fill:Cycle3', color2: 'color:Cycle2', color3: 'color:Cycle3',
+    size2: 'size:Cycle2', fill2: 'fill:Cycle2', color2: 'color:Cycle2',
     rot90: 'rot:RotStep90', rot270: 'rot:RotStep270', rot180: 'rot:RotStep180', marks: 'marks:MarksStep',
 };
 /** Steps until the attribute repeats (marks: 4 steps from empty to full, or back). */
-const PERIOD: Readonly<Record<Family, number>> = { size: 3, fill: 3, color2: 2, color3: 3, rot90: 4, rot270: 4, rot180: 2, marks: 4 };
+const PERIOD: Readonly<Record<Family, number>> = { size2: 2, fill2: 2, color2: 2, rot90: 4, rot270: 4, rot180: 2, marks: 4 };
 const families = (built: PrepItem): Family[] => {
     const { active } = evalSeriesV2(built.stem.figures!, built.optionFigures!);
     return FAMILIES.filter(f => active.includes(ORACLE_RULE[f]));
 };
 const WANT: Readonly<Record<Difficulty, readonly string[]>> = {
-    1: ['size', 'fill', 'rot90', 'rot270', 'rot180', 'marks'],
-    2: ['size+fill', 'size+color3', 'fill+color3', 'color2+rot180', 'rot90+marks', 'rot270+marks'],
-    3: ['size+rot90', 'size+rot270', 'size+rot180', 'fill+rot90', 'fill+rot270', 'fill+rot180', 'size+fill+color2', 'fill+marks'],
+    1: ['size2', 'fill2', 'rot90', 'rot270', 'rot180', 'marks'],
+    2: ['size2+fill2', 'size2+color2', 'fill2+color2', 'color2+rot180', 'rot90+marks', 'rot270+marks'],
+    3: ['size2+rot90', 'size2+rot270', 'fill2+rot90', 'fill2+rot270', 'color2+rot90', 'color2+rot270', 'fill2+marks', 'color2+marks'],
 };
 
 describe('figural series v2: 10k-seed oracle sweep', () => {
@@ -114,11 +114,11 @@ describe('figural series v2: 10k-seed oracle sweep', () => {
             // every changing attribute is one of the series families, seen by the oracle
             expect(fams, msg).toHaveLength(changing.length);
             if (d === 1) expect(changing, msg).toHaveLength(1);
-            // d2: two rules with the same period; d3: two rules with different periods, or three rules
+            // d2: two rules with the same period; d3: exactly two rules with different periods (never three at once)
             if (d === 2) expect([changing.length, periods.size], msg).toEqual([2, 1]);
-            // (three rules too: size + fill period 3 with colour period 2, so the row does not repeat every 3 steps)
-            if (d === 3) expect([2, 3].includes(fams.length) && periods.size === 2, msg).toBe(true);
-            if (d === 3 && fams.length === 3) expect(fams, msg).toEqual(['size', 'fill', 'color2']);
+            if (d === 3) expect(changing.length === 2 && periods.size === 2, msg).toBe(true);
+            // marks never with size2: size 3 would cover the frame dots
+            expect(fams.includes('marks') && fams.includes('size2'), msg).toBe(false);
             // every row, marks included (4 steps from empty to full, or back): 4 shown cells and the "?"
             expect(g, msg).toHaveLength(5);
         }
@@ -143,13 +143,15 @@ describe('figural series v2: 10k-seed oracle sweep', () => {
         expect([pinned.completions, pinned.defensible]).toEqual([1, [0]]);
     });
 
-    it('draws the row dir="rtl": cell 0 first in the DOM (rightmost), "?" last (leftmost)', () => {
+    it('draws the row dir="rtl": cell 0 first in the DOM (rightmost), "?" last (leftmost), a hidden ← between cells', () => {
         const board = item(5, 1).stem.figures!;
         render(createElement('div', { dir: 'ltr' }, createElement(FigureBoardView, { board })));
         const row = screen.getByTestId('prep-figures');
         expect(row.getAttribute('dir')).toBe('rtl');
         expect(row.dataset.layout).toBe('row');
-        const names = [...row.children].map(c => c.firstElementChild?.getAttribute('aria-label'));
+        expect(row.className).toContain('flex-nowrap');
+        expect(row.querySelectorAll('svg.lucide-arrow-left[aria-hidden="true"]')).toHaveLength(board.cells.length - 1);
+        const names = [...row.querySelectorAll('[role="img"]')].map(c => c.getAttribute('aria-label'));
         expect(names).toEqual(board.cells.map(c => (c ? label(c) : 'סימן שאלה')));
         expect(names[0]).toBe(label(board.cells[0]!));
         expect(names[names.length - 1]).toBe('סימן שאלה');
