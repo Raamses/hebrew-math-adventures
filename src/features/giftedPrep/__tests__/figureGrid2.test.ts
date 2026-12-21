@@ -174,7 +174,11 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
         expect(solid.querySelectorAll('[data-mark]')).toHaveLength(0);
         const marked = render(createElement(PrepFigure, { fig: { ...base, marks: ['left', 'top'] } })).container;
         const dots = [...marked.querySelectorAll('circle[data-mark]')];
+        expect(marked.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 40 40');
+        expect(marked.querySelector('svg')?.getAttribute('class')).toContain('overflow-visible');
+        expect(marked.querySelector('svg > g')?.getAttribute('transform'), 'marks never resize the shape').toBe(solid.querySelector('svg > g')?.getAttribute('transform'));
         expect(dots.map(d => d.getAttribute('data-mark'))).toEqual(['top', 'left']);
+        expect(dots.map(d => d.getAttribute('r'))).toEqual(['4.2', '4.2']);
         const at = (side: string) => dots.find(d => d.getAttribute('data-mark') === side)!;
         expect(Number(at('top').getAttribute('cy'))).toBeLessThan(10);
         expect(Number(at('left').getAttribute('cx'))).toBeLessThan(10);
@@ -190,10 +194,7 @@ describe('figural matrices v2: 10k-seed oracle sweep', () => {
         expect(gone?.explanation).toMatch(/נעלמת/); expect(gone?.explanation).not.toMatch(/יורדת/);
         for (const family of ['odd', 'analogy'] as const) {
             const other = figuralItem(7, 3, family);
-            expect(other.id).toBe(`figural-${family}:3:7`);
-            expect(other.skill).toBe(`figure-${family}`);
-            expect(other.section).toBe('figural');
-            expect(other.options[other.answerIndex]).toBe(label(other.optionFigures![other.answerIndex]));
+            expect([other.id, other.skill, other.section, other.options[other.answerIndex]]).toEqual([`figural-${family}:3:7`, `figure-${family}`, 'figural', label(other.optionFigures![other.answerIndex])]);
         }
     });
 });
