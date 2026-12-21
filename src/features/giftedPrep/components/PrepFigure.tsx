@@ -31,8 +31,8 @@ const ShapeEl = ({ fig, vectorEffect, paint }: { readonly fig: Figure; readonly 
 
 /**
  * Dot centres on the physical sides of the 40×40 cell (SVG coordinates ignore dir="rtl", so right stays right).
- * The glyph's -5..45 (50×50) viewBox leaves room around the cell: r 4.8 + half of the 1.1 ring = 5.35, and
- * 0.4 ± 5.35 (or 39.6 ± 5.35) stays inside -5..45, so a dot never clips and the shape itself is never shrunk.
+ * The viewBox stays 0 0 40 40 (100% Stage-A/B shape scale) with overflow-visible: r 4.2 + half the 1.1 ring
+ * reaches ~4.35 units (3.5-4.35 px) past the frame into the cell's 6-8 px padding, 2.27 units clear of size=2 tips.
  */
 const MARK_AT: Readonly<Record<MarkSide, readonly [number, number]>> = {
     top: [20, 0.4], right: [39.6, 20], bottom: [20, 39.6], left: [0.4, 20],
@@ -43,9 +43,9 @@ const MARK_AT: Readonly<Record<MarkSide, readonly [number, number]>> = {
  * screen pixels (`vectorEffect` sits on the shape itself, since it is not inherited from the `<g>`), so a small or
  * a 3-copy figure keeps a readable ring instead of shrinking with SCALE. `striped` = wide diagonal stripes in its
  * colour (a pattern per glyph, id from useId so two glyphs never share or clash); marks = dark dots with a white
- * ring on the cell frame, drawn after the shape (outside its transform) so they never turn. Every glyph uses the
- * same -5..45 viewBox, so a shape's scale is identical in 0-dot and marked cells (`size` alone sets it), and the
- * dots sit on the frame, clear of even star/arrow tips.
+ * ring on the cell frame, drawn after the shape (outside its transform) so they never turn. Every glyph keeps the
+ * 0 0 40 40 viewBox, so a shape's scale is identical in 0-dot and marked cells (`size` alone sets it); the dots
+ * overflow the frame (overflow-visible), clear of even star/arrow tips.
  */
 function Glyph({ fig, px }: { readonly fig: Figure; readonly px: number }) {
     const patternId = `prep-stripes-${useId().replace(/[^\w-]/g, '')}`;
@@ -57,7 +57,7 @@ function Glyph({ fig, px }: { readonly fig: Figure; readonly px: number }) {
     // yellow outline: a dark ring under a bright yellow one, so it reads as yellow and still clears 3:1
     const backed = outline && fig.color === 'yellow';
     return (
-        <svg viewBox="-5 -5 50 50" width={px} height={px} aria-hidden="true" className="shrink-0">
+        <svg viewBox="0 0 40 40" width={px} height={px} aria-hidden="true" className="shrink-0 overflow-visible">
             {fill === 'striped' && (
                 <defs>
                     <pattern id={patternId} patternUnits="userSpaceOnUse" width={8} height={8} patternTransform="rotate(45)">
@@ -76,7 +76,7 @@ function Glyph({ fig, px }: { readonly fig: Figure; readonly px: number }) {
                 ) : <ShapeEl fig={fig} vectorEffect={vectorEffect} />}
             </g>
             {sortMarks(fig.marks).map(side => (
-                <circle key={side} data-mark={side} cx={MARK_AT[side][0]} cy={MARK_AT[side][1]} r={4.8}
+                <circle key={side} data-mark={side} cx={MARK_AT[side][0]} cy={MARK_AT[side][1]} r={4.2}
                     fill="#1e293b" stroke="#ffffff" strokeWidth={1.1} />
             ))}
         </svg>
