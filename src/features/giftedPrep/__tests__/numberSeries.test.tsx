@@ -103,7 +103,7 @@ describe('numberSeriesV2Item sweep (ADR §6)', () => {
         }
     });
 
-    it('the math-sequence oracle skips a v2 row (no equation) instead of crashing', () => {
+    it('the math-sequence oracle skips a quant v2 row via its section guard instead of crashing', () => {
         expect(oracle(numberSeriesV2Item(5, 2))).toBeNull();
     });
 

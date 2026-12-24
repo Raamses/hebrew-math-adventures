@@ -67,7 +67,7 @@ export interface PrepStem {
     readonly pyramid?: readonly (readonly string[])[];
     /** Magic triangle, 6 circles: top, left middle, bottom left, bottom middle, bottom right, right middle ('' empty, '?' asked). */
     readonly triangle?: readonly string[];
-    /** Number series: logical order [t0, t1, ..., '?']; rendered RTL with each term LTR-isolated (ADR 2026-12 §4). */
+    /** Number series: logical order [t0, t1, ...] with '?' at the asked term (last for quant v2 rows; may be interior for Stage-A gap items); rendered RTL with each term LTR-isolated (ADR 2026-12 §4). */
     readonly series?: readonly string[];
     /** Shape puzzles: a row, a 3×3 grid or an A:B::C:? analogy of drawn figures, `null` = the "?" cell (components/PrepFigure.tsx). */
     readonly figures?: FigureBoard;

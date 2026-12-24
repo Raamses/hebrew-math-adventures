@@ -72,8 +72,9 @@ export function oracle(item: PrepItem): number[] | null {
             return oddOnes(ns).map(n => ns.indexOf(n));
         }
         case 'math-sequence': {
-            if (!item.stem.equation) return null;
-            const a = sequenceAnswer(item.stem.equation);
+            const line = item.stem.equation ?? (item.section !== 'quant' && item.stem.series ? item.stem.series.join(', ') : null);
+            if (!line) return null;
+            const a = sequenceAnswer(line);
             return opts.flatMap((o, i) => (Number(o) === a ? [i] : []));
         }
         default: break;
