@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { createElement } from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
+import { ItemStem } from '../components/ItemStem';
 import { MAKERS, mathItem } from '../engine/arithmetic';
 import { balanceItem, compareItem } from '../engine/mathCompare';
 import { doubleHalfItem, placeValueItem } from '../engine/mathNumberSense';
@@ -69,6 +72,22 @@ describe('wider math pool: 10k-seed sweep per template and difficulty', () => {
             'math-parity', 'math-picture', 'math-place-value', 'math-position', 'math-pyramid', 'math-scales',
             'math-sequence', 'math-sum-difference', 'math-triangle', 'math-word',
         ]);
+    });
+
+    it('Stage-A sequence renders as the RTL series row, not an LTR equation', () => {
+        for (const d of DIFFS) {
+            const item = sequenceItem(7, d);
+            const series = item.stem.series ?? [];
+            expect(item.stem.equation).toBeUndefined();
+            expect(series.filter(t => t === '?')).toHaveLength(1);
+            render(createElement(ItemStem, { stem: item.stem, niqqud: false }));
+            const row = screen.getByTestId('prep-series');
+            expect(row.getAttribute('dir')).toBe('rtl');
+            const chips = Array.from(row.children);
+            expect(chips).toHaveLength(series.length);
+            chips.forEach((c, i) => { if (series[i] !== '?') expect(c.textContent).toBe(series[i]); });
+            cleanup();
+        }
     });
 
     it('two-step word problems only at difficulty 3', () => {

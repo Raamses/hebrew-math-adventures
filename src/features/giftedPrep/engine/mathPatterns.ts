@@ -44,7 +44,7 @@ export function sequenceItem(seed: number, difficulty: Difficulty): PrepItem {
         const gap = rule.kind === 'step' && rng() < 0.35 ? intBetween(rng, 1, shown - 2) : -1;
         const at = gap >= 0 ? gap : shown;
         const answer = terms[at];
-        const line = terms.slice(0, gap >= 0 ? shown : shown + 1).map((t, i) => (i === at ? '?' : String(t))).join(', ');
+        const series = terms.slice(0, gap >= 0 ? shown : shown + 1).map((t, i) => (i === at ? '?' : String(t)));
         const d = diffAt(rule, at - 1);
         // repeated the previous step instead of alternating / growing; went the wrong way; skipped a step
         const slips = gap >= 0 ? [] : rule.kind === 'step' ? [answer + d, answer - 2 * d] : [terms[at - 1] + diffAt(rule, at - 2), answer + 1];
@@ -55,7 +55,7 @@ export function sequenceItem(seed: number, difficulty: Difficulty): PrepItem {
                 : `כל צעד גדול באחד מהצעד שלפניו: עכשיו מוסיפים ${d}.`;
         return numericItem(rng, seed, difficulty, {
             kind: 'math-sequence', skill: 'number-pattern',
-            stem: { ...fillPair(stemPair(gap >= 0 ? 'sequenceGap' : 'sequenceNext')), equation: line },
+            stem: { ...fillPair(stemPair(gap >= 0 ? 'sequenceGap' : 'sequenceNext')), series },
             answer, slips, explanation: `${rest} לכן המספר ${gap >= 0 ? 'החסר' : 'הבא'} הוא ${answer}.`,
         });
     }
