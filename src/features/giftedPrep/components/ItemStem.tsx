@@ -64,7 +64,7 @@ function TriangleView({ cells }: { readonly cells: readonly string[] }) {
 
 /**
  * Number series as a row of chips read right to left (ADR 2026-12-gifted-prep-stage-b §4): dir="rtl" is pinned on
- * the row, so t0 sits rightmost and '?' leftmost, while each term is its own LTR isolate so 125 never reads 521.
+ * the row, so t0 sits rightmost and '?' sits at the asked term (leftmost/last for quant v2 rows, interior for Stage-A gap items), while each term is its own LTR isolate so 125 never reads 521.
  * Chips are min-w-[34px] below sm and sm:min-w-[44px] from sm up; flex-wrap breaks a long row onto a second line,
  * so it wraps cleanly with no horizontal overflow at 375px.
  */

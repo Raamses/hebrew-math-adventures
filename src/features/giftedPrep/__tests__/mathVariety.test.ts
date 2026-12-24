@@ -26,10 +26,10 @@ function problems(item: PrepItem): string[] {
     say(item.options.length === 4 && new Set(item.options).size === 4, `options ${item.options}`);
     const right = oracle(item);
     say(right !== null && right.length === 1 && right[0] === item.answerIndex,
-        `defensible ${JSON.stringify(right)} vs key ${item.answerIndex}: ${item.stem.text} ${item.stem.equation ?? ''} [${item.options}]`);
+        `defensible ${JSON.stringify(right)} vs key ${item.answerIndex}: ${item.stem.text} ${item.stem.equation ?? ''} ${(item.stem.series ?? []).join(', ')} [${item.options}]`);
     const nums = (s?: string) => (s?.match(/\d+/g) ?? []).map(Number);
     say(item.options.flatMap(o => nums(o)).every(n => n <= 110), 'option number over 110');
-    say(nums(item.stem.equation).every(n => n <= 100), 'equation number over 100');
+    say(nums([item.stem.equation, ...(item.stem.series ?? [])].join(' ')).every(n => n <= 100), 'equation number over 100');
     const key = item.options[item.answerIndex];
     say(!/^\d+$/.test(key) || (Number(key) >= 0 && Number(key) <= 100), `answer ${key} out of 0–100`);
     say(!/\{\{|\}\}/.test(item.stem.text ?? ''), 'leftover placeholder');
@@ -88,6 +88,19 @@ describe('wider math pool: 10k-seed sweep per template and difficulty', () => {
             chips.forEach((c, i) => { if (series[i] !== '?') expect(c.textContent).toBe(series[i]); });
             cleanup();
         }
+    });
+
+    it('Stage-A gap item renders an interior "?" chip with the screen-reader label', () => {
+        const interior = (s: readonly string[]) => s.indexOf('?') > 0 && s.indexOf('?') < s.length - 1;
+        const gapItem = Array.from({ length: 200 }, (_, s) => sequenceItem(s + 1, 1)).find(it => interior(it.stem.series ?? []));
+        expect(gapItem).toBeDefined();
+        const stem = gapItem?.stem ?? {};
+        const gapIdx = (stem.series ?? []).indexOf('?');
+        render(createElement(ItemStem, { stem, niqqud: false }));
+        const chip = Array.from(screen.getByTestId('prep-series').children)[gapIdx];
+        expect(chip.querySelector('[aria-hidden="true"]')?.textContent).toBe('?');
+        expect(chip.querySelector('.sr-only')?.textContent).toBe('סימן שאלה');
+        cleanup();
     });
 
     it('two-step word problems only at difficulty 3', () => {
