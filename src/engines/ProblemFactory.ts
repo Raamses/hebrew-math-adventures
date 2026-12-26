@@ -53,6 +53,28 @@ export interface IProblemFactory {
 }
 
 export class ArithmeticFactory implements IProblemFactory {
+    /** Plain addition with num1 + num2 <= max (floor of 2 so both operands are >= 1). */
+    private static simpleSumPair(maxLimit: number): [number, number] {
+        const cap = Math.max(2, maxLimit);
+        const num1 = RandomUtils.intInclusive(1, cap - 1);
+        const num2 = RandomUtils.intInclusive(1, cap - num1);
+        return [num1, num2];
+    }
+
+    /**
+     * Guaranteed ones-column carry with num1 + num2 <= max (requires max >= 10).
+     * 1 <= o1, o2 <= 9 and 10 <= o1 + o2 <= min(18, max); tens fill what's left.
+     */
+    private static onesCarryPair(maxLimit: number): [number, number] {
+        const sumOnes = RandomUtils.intInclusive(10, Math.min(18, maxLimit));
+        const o1 = RandomUtils.intInclusive(sumOnes - 9, 9);
+        const o2 = sumOnes - o1;
+        const maxTens = Math.floor((maxLimit - sumOnes) / 10);
+        const t1 = RandomUtils.intInclusive(0, maxTens);
+        const t2 = RandomUtils.intInclusive(0, maxTens - t1);
+        return [t1 * 10 + o1, t2 * 10 + o2];
+    }
+
     generate(level: number, type: string, config?: ArithmeticConfig): ArithmeticProblem {
         let num1 = 0, num2 = 0, answer = 0;
         let operator: '+' | '-' | '*' | '/' = '+';
@@ -71,26 +93,50 @@ export class ArithmeticFactory implements IProblemFactory {
                     num2 = RandomUtils.intInRange(1, max - num1 + 1);
                 } else if (level === 3) {
                     const max = maxLimit || 20;
-                    num1 = RandomUtils.intInRange(1, 11);
+                    // num1 <= max - 1 so num2 >= 1 still fits (10 + 1 used to escape max: 10)
+                    num1 = RandomUtils.intInRange(1, Math.max(2, Math.min(11, max)));
                     num2 = RandomUtils.intInRange(1, max - num1 + 1);
                 } else {
                     const max = maxLimit || 100;
-                    num1 = RandomUtils.intInRange(10, max);
+                    num1 = RandomUtils.intInRange(max > 10 ? 10 : 1, max);
                     num2 = RandomUtils.intInRange(1, max - num1 + 1); // Ensure num2 >= 1
                 }
                 break;
 
-            case ProblemTypes.ARITHMETIC_CARRY:
+            case ProblemTypes.ARITHMETIC_CARRY: {
                 operator = '+';
                 subType = 'carry';
-                // Generates two numbers that guarantee a carry operation (sum of mod 100 >= 100 is... questionable heuristic but preserving logic)
-                // Original logic: while ((num1 % 100) + (num2 % 100) < 100);
-                do {
-                    const range = maxLimit || 500;
-                    num1 = RandomUtils.intInRange(100, range + 100);
-                    num2 = RandomUtils.intInRange(100, range + 100);
-                } while ((num1 % 100) + (num2 % 100) < 100);
+                if (maxLimit !== undefined && maxLimit < 200) {
+                    // P0: the 3-digit loop below can never satisfy a small max
+                    // (it hung the tab on n1_9/n1_10/n2_9/n2_10). Build the pair
+                    // directly instead — no rejection loop.
+                    [num1, num2] = maxLimit < 10
+                        ? ArithmeticFactory.simpleSumPair(maxLimit)
+                        : ArithmeticFactory.onesCarryPair(maxLimit);
+                    break;
+                }
+                // 3-digit carry: (num1 % 100) + (num2 % 100) >= 100.
+                // Bounded by maxLimit when given; capped at 50 tries.
+                const hi = maxLimit !== undefined ? maxLimit - 100 : 599;
+                let found = false;
+                for (let i = 0; i < 50 && hi >= 100; i++) {
+                    num1 = RandomUtils.intInclusive(100, hi);
+                    num2 = RandomUtils.intInclusive(100, maxLimit !== undefined ? Math.max(100, maxLimit - num1) : 599);
+                    if ((num1 % 100) + (num2 % 100) >= 100 && (maxLimit === undefined || num1 + num2 <= maxLimit)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    if (maxLimit === undefined || maxLimit >= 322) {
+                        num1 = 155;
+                        num2 = 167;
+                    } else {
+                        [num1, num2] = ArithmeticFactory.onesCarryPair(maxLimit);
+                    }
+                }
                 break;
+            }
 
             case ProblemTypes.SUBTRACTION_SIMPLE:
                 operator = '-';
@@ -109,9 +155,13 @@ export class ArithmeticFactory implements IProblemFactory {
             case ProblemTypes.SUBTRACTION_BORROW: {
                 operator = '-';
                 subType = 'borrow';
+                // digit1 must leave room for a larger digit2 (0-9); capped at 50 tries
+                let tries = 0;
                 do {
                     num1 = RandomUtils.intInRange(100, 900);
-                } while (num1 % 10 === 9); // digit1 must leave room for a larger digit2 (0-9)
+                    tries++;
+                } while (num1 % 10 === 9 && tries < 50);
+                if (num1 % 10 === 9) num1 = 242;
                 const digit1 = num1 % 10;
                 // Force digit2 > digit1 for borrowing
                 const digit2 = RandomUtils.intInRange(digit1 + 1, 10);
@@ -150,11 +200,15 @@ export class ArithmeticFactory implements IProblemFactory {
             }
 
             default:
-                // Fallback: generate valid addition instead of degenerate 0+0
+                // Fallback: generate valid addition instead of degenerate 0+0 (respect maxLimit when given)
                 operator = '+';
                 subType = 'simple';
-                num1 = RandomUtils.intInRange(1, 10);
-                num2 = RandomUtils.intInRange(1, 10);
+                if (maxLimit !== undefined && maxLimit < 20) {
+                    [num1, num2] = ArithmeticFactory.simpleSumPair(maxLimit);
+                } else {
+                    num1 = RandomUtils.intInRange(1, 10);
+                    num2 = RandomUtils.intInRange(1, 10);
+                }
                 break;
         }
 
