@@ -21,7 +21,7 @@ export class MathModule implements IGameModule {
         const level = params?.difficulty || profile.estimatedLevel || 1;
 
         // 2. Determine Problem Type (Manual Override -> Adaptive Selection)
-        const initialType = params?.type || this.pickProblemType(level);
+        const initialType = params?.type || this.pickProblemType(level, undefined, params?.max);
 
         // 3. Apply AI Director Tuning (Adaptive Logic)
         const effectiveConfig = Director.tuneConfig(params || {}, profile);
@@ -98,7 +98,10 @@ export class MathModule implements IGameModule {
     // BUBBLE_SUPPORTED_TYPES now imported from worldConfig
     static readonly BUBBLE_SUPPORTED_TYPES: ReadonlySet<string> = BUBBLE_SUPPORTED_TYPES;
 
-    private pickProblemType(level: number, supportedTypes?: ReadonlySet<string>): string {
+    /** Types that always produce 3-digit operands — never offered to small-max nodes. */
+    private static readonly THREE_DIGIT_TYPES: ReadonlySet<string> = new Set(['addition_carry', 'sub_borrow', 'sub_zero']);
+
+    private pickProblemType(level: number, supportedTypes?: ReadonlySet<string>, maxLimit?: number): string {
         // Start with base types available at Level 0/1
         const availableTypes: string[] = ['addition_simple'];
 
@@ -115,7 +118,13 @@ export class MathModule implements IGameModule {
             ? availableTypes.filter(t => supportedTypes.has(t))
             : availableTypes;
 
-        const pool = filtered.length > 0 ? filtered : availableTypes;
+        const basePool = filtered.length > 0 ? filtered : availableTypes;
+
+        // max: 10/20 nodes (ages 6-7) must never get 3-digit problems
+        const sized = maxLimit !== undefined && maxLimit < 100
+            ? basePool.filter(t => !MathModule.THREE_DIGIT_TYPES.has(t))
+            : basePool;
+        const pool = sized.length > 0 ? sized : ['addition_simple'];
         return pool[Math.floor(Math.random() * pool.length)];
     }
 }

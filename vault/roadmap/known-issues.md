@@ -1,7 +1,7 @@
 ---
 type: roadmap
 project: hebrew-math-adventures
-updated: 2026-08-24
+updated: 2026-12-27
 tags: [roadmap, issues, known]
 ---
 
@@ -9,6 +9,15 @@ tags: [roadmap, issues, known]
 
 > **Model:** glm-5.2 (direct — Claude OAuth expired, Gemini IneligibleTierError; both delegations failed)
 > **Delegation note:** `ask-claude --escalate` failed (OAuth session expired). `gemini` failed (IneligibleTierError — client no longer supported). Artifact built from direct analysis of git log, test output, build output, and vault files.
+
+## 2026-12-27 — P0 `unit-progression` hang: root cause found, ✅ fixed on `fix/p0-carry-infinite-loop`
+
+- **Symptom:** all 5 nightly E2E failures Dec 22-26 on `n1_10` (`unit-progression`), plus real tab freezes for ages 6-7 on the mixed CHALLENGE nodes `n1_9`, `n1_10`, `n2_9`, `n2_10` (`config: { max: 10 | 20 }`, no fixed `type`).
+- **Root cause 1 — `src/engines/ProblemFactory.ts` `addition_carry` infinite loop:** the rejection loop drew `num1`, `num2` from `100..max+99` and required `(num1 % 100) + (num2 % 100) >= 100`. When `max < 51` both remainders are below 51, so the condition can never hold and the `do…while` spins forever on the main thread. `MathModule.pickProblemType` offered `addition_carry` from level 3 regardless of the node's `max`. `sub_borrow` had the same unbounded-loop shape.
+- **Follow-up (deferred out of this P0 PR):** `src/engines/MathModule.ts:76` (`'comparison'` falls through to plain addition because `startsWith('compare')` misses `'comparison'`) is NOT changed here — switching it exposes a pre-existing bug in `src/engines/bubble/strategies/MathStrategy.ts:168-171` (where `FALLBACK_PROBLEM` with `num2 === 1` flips back to `2 + 1 = 3`, breaking anti-repeat tests). Both will be fixed together in a dedicated follow-up PR.
+- **Fix:** for `max < 200`, `addition_carry` builds the pair directly (a guaranteed ones-column carry with `num1 + num2 <= max`, or plain addition when `max < 10`). The 3-digit path is bounded by `max` and capped at 50 tries, with a fallback of `155 + 167`. `sub_borrow` is capped at 50 tries (fallback `242`). `pickProblemType` now receives `params.max` and drops `addition_carry`/`sub_borrow`/`sub_zero` when `max < 100`. Level-3 `addition_simple` no longer gives `10 + 1` on `max: 10`.
+- **Regression test:** `src/engines/__tests__/MathModule.nodeConfigs.test.ts` generates 2,000 problems for every untyped node at 0.8×, 1× and 1.2× max and runs direct `addition_carry` checks at `max` 5/10/12/20/50/500.
+- **Unrelated:** the `unit-progression.spec.ts` `n1_10Selector` ReferenceError (cluster 7 of the 2026-09-10 run) was a separate test-code bug.
 
 ## Active issues
 
