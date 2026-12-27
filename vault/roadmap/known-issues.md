@@ -19,7 +19,7 @@ tags: [roadmap, issues, known]
 - **Regression test:** `src/engines/__tests__/MathModule.nodeConfigs.test.ts` generates 2,000 problems for every untyped node at 0.8×, 1× and 1.2× max and runs direct `addition_carry` checks at `max` 5/10/12/20/50/500.
 - **Unrelated:** the `unit-progression.spec.ts` `n1_10Selector` ReferenceError (cluster 7 of the 2026-09-10 run) was a separate test-code bug.
 
-## 2026-12-27 — W1.3 motion & typography hardening (pending PR #365)
+## 2026-12-27 — W1.3 motion & typography hardening (✅ merged in PR #365, 3fba3ef)
 
 - **Reduced motion:** the app root in `src/App.tsx` is wrapped in Framer Motion `<MotionConfig reducedMotion="user">`, and `src/index.css` has a `@media (prefers-reduced-motion: reduce)` fallback that disables `.animate-ping`, `.animate-pulse`, `.animate-bounce` and `.animate-in` (Tailwind CSS animations that Framer Motion does not control). Exemption: `src/components/sensory/Bubble.tsx` wraps its subtree in `<MotionConfig reducedMotion="never">` (WCAG 2.3.3 essential motion) because the bubble rise `y: "110vh" -> "-20vh"` is the gameplay itself and must not skip straight off-screen under OS reduced-motion.
 - **Bidi/typography tokens:** added the Tailwind v4 `@utility unicode-bidi-isolate` and the `--font-rubik` theme token in `src/index.css`.
@@ -28,8 +28,6 @@ tags: [roadmap, issues, known]
 ## Active issues
 
 - **`addition_carry` sum exceeds the distractor clamp** (⚠️ bug, F2.3): with no `max`, `ProblemFactory.ts` `addition_carry` draws both operands from `100..599`, so the sum can reach `1198` (`599 + 599`). `MathStrategy.ts:390` clamps distractors to `999` (now line ~392), so for answers above `999` the distractor values bunch up at `999` and the correct bubble stands out. **Passing `max: 999` is NOT the fix:** in `ProblemFactory`, `max` is an operand ceiling, not a cap on the sum, so passing it would give level-1 players problems like `412 + 287` and multiplication up to `998 × 998`. **Fix direction:** cap the `addition_carry` default sum at `999` inside the factory, or make the distractor clamp follow the answer.
-
-- **LESSON node dead code** (⚠️ bug): `GameOrchestrator.tsx:85-87` — `effectiveMode` never returns `'LESSON'`; LESSON-type nodes fall through to `'PRACTICE'`. `isLessonOpen` initialized `false`, never set `true`. The entire `if (effectiveMode === 'LESSON')` block (lines 207–216) is unreachable. Identified as B1 blocker in e2e coverage review (`vault/reviews/e2e-coverage-review.md`). **Impact:** lesson-node e2e spec cannot pass; `LessonModal` never renders. **Fix:** set `effectiveMode = 'LESSON'` when `node?.type === 'LESSON'`, wire `isLessonOpen`, render `LessonModal` with `isOpen={true}`.
 
 - **Bubble spawn playability** (⚠️ active concern): 94% node-start → node-complete drop-off, 23% of node starters never answer a question (GA4 data, 2026-08-08). Variant-aware spawn-X clamp landed (ADR 2026-08-bubble-spawn-x-overflow-clamp). Real kid playtesting still needed. See [[domain/bubble-spawn-design]] and [[domain/analytics]].
 
@@ -46,7 +44,7 @@ tags: [roadmap, issues, known]
 
 - **Sound handling incomplete** (🔧 debt): `PracticeMode` migrated to `useSound` ✅. Raw `soundGarden` ternaries remain in `BubbleGameContainer`, `MathInvadersGame`, `MemoryDuelGame`. See ADR 2026-08-centralize-sound.
 
-- **Lesson coverage** (📏 gap): 21 lesson files exist (up from 1). Curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Nodes without dedicated lesson content fall back to PracticeMode.
+- **Lesson coverage** (📏 gap): 20 lesson files exist in `src/lessons/` (plus the `index.ts` registry; up from 1). Curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Nodes without dedicated lesson content fall back to PracticeMode.
 
 - **GA4 custom dimensions untested** (📊 analytics): event params (`profile_id`, `node_id`, `equation`, `response_time_ms`, `age_group`) exist in code but not registered in GA4 Admin or tested as custom dimensions via Data API. See [[domain/analytics]].
 
@@ -68,6 +66,7 @@ tags: [roadmap, issues, known]
 - ~~**Bubble viewport overflow**~~ — ✅ fixed (2026-08-23, ADR 2026-08-bubble-spawn-x-overflow-clamp, variant-aware spawn-X clamp in `worldConfig.ts`). 14 of 18 variant × viewport combinations overflowed; surfaced as ~1-in-3 e2e flake.
 - ~~**Star rewards hardcoded to 3**~~ — ✅ fixed (ADR 2026-08-dynamic-star-tiers, commit `a3e664c`).
 - ~~**WorldMap dead code**~~ — ✅ resolved (world-config consolidation, commit `45304c4`).
+- ~~**LESSON node dead code**~~ — ✅ fixed in `54079a1` (on `main`) and verified live in `src/components/GameOrchestrator.tsx`: `effectiveMode` returns `'LESSON'` when `node?.type === 'LESSON'`, a `useEffect` sets `isLessonOpen` to `true` for node-driven LESSON mode, and the `effectiveMode === 'LESSON'` branch renders `LessonModal` via `getLessonForNode(node?.id)` (unregistered nodes fall back to the default lesson). Covered by `src/components/__tests__/GameOrchestrator.lesson.test.tsx`. The fix landed 2026-08-11, so the `lesson-node-completion` failure in the 2026-09-10 run (cluster 5) is a separate e2e problem, not this dead code.
 
 ## How to log new issues
 Create a dated note in `roadmap/known-issues.md` or link from [[INDEX]]. Keep entries factual with a "status" field.
@@ -80,7 +79,7 @@ Full JSON report: `/tmp/e2e-report.json`. Failure clusters:
 2. **Mode selector entry broken (4 failures)** — `invaders.spec.ts`, `arcade-game-over.spec.ts` (INVADERS), `memory-duel.spec.ts`: `selectPracticeMode` waits for `mode-card-INVADERS/MEMORY` after `setupFreshProfileWithPracticeAccess`, but snapshot shows saga map — the spec never opens the hamburger menu / navigates to the mode-selector page (`selectArcadeMode` does this, `selectPracticeMode` assumes the page is already there). Same root pattern as cluster 1.
 3. **Fusion arcade streak/HUD (7 failures)** — `fusion-arcade.spec.ts`: `fusion-hud` locator or multiplier `×` text never appears → fusion HUD not rendered or testid changed.
 4. **Arcade gameplay regressions (5 failures)** — `spawn-overhaul-smoke` (targets < 7 in 6s), `powerups-frenzy` (super-tier match, combo-break click timeout), `daily-challenge` (completion toast), `arcade-game-over`/`invaders` (mode-card entry — cluster 2).
-5. **Lesson/story nodes (5 failures)** — `lesson-node-completion` (`not.toContain` hit — LESSON dead-code issue still open, see above), `story-scenes` (0 lesson-item/target elements, dialog text mismatch, drag-step click timeout).
+5. **Lesson/story nodes (5 failures)** — `lesson-node-completion` (`not.toContain` hit — NOT the LESSON dead-code issue, which was fixed in `54079a1` on 2026-08-11; root cause not yet triaged), `story-scenes` (0 lesson-item/target elements, dialog text mismatch, drag-step click timeout).
 6. **Parent games (3 failures)** — `parent-games.spec.ts`: Sudoku attribute, EOTD submit disabled, Blitz feedback falsy.
 7. **Test-code bug (1 failure)** — `unit-progression.spec.ts`: `ReferenceError: n1_10Selector is not defined` — spec references an undefined variable.
 8. **Flaky (1)** — `wrong-answer-feedback.spec.ts` passed on retry.

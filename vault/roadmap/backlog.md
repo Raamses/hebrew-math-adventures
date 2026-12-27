@@ -1,7 +1,7 @@
 ---
 type: roadmap
 project: hebrew-math-adventures
-updated: 2026-08-24
+updated: 2026-12-27
 tags: [roadmap, backlog, debt]
 ---
 
@@ -14,12 +14,11 @@ tags: [roadmap, backlog, debt]
 
 - **Sound handling migration (incomplete)**: `PracticeMode.tsx` migrated to `useSound` ✅ (ADR 2026-08-centralize-sound). Raw `soundGarden` ternaries remain in `BubbleGameContainer`, `MathInvadersGame`, `MemoryDuelGame`. **Next step:** migrate these three components to the semantic `useSound` API.
 - **Chunk size warning**: Vite build produces a single 910 kB JS chunk (gzip: 265 kB) — exceeds the 500 kB warning threshold. No `manualChunks` or `chunkSizeWarningLimit` config in `vite.config.ts`. **Next step:** add `build.rollupOptions.output.manualChunks` to split vendor (React, Firebase, Framer Motion) from app code.
-- **LESSON node dead code**: `GameOrchestrator.tsx` `effectiveMode` never returns `'LESSON'` — LESSON-type nodes fall through to PRACTICE. `isLessonOpen` is initialized `false` and never set `true`. Identified as B1 blocker in e2e coverage review. **Next step:** fix `effectiveMode` to return `'LESSON'` for LESSON nodes, wire `isLessonOpen`, render `LessonModal`.
 - **Difficulty rebalancer parked**: removed from main (commit `d1b2f79`). GA4 pipeline needs fix before reactivation. See [[decisions/2026-08-park-difficulty-rebalancer]]. **Next step:** fix GA4 data pipeline, then re-evaluate.
 
 ## Feature gaps
 
-- **Lesson content expansion**: 21 lesson files exist (up from 1 — `lesson1_multiplication`), but curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Content gap remains. **Next step:** audit curriculum for all LESSON-type nodes, create content files for each.
+- **Lesson content expansion**: 20 lesson files exist in `src/lessons/` (up from 1 — `lesson1_multiplication`), but curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Content gap remains. **Next step:** audit curriculum for all LESSON-type nodes, create content files for each.
 - **E2E coverage gaps**: 32 spec files exist. 6 new specs added (badge-unlocks, daily-quests-streaks, dashboard-visualization, fusion-arcade, powerups-frenzy, story-scenes). Still untested: hints system, shop/treasure economy flow, pet screen interactions, profile switching, memory duel, invaders. **Next step:** verify new specs pass against deployed site, then write specs for remaining gaps.
 - **E2E suite failures**: Aug 20 run — 53 passed / 40 failed / 1 skipped / 5 did not run (99 total). Root causes: generic timeout (30 tests), waitForSagaMap (3), GameOrchestrator not found (2), node locked (2), ERR_CONNECTION_REFUSED (1), star tier assertion (1). Fix cards created on workboard. **Next step:** verify fix cards resolved, re-run full suite.
 
@@ -38,6 +37,10 @@ tags: [roadmap, backlog, debt]
 
 ## Resolved (kept for reference)
 
+- ~~**LESSON node dead code**~~ ✅ done (`54079a1`; `GameOrchestrator.tsx` `effectiveMode` returns `'LESSON'`, `LessonModal` renders; see [[known-issues]]).
+- ~~**Wave 1 W1.3 — motion-safe + typography foundation**~~ ✅ merged (PR #365, `3fba3ef`).
+- ~~**Wave 1 W1.4 — logical RTL classes, accessible SagaMap, 44px shop targets**~~ ✅ merged (PR #368, `2c30ce5`).
+- ~~**Wave 1 W1.6 — math bounds, `supportedTypes`, `compar*` routing**~~ ✅ merged (W1.6a PR #367 `d17db6e`, W1.6b PR #370 `3a290ac`, W1.6c PR #371 `694d764`).
 - ~~**Sound handling — PracticeMode migration**~~ ✅ done (ADR 2026-08-centralize-sound).
 - ~~**Consolidate world config**~~ ✅ done (commit `45304c4`, world-config SDLC chain complete).
 - ~~**Dynamic star rewards**~~ ✅ done (ADR 2026-08-dynamic-star-tiers, commit `a3e664c`).
