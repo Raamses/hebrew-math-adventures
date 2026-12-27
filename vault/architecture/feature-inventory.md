@@ -31,9 +31,9 @@ Source: `docs/plans/PRODUCT_OVERVIEW.md` (canonical audit). Status: ✅ works / 
 | Internationalization | ✅ | Hebrew RTL primary + English LTR, i18next |
 
 ## W1.1 — Kind streaks & real coins (2026-12)
-- **Kind streaks:** `PracticeMode` no longer calls `resetStreak` on a wrong answer (per-session combo lives in `usePracticeSession`). `BadgeCollection` reads `useQuest().dailyStreak` (calendar-day streak, never wiped by a mistake) instead of `profile.streak`.
-- **Real coins:** `ProfileContext.addCoins` ignores non-finite / `<= 0` amounts and floors fractions. `PracticeMode` awards 1 coin per correct answer on Standard completion and Time Attack / Survival game-over (daily-challenge bonus coins stay owned by `QuestContext.completeDailyChallenge`).
-- **Daily quests:** `QuestPanel` renders `todayQuests` as a compact checklist (progress + 44px claim button / ✓ when claimed), reusing the `quest.*` i18n keys.
+- **Kind streaks:** `BadgeCollection` reads the calendar `useQuest().dailyStreak` (never wiped by a mistake) instead of `profile.streak`. `PracticeMode` deliberately **retains** `resetStreak()` on a wrong answer: `profile.streak` stays a per-combo consecutive-correct counter that `GameDirector` and `FrenzyOverlay` depend on. Decoupling `PracticeHeader` / `CelebrationTray` from `profile.streak` is deferred to **W1.1b**.
+- **Real coins:** `ProfileContext.addCoins` ignores non-finite / `<= 0` amounts, floors fractions, and uses functional state updaters so several same-tick calls accumulate (no stale `profile.coins` closure). `QuestContext.completeDailyChallenge` routes its reward through `addCoins` (its `updateProfile` call carries only `dailyStamps` / `lastDailyDate`). `PracticeMode` awards 1 coin per correct answer on Standard completion and Time Attack / Survival game-over. The `+N 🪙` display in `SessionSummary` is deferred to **W1.2**.
+- **Daily quests:** `QuestPanel` surfaces `todayQuests` as a compact checklist (progress + 44px claim button / ✓ when claimed), reusing the `quest.*` i18n keys. `QuestContext` clamps stored quest progress at `q.target` in both the debounced flush and the unmount flush.
 
 ## Known gaps / partials to watch
 - **Lessons**: only 1 real lesson exists; other LESSON nodes fall back.

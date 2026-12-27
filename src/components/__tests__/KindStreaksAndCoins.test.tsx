@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, renderHook, act, screen, fireEvent, within } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import type { ReactNode } from 'react';
 import type { DailyQuest } from '../../data/dailyQuests';
+import type { QuestContextType } from '../../context/QuestContext';
 
 interface ProfileOverride {
   profile: {
@@ -16,7 +16,7 @@ interface ProfileOverride {
 
 const mocks = vi.hoisted(() => ({
   profileOverride: null as ProfileOverride | null,
-  questState: {} as Record<string, unknown>,
+  questOverride: null as QuestContextType | null,
   claimQuest: vi.fn(),
 }));
 
@@ -31,15 +31,20 @@ vi.mock('../../context/ProfileContext', async (importOriginal) => {
   };
 });
 
-vi.mock('../../context/QuestContext', () => ({
-  useQuest: () => mocks.questState,
-}));
+vi.mock('../../context/QuestContext', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../context/QuestContext')>();
+  return {
+    ...actual,
+    useQuest: () => mocks.questOverride ?? actual.useQuest(),
+  };
+});
 
 vi.mock('../parent/CelebrationTray', () => ({
   KidCelebrationDelivery: () => null,
 }));
 
 import { ProfileProvider, useProfile } from '../../context/ProfileContext';
+import { QuestProvider, useQuest } from '../../context/QuestContext';
 import { BadgeCollection } from '../badges/BadgeCollection';
 import { QuestPanel } from '../quests/QuestPanel';
 
@@ -53,12 +58,54 @@ const makeQuest = (id: string, target: number): DailyQuest => ({
   icon: '🎯',
 });
 
+// Full, strictly typed QuestContext fixture; tests spread overrides on top of it.
+const baseQuestState = {
+  todayChallenge: {
+    date: '2026-01-01',
+    mode: 'classic',
+    problemType: 'addition_simple',
+    target: 10,
+    reward: 5,
+    titleKey: 'daily.title',
+    descriptionKey: 'daily.desc',
+  },
+  hasCompletedToday: false,
+  dailyStreak: 0,
+  dailyProgress: {
+    dailyStamps: [],
+    totalCoinsEarned: 0,
+    dailyChallengeCorrect: 0,
+    dailyChallengeDate: '',
+  },
+  dailyChallengeCorrect: 0,
+  addDailyChallengeCorrect: vi.fn(),
+  completeDailyChallenge: () => null,
+  stampAlbumProgress: 0,
+  todayQuests: [],
+  questProgress: {},
+  questClaimed: [],
+  recordQuestEvent: vi.fn(),
+  claimQuest: mocks.claimQuest,
+} satisfies QuestContextType;
+
+const Providers = ({ children }: { children: ReactNode }) => (
+  <ProfileProvider>
+    <QuestProvider>{children}</QuestProvider>
+  </ProfileProvider>
+);
+
+const useBoth = () => ({ profileCtx: useProfile(), quest: useQuest() });
+
 describe('W1.1 kind streaks & real coins', () => {
   beforeEach(() => {
     localStorage.clear();
     mocks.profileOverride = null;
-    mocks.questState = {};
+    mocks.questOverride = null;
     mocks.claimQuest.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('ProfileContext.addCoins adds, persists, ignores invalid amounts and floors fractions', async () => {
@@ -86,11 +133,87 @@ describe('W1.1 kind streaks & real coins', () => {
     expect(result.current.profile?.coins).toBe(startCoins + 7);
   });
 
+  it('addCoins accumulates across calls in the same synchronous tick (no stale closure)', async () => {
+    const { result } = renderHook(() => useBoth(), { wrapper: Providers });
+
+    await act(async () => {
+      await result.current.profileCtx.createProfile('תמר', 7, '👧', 'owl');
+    });
+    const startCoins = result.current.profileCtx.profile?.coins ?? 0;
+
+    act(() => {
+      result.current.profileCtx.addCoins(3);
+      result.current.profileCtx.addCoins(4);
+    });
+
+    expect(result.current.profileCtx.profile?.coins).toBe(startCoins + 7);
+    const stored = JSON.parse(localStorage.getItem('hebrew-math-profiles') ?? '[]') as Array<{ coins?: number }>;
+    expect(stored[0].coins).toBe(startCoins + 7);
+  });
+
+  it('practice coins and the daily-challenge reward both persist when awarded in the same tick', async () => {
+    const { result } = renderHook(() => useBoth(), { wrapper: Providers });
+
+    await act(async () => {
+      await result.current.profileCtx.createProfile('תמר', 7, '👧', 'owl');
+    });
+    const startCoins = result.current.profileCtx.profile?.coins ?? 0;
+
+    const captured: { value: ReturnType<QuestContextType['completeDailyChallenge']> } = { value: null };
+    act(() => {
+      result.current.profileCtx.addCoins(5);
+      captured.value = result.current.quest.completeDailyChallenge();
+    });
+
+    expect(captured.value).not.toBeNull();
+    const total = captured.value?.total ?? 0;
+    expect(total).toBeGreaterThan(0);
+    expect(result.current.profileCtx.profile?.coins).toBe(startCoins + 5 + total);
+    // The daily fields still land on the profile alongside the coins
+    expect(result.current.profileCtx.profile?.dailyStamps?.length).toBe(1);
+
+    const stored = JSON.parse(localStorage.getItem('hebrew-math-profiles') ?? '[]') as Array<{ coins?: number }>;
+    expect(stored[0].coins).toBe(startCoins + 5 + total);
+  });
+
+  it('recordQuestEvent + flush clamps stored quest progress at the quest target', async () => {
+    const { result } = renderHook(() => useBoth(), { wrapper: Providers });
+
+    await act(async () => {
+      await result.current.profileCtx.createProfile('תמר', 7, '👧', 'owl');
+    });
+
+    const quest = result.current.quest.todayQuests[0];
+    expect(quest).toBeDefined();
+
+    vi.useFakeTimers();
+
+    act(() => {
+      result.current.quest.recordQuestEvent(quest.metric, quest.target + 100);
+    });
+    act(() => {
+      vi.advanceTimersByTime(2100);
+    });
+    expect(result.current.quest.questProgress[quest.id]).toBe(quest.target);
+
+    // A second batch on top of an already-complete quest must not push it past the target
+    act(() => {
+      result.current.quest.recordQuestEvent(quest.metric, 5);
+    });
+    act(() => {
+      vi.advanceTimersByTime(2100);
+    });
+    for (const q of result.current.quest.todayQuests) {
+      expect(result.current.quest.questProgress[q.id] ?? 0).toBeLessThanOrEqual(q.target);
+    }
+    expect(result.current.quest.questProgress[quest.id]).toBe(quest.target);
+  });
+
   it('BadgeCollection reads the calendar dailyStreak from useQuest, not profile.streak', () => {
     mocks.profileOverride = {
       profile: { streak: 0, unlockedBadges: [], sessionHistory: [] },
     };
-    mocks.questState = { dailyStreak: 3 };
+    mocks.questOverride = { ...baseQuestState, dailyStreak: 3 };
 
     render(<BadgeCollection open={true} onClose={vi.fn()} />);
 
@@ -105,16 +228,10 @@ describe('W1.1 kind streaks & real coins', () => {
     };
     const open = makeQuest('open', 10);
     const done = makeQuest('done', 5);
-    mocks.questState = {
-      todayChallenge: { mode: 'STANDARD', target: 10, reward: 5 },
-      hasCompletedToday: false,
-      dailyStreak: 0,
-      stampAlbumProgress: 0,
-      dailyChallengeCorrect: 0,
+    mocks.questOverride = {
+      ...baseQuestState,
       todayQuests: [open, done],
       questProgress: { open: 4, done: 9 },
-      questClaimed: [],
-      claimQuest: mocks.claimQuest,
     };
 
     render(<QuestPanel onStartChallenge={vi.fn()} />);
@@ -130,12 +247,5 @@ describe('W1.1 kind streaks & real coins', () => {
     fireEvent.click(within(doneRow).getByRole('button'));
     expect(mocks.claimQuest).toHaveBeenCalledTimes(1);
     expect(mocks.claimQuest).toHaveBeenCalledWith(done.id);
-  });
-
-  it('PracticeMode contract: no streak wipe on wrong answers, awards real coins', () => {
-    const source = readFileSync(resolve(process.cwd(), 'src/components/PracticeMode.tsx'), 'utf8');
-    expect(source).not.toContain('resetStreak');
-    expect(source).toContain('addCoins(currentSession.correct)');
-    expect(source).toContain('addCoins(session.correct)');
   });
 });

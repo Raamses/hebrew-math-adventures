@@ -44,7 +44,7 @@ interface PracticeModeProps {
 
 export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit, problemConfig, onComplete, onMemoryMode, onInvadersMode, dailyChallengeMode, dailyChallengeTarget }) => {
     const { t, i18n } = useTranslation();
-    const { profile, incrementStreak, addCoins, updateArcadeBestScore, recordSession } = useProfile();
+    const { profile, incrementStreak, resetStreak, addCoins, updateArcadeBestScore, recordSession } = useProfile();
     const soundManager = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
     const { logEvent } = useAnalytics();
     const { completeDailyChallenge, todayChallenge, addDailyChallengeCorrect, dailyChallengeCorrect } = useQuest();
@@ -313,8 +313,10 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
             const phrase = Array.isArray(phrases) ? phrases[Math.floor(Math.random() * phrases.length)] : "Try again";
 
             encourage(phrase);
+
+            if (resetStreak) resetStreak();
         }
-    }, [profile, problem, isProcessing, session.mode, targetLevel, submitAnswer, submitResult, soundManager, incrementStreak, t, celebrate, encourage]);
+    }, [profile, problem, isProcessing, session.mode, targetLevel, submitAnswer, submitResult, soundManager, incrementStreak, resetStreak, t, celebrate, encourage]);
 
     const handleRestart = () => {
         setIsMenuOpen(false);

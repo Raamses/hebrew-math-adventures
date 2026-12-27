@@ -442,13 +442,28 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
     }, [profile, updateProfile]);
 
+    const activeProfileId = profile?.id;
     const addCoins = useCallback((amount: number) => {
-        if (!profile) return;
+        if (!activeProfileId) return;
         if (!Number.isFinite(amount) || amount <= 0) return;
         const coinsToAdd = Math.floor(amount);
         if (coinsToAdd <= 0) return;
-        updateProfile(profile.id, { coins: (profile.coins || 0) + coinsToAdd });
-    }, [profile, updateProfile]);
+        const targetId = activeProfileId;
+        // Functional updaters: several same-tick calls accumulate instead of
+        // overwriting each other from a stale `profile.coins` closure.
+        setAllProfiles(prev => {
+            const index = prev.findIndex(p => p.id === targetId);
+            if (index === -1) return prev;
+            const next = [...prev];
+            next[index] = { ...next[index], coins: (next[index].coins || 0) + coinsToAdd };
+            return next;
+        });
+        setProfileState(prev =>
+            prev && prev.id === targetId
+                ? { ...prev, coins: (prev.coins || 0) + coinsToAdd }
+                : prev
+        );
+    }, [activeProfileId]);
 
     const spendCoins = useCallback((amount: number): boolean => {
         if (!profile) return false;

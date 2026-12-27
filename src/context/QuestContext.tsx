@@ -8,7 +8,7 @@ import { getWeekStartISO } from '../components/parent/games/parentEconomyEngine'
 import { isDay, israelDay, shiftDay } from '../lib/israelDate';
 import { computeStreak, migrateUtcDayKeys, type DailyProgress } from './dailyProgressDays';
 
-interface QuestContextType {
+export interface QuestContextType {
   todayChallenge: DailyChallenge;
   hasCompletedToday: boolean;
   dailyStreak: number;
@@ -68,7 +68,7 @@ function saveProgress(profileId: string, progress: DailyProgress) {
 }
 
 export const QuestProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { profile, updateProfile, unlockBadge, addGems } = useProfile();
+  const { profile, updateProfile, unlockBadge, addGems, addCoins } = useProfile();
   const todayChallenge = getDailyChallenge();
   const todayStr = todayChallenge.date;
   const baseQuests = useMemo(() => getDailyQuests(), []);
@@ -214,9 +214,10 @@ export const QuestProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setDailyProgress(newProgress);
     saveProgress(profile.id, newProgress);
 
-    // Also update profile coins and daily fields
+    // Coins go through the functional addCoins (never overwritten by a same-tick
+    // update); updateProfile only carries the daily fields.
+    addCoins(total);
     updateProfile(profile.id, {
-      coins: (profile.coins || 0) + total,
       dailyStamps: newStamps,
       lastDailyDate: todayStr,
     });
@@ -230,7 +231,7 @@ export const QuestProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     return { reward: baseReward, bonus, total, newStreak };
-  }, [profile, dailyProgress, todayChallenge, todayStr, updateProfile, unlockBadge]);
+  }, [profile, dailyProgress, todayChallenge, todayStr, updateProfile, addCoins, unlockBadge]);
 
   // --- Quest System ---
   // Use a ref for batching quest events to avoid re-render thrashing on every bubble pop.
@@ -246,13 +247,22 @@ export const QuestProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setDailyProgress(prev => {
       const newQuestProgress = { ...(prev.questProgress || {}) };
       for (const [qid, inc] of Object.entries(batch)) {
-        newQuestProgress[qid] = (newQuestProgress[qid] || 0) + inc;
+        const quest = todayQuests.find(q => q.id === qid);
+        const nextVal = (newQuestProgress[qid] || 0) + inc;
+        newQuestProgress[qid] = quest ? Math.min(quest.target, nextVal) : nextVal;
       }
       const newProgress = { ...prev, questProgress: newQuestProgress, questDate: todayStr };
       saveProgress(profile.id, newProgress);
       return newProgress;
     });
-  }, [profile, todayStr]);
+  }, [profile, todayStr, todayQuests]);
+
+  // Keep a ref of today's quests so the unmount flush can clamp at target
+  // without re-running the cleanup effect whenever the quest list changes.
+  const todayQuestsRef = useRef(todayQuests);
+  useEffect(() => {
+    todayQuestsRef.current = todayQuests;
+  }, [todayQuests]);
 
   // Flush on unmount
   useEffect(() => {
@@ -267,7 +277,9 @@ export const QuestProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const loaded = loadProgress(profile.id);
           const newQuestProgress = { ...(loaded.questProgress || {}) };
           for (const [qid, inc] of Object.entries(batch)) {
-            newQuestProgress[qid] = (newQuestProgress[qid] || 0) + inc;
+            const quest = todayQuestsRef.current.find(q => q.id === qid);
+            const nextVal = (newQuestProgress[qid] || 0) + inc;
+            newQuestProgress[qid] = quest ? Math.min(quest.target, nextVal) : nextVal;
           }
           loaded.questProgress = newQuestProgress;
           loaded.questDate = todayStr;
