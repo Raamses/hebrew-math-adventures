@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import React from 'react'
 
 // --- Mocks (must come before component import) ---
@@ -42,10 +42,16 @@ vi.mock('../../../context/ProfileContext', () => ({
     }),
 }))
 
+const soundSpies = vi.hoisted(() => ({
+    playCorrect: vi.fn(),
+    playWrong: vi.fn(),
+    vibrate: vi.fn(),
+}))
+
 vi.mock('../../../hooks/useSoundManager', () => ({
     useSoundManager: () => ({
-        playCorrect: vi.fn(),
-        playWrong: vi.fn(),
+        playCorrect: soundSpies.playCorrect,
+        playWrong: soundSpies.playWrong,
         playLevelUp: vi.fn(),
         playGameOver: vi.fn(),
         playClick: vi.fn(),
@@ -61,7 +67,7 @@ vi.mock('../../../hooks/useSoundManager', () => ({
         resetMelodyCombo: vi.fn(),
         playMelodyNote: vi.fn(),
         playWrongMelody: vi.fn(),
-        vibrate: vi.fn(),
+        vibrate: soundSpies.vibrate,
     }),
 }))
 
@@ -158,5 +164,42 @@ describe('MemoryDuelGame', () => {
         render(React.createElement(MemoryDuelGame, { level: 1, onExit: onExit }))
         fireEvent.click(screen.getByLabelText('Back'))
         expect(onExit).toHaveBeenCalled()
+    })
+
+    it('matching pair plays correct sound + vibration once (no replay on timer ticks)', () => {
+        render(React.createElement(MemoryDuelGame, { level: 1, onExit: vi.fn() }))
+        const cards = getCardButtons()
+        const pairIds = cards.map(c => c.getAttribute('data-pair-id'))
+        const first = 0
+        const second = pairIds.findIndex((id, i) => i !== first && id === pairIds[first])
+        expect(second).toBeGreaterThan(-1)
+
+        fireEvent.click(cards[first])
+        fireEvent.click(cards[second])
+
+        expect(soundSpies.playCorrect).toHaveBeenCalledTimes(1)
+        expect(soundSpies.vibrate).toHaveBeenCalledWith(50)
+        expect(soundSpies.playWrong).not.toHaveBeenCalled()
+
+        // elapsedTime ticks cause re-renders; they must not replay the sound
+        act(() => { vi.advanceTimersByTime(1000) })
+        expect(soundSpies.playCorrect).toHaveBeenCalledTimes(1)
+        expect(soundSpies.playWrong).not.toHaveBeenCalled()
+    })
+
+    it('mismatching pair plays wrong sound + vibration once', () => {
+        render(React.createElement(MemoryDuelGame, { level: 1, onExit: vi.fn() }))
+        const cards = getCardButtons()
+        const pairIds = cards.map(c => c.getAttribute('data-pair-id'))
+        const first = 0
+        const second = pairIds.findIndex((id, i) => i !== first && id !== pairIds[first])
+        expect(second).toBeGreaterThan(-1)
+
+        fireEvent.click(cards[first])
+        fireEvent.click(cards[second])
+
+        expect(soundSpies.playWrong).toHaveBeenCalledTimes(1)
+        expect(soundSpies.vibrate).toHaveBeenCalledWith([30, 50, 30])
+        expect(soundSpies.playCorrect).not.toHaveBeenCalled()
     })
 })

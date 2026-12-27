@@ -81,22 +81,30 @@ export const MemoryDuelGame: React.FC<MemoryDuelGameProps> = ({
         initGame();
     }, [initGame]);
 
-    // Sound wrapper for card flip
-    const prevMatchedRef = useRef(0);
     const handleFlipCard = useCallback((index: number) => {
         flipCard(index);
-        setTimeout(() => {
-            const newMatched = matchedCount;
-            if (newMatched > prevMatchedRef.current) {
-                soundManager.playCorrect();
-                soundManager.vibrate(50);
-            } else if (wrongPair.length > 0) {
-                soundManager.playWrong();
-                soundManager.vibrate([30, 50, 30]);
-            }
-            prevMatchedRef.current = newMatched;
-        }, 50);
-    }, [flipCard, matchedCount, wrongPair, soundManager]);
+    }, [flipCard]);
+
+    // Audio feedback is driven by state changes (not by a delayed closure over stale state).
+    // useSoundManager returns a new object each render, so depend on its stable callbacks only.
+    const { playCorrect, playWrong, vibrate } = soundManager;
+    const prevMatchedRef = useRef(0);
+
+    useEffect(() => {
+        if (matchedCount > prevMatchedRef.current) {
+            playCorrect();
+            vibrate(50);
+        }
+        // Also syncs to 0 on restart (initGame resets matchedCount) without playing a sound.
+        prevMatchedRef.current = matchedCount;
+    }, [matchedCount, playCorrect, vibrate]);
+
+    useEffect(() => {
+        if (wrongPair.length > 0) {
+            playWrong();
+            vibrate([30, 50, 30]);
+        }
+    }, [wrongPair, playWrong, vibrate]);
 
     const isComplete = status === 'complete';
 
