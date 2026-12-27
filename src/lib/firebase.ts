@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAnalytics, setAnalyticsCollectionEnabled, type Analytics, isSupported } from 'firebase/analytics';
+import type { Analytics } from 'firebase/analytics';
 
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -29,6 +29,7 @@ export function hasAnalyticsConsent(): boolean {
 let app: FirebaseApp | undefined;
 let analytics: Analytics | undefined;
 let analyticsInit: Promise<Analytics | undefined> | undefined;
+let cachedSetCollection: ((analyticsInstance: Analytics, enabled: boolean) => void) | undefined;
 
 const initFirebaseApp = (): FirebaseApp | undefined => {
     if (app) return app;
@@ -52,7 +53,8 @@ const initFirebaseApp = (): FirebaseApp | undefined => {
 /**
  * Lazily initialize GA4 — ONLY after parent consent. `getAnalytics()` starts automatic
  * collection (page_view, first_visit, session_start, user_engagement), so it must never
- * run before opt-in. Concurrent callers share one in-flight init.
+ * run before opt-in. The analytics SDK is loaded via dynamic import so it stays in its
+ * own `vendor-firebase-analytics` chunk off the initial entry path.
  */
 export function getAnalyticsInstance(): Promise<Analytics | undefined> {
     if (!hasAnalyticsConsent()) return Promise.resolve(undefined);
@@ -63,6 +65,8 @@ export function getAnalyticsInstance(): Promise<Analytics | undefined> {
             try {
                 const firebaseApp = initFirebaseApp();
                 if (!firebaseApp) return undefined;
+
+                const { getAnalytics, isSupported, setAnalyticsCollectionEnabled } = await import('firebase/analytics');
 
                 // Analytics is only supported in browser environments
                 const supported = await isSupported();
@@ -76,6 +80,7 @@ export function getAnalyticsInstance(): Promise<Analytics | undefined> {
 
                 const instance = getAnalytics(firebaseApp);
                 setAnalyticsCollectionEnabled(instance, true);
+                cachedSetCollection = setAnalyticsCollectionEnabled;
                 analytics = instance;
                 console.log('Firebase Analytics initialized');
                 return instance;
@@ -95,9 +100,9 @@ export function getAnalyticsInstance(): Promise<Analytics | undefined> {
 
 /** Apply a consent change to GA4 collection (call on every toggle). */
 export function syncAnalyticsCollection(enabled: boolean): void {
-    if (analytics) {
+    if (analytics && cachedSetCollection) {
         try {
-            setAnalyticsCollectionEnabled(analytics, enabled);
+            cachedSetCollection(analytics, enabled);
         } catch (error) {
             console.warn('Failed to update analytics collection state:', error);
         }
@@ -106,9 +111,9 @@ export function syncAnalyticsCollection(enabled: boolean): void {
     if (enabled) void getAnalyticsInstance();
 }
 
-// Backward-compatible readiness promise — never touches GA4 without consent at load
+// Backward-compatible readiness promise — never rejects, never touches GA4 without consent
 const analyticsReady: Promise<Analytics | undefined> = hasAnalyticsConsent()
-    ? getAnalyticsInstance()
+    ? getAnalyticsInstance().catch(() => undefined)
     : Promise.resolve(undefined);
 
 export { app, analytics, analyticsReady };
