@@ -1,6 +1,11 @@
 import { useCallback } from 'react';
 import { logEvent as firebaseLogEvent } from 'firebase/analytics';
-import { analyticsReady } from '@/lib/firebase';
+import {
+    ANALYTICS_CONSENT_KEY,
+    hasAnalyticsConsent,
+    getAnalyticsInstance,
+    syncAnalyticsCollection,
+} from '@/lib/firebase';
 import { logger } from '@/lib/logger';
 import type { Severity } from '@/lib/anomalyDetection';
 
@@ -27,6 +32,18 @@ function safeGetLocalStorage(key: string): string | null {
 
 function safeSetLocalStorage(key: string, value: string): void {
     try { localStorage.setItem(key, value); } catch { /* noop */ }
+}
+
+// ================================================================
+//  Parent Analytics Consent (opt-in only — default OFF)
+// ================================================================
+
+// Re-exported so existing imports from this hook keep working.
+export { ANALYTICS_CONSENT_KEY, hasAnalyticsConsent };
+
+export function setAnalyticsConsent(granted: boolean): void {
+    safeSetLocalStorage(ANALYTICS_CONSENT_KEY, granted ? 'true' : 'false');
+    syncAnalyticsCollection(granted);
 }
 
 /**
@@ -179,8 +196,10 @@ export interface AnalyticsParams {
 
 export const useAnalytics = () => {
     const logEvent = useCallback(async (eventName: AnalyticsEvent | string, params?: AnalyticsParams) => {
-        // Wait for initialization to complete
-        const instance = await analyticsReady;
+        if (!hasAnalyticsConsent()) return;
+
+        // Lazily initialize GA4 (only reachable after parent consent)
+        const instance = await getAnalyticsInstance();
 
         if (!instance) {
             logger.log(`[Analytics Dev Mock] Event: ${eventName}`, params);

@@ -14,6 +14,7 @@ A gamified, mobile-first math learning web application designed for Israeli chil
 *   **Mascot Companions:** Interactive pets (Owl, Bear, Ant, Lion) that react to success/failure.
 *   **Visual Hints:** Animated "Show Me" helpers for complex problems (like borrowing/carrying).
 *   **Parent Dashboard:** Progress tracking and profile management behind a "Parent Gate".
+*   **Privacy:** Usage analytics are off by default and only run after a parent opts in — see [`PRIVACY.md`](./PRIVACY.md).
 
 ## 🛠️ Tech Stack
 *   **Frontend:** React 18 + TypeScript + Vite
