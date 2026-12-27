@@ -21,7 +21,15 @@ export class MathModule implements IGameModule {
         const level = params?.difficulty || profile.estimatedLevel || 1;
 
         // 2. Determine Problem Type (Manual Override -> Adaptive Selection)
-        const initialType = params?.type || this.pickProblemType(level, undefined, params?.max);
+        // W1.6b: honour a caller whitelist (Set or string[]) so bubble/invader/boss
+        // callers never receive compare/series/word problems.
+        const rawSupported: unknown = params?.supportedTypes;
+        const supportedTypes: ReadonlySet<string> | undefined = rawSupported instanceof Set
+            ? (rawSupported as ReadonlySet<string>)
+            : Array.isArray(rawSupported)
+                ? new Set(rawSupported.filter((t): t is string => typeof t === 'string'))
+                : undefined;
+        const initialType = params?.type || this.pickProblemType(level, supportedTypes, params?.max);
 
         // 3. Apply AI Director Tuning (Adaptive Logic)
         const effectiveConfig = Director.tuneConfig(params || {}, profile);

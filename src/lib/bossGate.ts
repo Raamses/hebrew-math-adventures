@@ -42,7 +42,7 @@ export function generateBossGate(
     while (attempts < 5 && !problem) {
       const generated = mathModule.generateProblem(
         { ...profile, estimatedLevel: level },
-        { difficulty: level }
+        { difficulty: level, supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES }
       );
       if (generated.type === 'arithmetic') {
         problem = generated;
