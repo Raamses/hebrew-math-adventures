@@ -553,7 +553,8 @@
     "playAgain": "סיבוב נוסף",
     "exit": "יציאה",
     "practiceComplete": "האימון הושלם!",
-    "levelProgress": "התקדמות לרמה {{level}}"
+    "levelProgress": "התקדמות לרמה {{level}}",
+    "stars": "כוכבים"
   },
   "settings": {
     "tabs": {
@@ -575,6 +576,8 @@
   },
   "game": {
     "progress": "התקדמות",
+    "secondsShort": "{{count}} שנ׳",
+    "fusionMerged": "×{{multiplier}} · {{count}} ממוזגות",
     "questionCount": "שאלה {{current}} מתוך {{total}}",
     "howMuch": "?כמה זה",
     "completePattern": ":השלימו את הסדרה",
