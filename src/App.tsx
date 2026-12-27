@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import './i18n'; // Initialize translations
+import { MotionConfig } from 'framer-motion'
 
 import { ProfileProvider, useProfile } from './context/ProfileContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -203,15 +204,17 @@ const AppContent = () => {
 
 const App = () => {
   return (
-    <ProfileProvider>
-      <ProgressProvider>
-        <QuestProvider>
-          <ThemeProvider>
-            <AppContent />
-          </ThemeProvider>
-        </QuestProvider>
-      </ProgressProvider>
-    </ProfileProvider>
+    <MotionConfig reducedMotion="user">
+      <ProfileProvider>
+        <ProgressProvider>
+          <QuestProvider>
+            <ThemeProvider>
+              <AppContent />
+            </ThemeProvider>
+          </QuestProvider>
+        </ProgressProvider>
+      </ProfileProvider>
+    </MotionConfig>
   );
 }
 

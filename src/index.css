@@ -13,6 +13,7 @@
 
 @theme {
   --font-sans: 'Rubik', sans-serif;
+  --font-rubik: 'Rubik', sans-serif;
   /* Connect Tailwind color names to CSS variables */
   --color-primary: var(--color-primary);
   --color-secondary: var(--color-secondary);
@@ -59,4 +60,17 @@
   }
 
   /* Animations handled by Framer Motion now */
+}
+
+@utility unicode-bidi-isolate {
+  unicode-bidi: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ping,
+  .animate-pulse,
+  .animate-spin,
+  .animate-bounce {
+    animation: none !important;
+  }
 }
