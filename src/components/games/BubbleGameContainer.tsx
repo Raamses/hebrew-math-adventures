@@ -312,7 +312,8 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
         // would both be processed, letting the second validate against a stale/
         // rotated targetValue (breaking score + resetting answer state in zen).
         // While a pop is being processed, drop further pops for a short window.
-        if (answerLockRef.current) return;
+        // W1.5a: pops are also dropped while the game is paused.
+        if (isPaused || answerLockRef.current) return;
         answerLockRef.current = true;
         window.setTimeout(() => { answerLockRef.current = false; }, SESSION_CONFIG.ANSWER_LOCK_MS);
 
@@ -452,7 +453,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
             soundManager.playWrong();
             soundManager.vibrate([30, 50, 30]);
         }
-    }, [enginePop, playFrenzy, playLevelUp, playMilestone, logEvent, profile, updateProfile, handleSessionLeveling, entities, showPowerUpToast, soundManager, recordQuestEvent, gameState.combo, updateBossTarget, behavior, arcadeMode]);
+    }, [enginePop, playFrenzy, playLevelUp, playMilestone, logEvent, profile, updateProfile, handleSessionLeveling, entities, showPowerUpToast, soundManager, recordQuestEvent, gameState.combo, updateBossTarget, behavior, arcadeMode, isPaused]);
 
     // Monitor Game Over / Victory
     useEffect(() => {
@@ -739,6 +740,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         onClick={onPopWrapper}
                         onOffScreen={handleOffScreen}
                         isPopped={e.isPopped}
+                        isPaused={isPaused}
                         variant={e.variant}
                         speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1)}
                         isPowerUp={e.isPowerUp}

@@ -639,6 +639,8 @@ export const useGameEngine = (
     // --- Handlers ---
 
     const handlePop = useCallback((id: string): boolean | undefined | BossDefeatResult => {
+        // W1.5a: no pops while paused (modal overlays are semi-transparent).
+        if (isPausedRef.current) return undefined;
         const target = entitiesRef.current.find(e => e.id === id);
         if (!target || target.isPopped) return undefined;
 
@@ -969,6 +971,8 @@ export const useGameEngine = (
     }, [config, behavior, activatePowerUp, sessionLevelRefForBoss, isFusionMode, spawnFrenzyStar]);
 
     const handleOffScreen = useCallback((id: string) => {
+        // W1.5a: frozen bubbles cannot leave the screen; Bubble re-observes on resume.
+        if (isPausedRef.current) return;
         // Combo Fusion: check if the off-screen bubble was a fusion bubble BEFORE
         // removing it from the list, so we can clear the active flag.
         if (isFusionMode) {

@@ -28,9 +28,11 @@ tags: [roadmap, issues, known]
 ## 2026-12-27 — W1.5a pause & game-over audio
 
 - **Pause freezes the engine:** `useGameEngine(config, behavior, callbacks?, isPaused = false)` takes an optional 4th arg. While paused it cancels the rAF loop and nothing ticks or spawns. On the first frame after a resume it only re-syncs `lastTimerTickRef`, `lastFrameTime` and `lastTargetSeenTime` to the current time, so a pause never docks a phantom Blitz second and never trips the stale-frame spawn-credit reset or the target-drought safety net. A `lastFrameTime` of `0` (engine mounted paused) is left as is, so the initial spawn burst still seeds. Covered by `src/engines/bubble/__tests__/useGameEngine.pause.test.ts`.
-- **Wiring:** `BubbleGame` passes `isMenuOpen || isSettingsOpen` to `BubbleGameContainer` (new `isPaused` prop), which forwards it to `useGameEngine`.
+- **Wiring:** `BubbleGame` passes `isMenuOpen || isSettingsOpen` to `BubbleGameContainer` (new `isPaused` prop), which forwards it to `useGameEngine` **and to every `<Bubble>`**.
+- **Bubbles freeze too (review F1.1):** each `<Bubble>` animates and detects off-screen on its own, outside the engine's rAF loop. With `isPaused` it now drives its rise through `useAnimationControls`: a pause stops the bubble in place, and a resume continues over the remaining duration (no restart of the full fall, no jump). While paused the `IntersectionObserver` is disconnected, so `onOffScreen` cannot fire; a new observer reports the position on resume. Clicks, pointer events and `animate-pulse` are also off while paused.
+- **Pop/off-screen guards:** `handlePop` (returns `undefined`) and `handleOffScreen` in `useGameEngine` do nothing while paused, and `onPopWrapper` in `BubbleGameContainer` drops pops while paused.
 - **Game-over audio:** on a loss, `BubbleGameContainer` now calls `soundManager.playGameOver()` instead of `playWrongSound()`. The unused `playWrong: playWrongSound` alias was removed.
-- **Follow-up:** the `MemoryDuelGame` stale-closure audio fix is tracked as **W1.5b**.
+- **Deferred:** the `MemoryDuelGame` stale-closure audio fix is **W1.5b**. `MathInvadersGame` pause/audio and its two-step exit are **W1.5c**.
 
 ## Active issues
 

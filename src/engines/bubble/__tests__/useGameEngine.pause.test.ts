@@ -7,10 +7,14 @@
  *   - The first frame after resuming only re-anchors timing refs, so the
  *     paused gap never docks a phantom second; ticking resumes 1s later.
  *   - Unmounting cancels the pending rAF.
+ *   - handlePop / handleOffScreen are no-ops while paused; <Bubble isPaused>
+ *     ignores clicks and off-screen reports until resumed (F1.1).
  */
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, render, screen, fireEvent } from '@testing-library/react';
+import { createElement } from 'react';
 import { useGameEngine } from '../useGameEngine';
+import { Bubble } from '../../../components/sensory/Bubble';
 import type { GameConfig, IGameBehavior } from '../types';
 
 const makeBlitzConfig = (): GameConfig => ({
@@ -135,5 +139,60 @@ describe('useGameEngine pause', () => {
 
         expect(cancelSpy).toHaveBeenCalledTimes(1);
         expect(pending.size).toBe(0);
+    });
+
+    it('ignores handlePop and handleOffScreen while paused', () => {
+        const { result } = runThenPause();
+        const before = result.current.entities;
+        expect(before.length).toBeGreaterThan(0);
+        const { id } = before[0];
+        let popResult = false as ReturnType<typeof result.current.handlePop>;
+        act(() => {
+            popResult = result.current.handlePop(id);
+            result.current.handleOffScreen(id);
+        });
+        expect(popResult).toBeUndefined();
+        expect(result.current.entities).toBe(before);
+        expect(result.current.gameState.score).toBe(0);
+    });
+});
+
+/** Connected observers only: a disconnected observer can never report. */
+const activeObservers = new Set<MockIntersectionObserver>();
+const LEFT_TOP = { isIntersecting: false, boundingClientRect: { top: -10 } } as unknown as IntersectionObserverEntry;
+class MockIntersectionObserver implements IntersectionObserver {
+    readonly root = null; readonly rootMargin = '0px'; readonly thresholds: ReadonlyArray<number> = [0];
+    readonly cb: IntersectionObserverCallback;
+    constructor(cb: IntersectionObserverCallback) { this.cb = cb; }
+    observe(): void { activeObservers.add(this); }
+    unobserve(): void {}
+    disconnect(): void { activeObservers.delete(this); }
+    takeRecords(): IntersectionObserverEntry[] { return []; }
+}
+/** Report the bubble as having left through the top of the viewport. */
+const fireAllObservers = (): void => {
+    act(() => { [...activeObservers].forEach(o => o.cb([LEFT_TOP], o)); });
+};
+
+describe('<Bubble isPaused>', () => {
+    beforeEach(() => { activeObservers.clear(); vi.stubGlobal('IntersectionObserver', MockIntersectionObserver); });
+    it('blocks clicks, pointer events and off-screen reports until resumed', () => {
+        const onClick = vi.fn<(id: string, value: number | string, x: number, y: number) => void>();
+        const onOffScreen = vi.fn<(id: string) => void>();
+        const props = { id: 'p1', value: 7, x: 10, delay: 0, onClick, onOffScreen };
+        const { rerender } = render(createElement(Bubble, { ...props, isPaused: true }));
+        const button = screen.getByTestId('bubble-7');
+        expect(button.parentElement?.style.pointerEvents).toBe('none');
+        fireAllObservers();
+        fireEvent.click(button);
+        expect(activeObservers.size).toBe(0);
+        expect(onOffScreen).not.toHaveBeenCalled();
+        expect(onClick).not.toHaveBeenCalled();
+        rerender(createElement(Bubble, { ...props, isPaused: false }));
+        expect(button.parentElement?.style.pointerEvents).toBe('auto');
+        fireAllObservers();
+        expect(onOffScreen).toHaveBeenCalledWith('p1');
+        fireEvent.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });
