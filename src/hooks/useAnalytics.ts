@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import { logEvent as firebaseLogEvent } from 'firebase/analytics';
 import {
     ANALYTICS_CONSENT_KEY,
     hasAnalyticsConsent,
@@ -198,15 +197,16 @@ export const useAnalytics = () => {
     const logEvent = useCallback(async (eventName: AnalyticsEvent | string, params?: AnalyticsParams) => {
         if (!hasAnalyticsConsent()) return;
 
-        // Lazily initialize GA4 (only reachable after parent consent)
-        const instance = await getAnalyticsInstance();
-
-        if (!instance) {
-            logger.log(`[Analytics Dev Mock] Event: ${eventName}`, params);
-            return;
-        }
-
         try {
+            // Lazily initialize GA4 (only reachable after parent consent)
+            const instance = await getAnalyticsInstance();
+
+            if (!instance) {
+                logger.log(`[Analytics Dev Mock] Event: ${eventName}`, params);
+                return;
+            }
+
+            const { logEvent: firebaseLogEvent } = await import('firebase/analytics');
             firebaseLogEvent(instance, eventName, params);
             logger.log(`[Analytics] Logged: ${eventName}`, params);
         } catch (error) {

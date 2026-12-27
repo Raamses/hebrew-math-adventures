@@ -13,7 +13,7 @@ tags: [roadmap, backlog, debt]
 ## Technical debt / refactoring
 
 - **Sound handling migration (incomplete)**: `PracticeMode.tsx` migrated to `useSound` ✅ (ADR 2026-08-centralize-sound). Raw `soundGarden` ternaries remain in `BubbleGameContainer`, `MathInvadersGame`, `MemoryDuelGame`. **Next step:** migrate these three components to the semantic `useSound` API.
-- **Chunk size warning**: Vite build produces a single 910 kB JS chunk (gzip: 265 kB) — exceeds the 500 kB warning threshold. No `manualChunks` or `chunkSizeWarningLimit` config in `vite.config.ts`. **Next step:** add `build.rollupOptions.output.manualChunks` to split vendor (React, Firebase, Framer Motion) from app code.
+- **W1.8b — PrepScreen chunk ≤ 300 kB + on-demand `reading.json`** (follow-up to W1.8, PR #378): W1.8 split vendor chunks (`vendor-react`/`-motion`/`-i18n`/`-icons`/`-firebase`/`-firebase-analytics`), lazy-loaded views and moved `reading.json` into its own `prep-reading` chunk (921.82 kB), but `PrepScreen` is still 326.21 kB. **Owner of:** getting `PrepScreen` ≤ 300 kB and loading `reading.json` asynchronously on demand inside `src/features/giftedPrep/` (only when the reading section opens) instead of with the screen. **Next step:** turn the static `reading.json` import into a cached dynamic `import()` behind a loading state, then re-check `npm run build` chunk sizes.
 - **Difficulty rebalancer parked**: removed from main (commit `d1b2f79`). GA4 pipeline needs fix before reactivation. See [[decisions/2026-08-park-difficulty-rebalancer]]. **Next step:** fix GA4 data pipeline, then re-evaluate.
 
 ## Feature gaps

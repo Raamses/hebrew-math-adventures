@@ -8,11 +8,8 @@ import { ProgressProvider } from './context/ProgressContext'
 import { QuestProvider } from './context/QuestContext'
 import { ProfileSelector } from './components/onboarding/ProfileSelector'
 import { ParentGate } from './components/parent/ParentGate'
-import { ParentDashboard } from './components/parent/ParentDashboard'
 import { SagaMap } from './components/map/SagaMap'
-import { GameOrchestrator } from './components/GameOrchestrator'
 import { MascotGreeting } from './components/mascot/MascotGreeting'
-import { PetScreen } from './components/pet/PetScreen'
 import type { LearningNode } from './types/learningPath'
 import type { ArcadeMode } from './engines/bubble/types'
 
@@ -20,6 +17,22 @@ import { useAnalytics } from './hooks/useAnalytics';
 
 // Gifted-prep section loads on demand (own chunk + content JSON)
 const PrepScreen = lazy(() => import('./features/giftedPrep/components/PrepScreen'));
+
+// Secondary views load on demand to keep the entry chunk small
+const ParentDashboard = lazy(() => import('./components/parent/ParentDashboard').then(m => ({ default: m.ParentDashboard })));
+const PetScreen = lazy(() => import('./components/pet/PetScreen').then(m => ({ default: m.PetScreen })));
+const GameOrchestrator = lazy(() => import('./components/GameOrchestrator').then(m => ({ default: m.GameOrchestrator })));
+
+// Shared Suspense fallback for all lazily loaded views
+const ViewFallback = () => (
+  <div
+    className="min-h-screen bg-slate-50 flex items-center justify-center"
+    aria-busy="true"
+    role="status"
+  >
+    <div className="size-10 rounded-full border-4 border-slate-200 border-t-slate-500 motion-safe:animate-spin" />
+  </div>
+);
 
 const AppContent = () => {
   const { logEvent } = useAnalytics();
@@ -53,6 +66,13 @@ const AppContent = () => {
       setShowGreeting(true);
     }
   }
+
+  // Warm the game chunk while the child is on the map (most likely next view)
+  useEffect(() => {
+    if (effectiveView === 'map') {
+      void import('./components/GameOrchestrator').catch(() => undefined);
+    }
+  }, [effectiveView]);
 
   const handleNodeSelect = (node: LearningNode) => {
     if (!profile) return;
@@ -112,16 +132,24 @@ const AppContent = () => {
   };
 
   if (effectiveView === 'parent') {
-    return <ParentDashboard onExit={handleParentExit} />;
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <ParentDashboard onExit={handleParentExit} />
+      </Suspense>
+    );
   }
 
   if (effectiveView === 'pet') {
-    return <PetScreen onBack={() => setView('map')} />;
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <PetScreen onBack={() => setView('map')} />
+      </Suspense>
+    );
   }
 
   if (effectiveView === 'prep' && profile?.giftedPrepEnabled) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-teal-50" />}>
+      <Suspense fallback={<ViewFallback />}>
         <PrepScreen onExit={() => setView('map')} />
       </Suspense>
     );
@@ -186,14 +214,16 @@ const AppContent = () => {
 
   if (effectiveView === 'game') {
     return (
-      <GameOrchestrator
-        onExit={handleGameExit}
-        targetLevel={effectiveLevel}
-        node={selectedNode}
-        arcadeMode={arcadeMode}
-        dailyChallengeMode={dailyChallengeMode}
-        dailyChallengeTarget={dailyChallengeTarget}
-      />
+      <Suspense fallback={<ViewFallback />}>
+        <GameOrchestrator
+          onExit={handleGameExit}
+          targetLevel={effectiveLevel}
+          node={selectedNode}
+          arcadeMode={arcadeMode}
+          dailyChallengeMode={dailyChallengeMode}
+          dailyChallengeTarget={dailyChallengeTarget}
+        />
+      </Suspense>
     );
   }
 
