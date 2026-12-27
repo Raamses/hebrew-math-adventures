@@ -13,6 +13,7 @@
 
 @theme {
   --font-sans: 'Rubik', sans-serif;
+  /* Backs the explicit `font-rubik` utility class used in prep components. */
   --font-rubik: 'Rubik', sans-serif;
   /* Connect Tailwind color names to CSS variables */
   --color-primary: var(--color-primary);
@@ -69,8 +70,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-ping,
   .animate-pulse,
-  .animate-spin,
-  .animate-bounce {
+  .animate-bounce,
+  .animate-in {
     animation: none !important;
   }
 }

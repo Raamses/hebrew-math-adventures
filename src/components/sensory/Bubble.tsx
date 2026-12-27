@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { UI_CONFIG, bubbleHitAreaCss, bubbleVisualSizeCss } from '../../lib/worldConfig';
 
 // --- Constants & Config ---
@@ -152,6 +152,9 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
     const bubbleStyle = isPowerUp ? POWER_UP_STYLE : isBoss ? BOSS_STYLE : isFusion ? FUSION_STYLE : { ...COMMON_STYLE, ...themeStyle };
 
     return (
+        // WCAG 2.3.3 essential motion: the rise (y: "110vh" -> "-20vh") IS the gameplay. The app root's
+        // reducedMotion="user" would make it skip straight off-screen, so opt this subtree out.
+        <MotionConfig reducedMotion="never">
         <div
             className="absolute flex items-center justify-center select-none"
             style={{
@@ -356,6 +359,7 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
                 )}
             </motion.button>
         </div>
+        </MotionConfig>
     );
 }, (prev, next) => {
     return prev.isPopped === next.isPopped && prev.id === next.id && prev.value === next.value && prev.bossHealth === next.bossHealth && prev.isFusion === next.isFusion && prev.fusionTier === next.fusionTier;
