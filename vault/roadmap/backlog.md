@@ -37,7 +37,8 @@ tags: [roadmap, backlog, debt]
 
 ## Resolved (kept for reference)
 
-- ~~**LESSON node dead code**~~ ✅ done (`54079a1`; `GameOrchestrator.tsx` `effectiveMode` returns `'LESSON'`, `LessonModal` renders; see [[known-issues]]).
+- ~~**LESSON node dead code**~~ ✅ done (`54079a1`; `GameOrchestrator.tsx` `effectiveMode` returns `'LESSON'`, `LessonModal` renders; see [[roadmap/known-issues]]).
+- ~~**Wave 1 W1.1 — real practice coins, daily-streak badges, quest checklist**~~ ✅ merged (PR #369, `4060320`).
 - ~~**Wave 1 W1.3 — motion-safe + typography foundation**~~ ✅ merged (PR #365, `3fba3ef`).
 - ~~**Wave 1 W1.4 — logical RTL classes, accessible SagaMap, 44px shop targets**~~ ✅ merged (PR #368, `2c30ce5`).
 - ~~**Wave 1 W1.6 — math bounds, `supportedTypes`, `compar*` routing**~~ ✅ merged (W1.6a PR #367 `d17db6e`, W1.6b PR #370 `3a290ac`, W1.6c PR #371 `694d764`).

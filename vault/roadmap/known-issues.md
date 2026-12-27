@@ -10,7 +10,7 @@ tags: [roadmap, issues, known]
 > **Model:** glm-5.2 (direct — Claude OAuth expired, Gemini IneligibleTierError; both delegations failed)
 > **Delegation note:** `ask-claude --escalate` failed (OAuth session expired). `gemini` failed (IneligibleTierError — client no longer supported). Artifact built from direct analysis of git log, test output, build output, and vault files.
 
-## 2026-12-27 — P0 `unit-progression` hang: root cause found, ✅ fixed on `fix/p0-carry-infinite-loop`
+## 2026-12-27 — P0 `unit-progression` hang: root cause found, ✅ merged in PR #363 (6c719c6); follow-ups merged in W1.6a/b/c (#367, #370, #371)
 
 - **Symptom:** all 5 nightly E2E failures Dec 22-26 on `n1_10` (`unit-progression`), plus real tab freezes for ages 6-7 on the mixed CHALLENGE nodes `n1_9`, `n1_10`, `n2_9`, `n2_10` (`config: { max: 10 | 20 }`, no fixed `type`).
 - **Root cause 1 — `src/engines/ProblemFactory.ts` `addition_carry` infinite loop:** the rejection loop drew `num1`, `num2` from `100..max+99` and required `(num1 % 100) + (num2 % 100) >= 100`. When `max < 51` both remainders are below 51, so the condition can never hold and the `do…while` spins forever on the main thread. `MathModule.pickProblemType` offered `addition_carry` from level 3 regardless of the node's `max`. `sub_borrow` had the same unbounded-loop shape.
@@ -44,7 +44,7 @@ tags: [roadmap, issues, known]
 
 - **Sound handling incomplete** (🔧 debt): `PracticeMode` migrated to `useSound` ✅. Raw `soundGarden` ternaries remain in `BubbleGameContainer`, `MathInvadersGame`, `MemoryDuelGame`. See ADR 2026-08-centralize-sound.
 
-- **Lesson coverage** (📏 gap): 20 lesson files exist in `src/lessons/` (plus the `index.ts` registry; up from 1). Curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Nodes without dedicated lesson content fall back to PracticeMode.
+- **Lesson coverage** (📏 gap): 20 lesson files exist in `src/lessons/` (plus the `index.ts` registry; up from 1). Curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Nodes without dedicated lesson content fall back to the default lesson (`INTRO_PLACEHOLDER_LESSON` via `getLessonForNode`).
 
 - **GA4 custom dimensions untested** (📊 analytics): event params (`profile_id`, `node_id`, `equation`, `response_time_ms`, `age_group`) exist in code but not registered in GA4 Admin or tested as custom dimensions via Data API. See [[domain/analytics]].
 
