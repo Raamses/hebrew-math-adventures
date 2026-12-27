@@ -49,6 +49,8 @@ interface BubbleGameContainerProps {
     onToggleMute?: () => void;
     onOpenSettings?: () => void;
     onPause?: () => void;
+    /** Freezes the engine loop (timer, spawns) while a pause/settings overlay is open. */
+    isPaused?: boolean;
 }
 
 // Session leveling thresholds now from SESSION_CONFIG in worldConfig
@@ -62,11 +64,12 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     isMuted = false,
     onToggleMute = () => { },
     onOpenSettings = () => { },
-    onPause = () => { }
+    onPause = () => { },
+    isPaused = false
 }) => {
     const { profile, updateProfile, recordSession } = useProfile();
     const soundManager = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
-    const { playFrenzy, playStreak, playLevelUp, playMilestone, playWrong: playWrongSound } = soundManager;
+    const { playFrenzy, playStreak, playLevelUp, playMilestone } = soundManager;
     const { logEvent } = useAnalytics();
     const { recordQuestEvent } = useQuest();
     const { t, i18n } = useTranslation();
@@ -123,7 +126,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
             combo_count_at_spawn: comboAtSpawn,
         });
     }, [logEvent, arcadeMode]);
-    const { entities, gameState, handlePop: enginePop, handleOffScreen, getEffectiveSpeedMultiplier, spawnBoss, bossOnScreen, sessionLevelRefForBoss, updateBossTarget, fusionState, mergeEvents } = useGameEngine(effectiveConfig, behavior, { onPowerUpSpawn });
+    const { entities, gameState, handlePop: enginePop, handleOffScreen, getEffectiveSpeedMultiplier, spawnBoss, bossOnScreen, sessionLevelRefForBoss, updateBossTarget, fusionState, mergeEvents } = useGameEngine(effectiveConfig, behavior, { onPowerUpSpawn }, isPaused);
 
     // --- Boss Bubble State ---
     // BOSS_LEVELS now imported from worldConfig
@@ -309,7 +312,8 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
         // would both be processed, letting the second validate against a stale/
         // rotated targetValue (breaking score + resetting answer state in zen).
         // While a pop is being processed, drop further pops for a short window.
-        if (answerLockRef.current) return;
+        // W1.5a: pops are also dropped while the game is paused.
+        if (isPaused || answerLockRef.current) return;
         answerLockRef.current = true;
         window.setTimeout(() => { answerLockRef.current = false; }, SESSION_CONFIG.ANSWER_LOCK_MS);
 
@@ -449,7 +453,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
             soundManager.playWrong();
             soundManager.vibrate([30, 50, 30]);
         }
-    }, [enginePop, playFrenzy, playLevelUp, playMilestone, playWrongSound, logEvent, profile, updateProfile, handleSessionLeveling, entities, showPowerUpToast, soundManager, recordQuestEvent, gameState.combo, updateBossTarget, behavior, arcadeMode]);
+    }, [enginePop, playFrenzy, playLevelUp, playMilestone, logEvent, profile, updateProfile, handleSessionLeveling, entities, showPowerUpToast, soundManager, recordQuestEvent, gameState.combo, updateBossTarget, behavior, arcadeMode, isPaused]);
 
     // Monitor Game Over / Victory
     useEffect(() => {
@@ -468,7 +472,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
         } else if (gameState.isGameOver) {
             // Handle Loss - Retry?
             // For now just exit false
-            playWrongSound();
+            soundManager.playGameOver();
             soundManager.vibrate([100, 50, 100]);
             recordSession({
                 date: israelDay(),
@@ -736,6 +740,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         onClick={onPopWrapper}
                         onOffScreen={handleOffScreen}
                         isPopped={e.isPopped}
+                        isPaused={isPaused}
                         variant={e.variant}
                         speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1)}
                         isPowerUp={e.isPowerUp}

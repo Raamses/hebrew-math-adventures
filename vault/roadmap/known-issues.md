@@ -25,6 +25,15 @@ tags: [roadmap, issues, known]
 - **Bidi/typography tokens:** added the Tailwind v4 `@utility unicode-bidi-isolate` and the `--font-rubik` theme token in `src/index.css`.
 - **Font weights:** `index.html` now loads Rubik weights `800` and `900` (previously 300/400/500/700), so heavy headings no longer fall back to synthesized bold.
 
+## 2026-12-27 — W1.5a pause & game-over audio
+
+- **Pause freezes the engine:** `useGameEngine(config, behavior, callbacks?, isPaused = false)` takes an optional 4th arg. While paused it cancels the rAF loop and nothing ticks or spawns. On the first frame after a resume it only re-syncs `lastTimerTickRef`, `lastFrameTime` and `lastTargetSeenTime` to the current time, so a pause never docks a phantom Blitz second and never trips the stale-frame spawn-credit reset or the target-drought safety net. A `lastFrameTime` of `0` (engine mounted paused) is left as is, so the initial spawn burst still seeds. Covered by `src/engines/bubble/__tests__/useGameEngine.pause.test.ts`.
+- **Wiring:** `BubbleGame` passes `isMenuOpen || isSettingsOpen` to `BubbleGameContainer` (new `isPaused` prop), which forwards it to `useGameEngine` **and to every `<Bubble>`**.
+- **Bubbles freeze too (review F1.1):** each `<Bubble>` animates and detects off-screen on its own, outside the engine's rAF loop. With `isPaused` it now drives its rise through `useAnimationControls`: a pause stops the bubble in place, and a resume continues over the remaining duration (no restart of the full fall, no jump). While paused the `IntersectionObserver` is disconnected, so `onOffScreen` cannot fire; a new observer reports the position on resume. Clicks, pointer events and `animate-pulse` are also off while paused.
+- **Pop/off-screen guards:** `handlePop` (returns `undefined`) and `handleOffScreen` in `useGameEngine` do nothing while paused, and `onPopWrapper` in `BubbleGameContainer` drops pops while paused.
+- **Game-over audio:** on a loss, `BubbleGameContainer` now calls `soundManager.playGameOver()` instead of `playWrongSound()`. The unused `playWrong: playWrongSound` alias was removed.
+- **Deferred:** the `MemoryDuelGame` stale-closure audio fix is **W1.5b**. `MathInvadersGame` pause/audio and its two-step exit are **W1.5c**.
+
 ## Active issues
 
 - **`addition_carry` sum exceeds the distractor clamp** (⚠️ bug, F2.3): with no `max`, `ProblemFactory.ts` `addition_carry` draws both operands from `100..599`, so the sum can reach `1198` (`599 + 599`). `MathStrategy.ts:390` clamps distractors to `999` (now line ~392), so for answers above `999` the distractor values bunch up at `999` and the correct bubble stands out. **Passing `max: 999` is NOT the fix:** in `ProblemFactory`, `max` is an operand ceiling, not a cap on the sum, so passing it would give level-1 players problems like `412 + 287` and multiplication up to `998 × 998`. **Fix direction:** cap the `addition_carry` default sum at `999` inside the factory, or make the distractor clamp follow the answer.

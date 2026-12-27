@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useEffect } from 'react';
-import { motion, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig, useAnimationControls } from 'framer-motion';
 import { UI_CONFIG, bubbleHitAreaCss, bubbleVisualSizeCss } from '../../lib/worldConfig';
 
 // --- Constants & Config ---
@@ -88,6 +88,8 @@ interface BubbleProps {
     x: number;
     delay: number;
     isPopped?: boolean;
+    /** W1.5a: freezes the rise, off-screen detection and input while the game is paused. */
+    isPaused?: boolean;
     variant?: BubbleVariant;
     speedMultiplier?: number;
     isPowerUp?: boolean;
@@ -99,7 +101,7 @@ interface BubbleProps {
 }
 
 // Memoized Bubble for stability and performance
-export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, onOffScreen, x, delay, isPopped, variant = 'medium', speedMultiplier = 1.0, isPowerUp = false, isBoss = false, bossHealth, bossMaxHealth, isFusion = false, fusionTier = 0 }) => {
+export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, onOffScreen, x, delay, isPopped, isPaused = false, variant = 'medium', speedMultiplier = 1.0, isPowerUp = false, isBoss = false, bossHealth, bossMaxHealth, isFusion = false, fusionTier = 0 }) => {
     const bubbleRef = useRef<HTMLButtonElement>(null);
 
     // Stable random duration based on variant
@@ -109,11 +111,58 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
         return base + Math.random() * range;
     }, [variant, speedMultiplier]);
 
-    // Off-Screen Detection
-    // We keep the IntersectionObserver because Framer Motion's onViewportLeave is for *layout* elements, 
-    // and we want precise logic for game cleanup.
+    // Boss bubbles get larger size and special style
+    const bossScale = isBoss ? UI_CONFIG.BOSS_SIZE_MULTIPLIER : 1;
+
+    // W1.5a: the rise is driven imperatively so a pause freezes the bubble in place and a
+    // resume continues over the REMAINING duration (no restart of the full fall, no jump).
+    const controls = useAnimationControls();
+    const remainingMsRef = useRef<number>(randomDuration * 1000);
+    const startedAtRef = useRef<number | null>(null);
+    const hasStartedRef = useRef(false);
+
     useEffect(() => {
-        if (isPopped) return;
+        if (isPopped) {
+            startedAtRef.current = null;
+            void controls.start({
+                scale: 2,
+                opacity: 0,
+                transition: { duration: 0.3, ease: 'easeOut' },
+            });
+            return;
+        }
+        // Bank the time already spent rising (pause, or a re-run while running).
+        if (startedAtRef.current !== null) {
+            const elapsedMs = Math.max(0, Date.now() - startedAtRef.current);
+            remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsedMs);
+            startedAtRef.current = null;
+        }
+        if (isPaused) {
+            controls.stop();
+            return;
+        }
+        const durationSec = Math.max(0.05, remainingMsRef.current / 1000);
+        const initialDelay = !hasStartedRef.current ? delay : 0;
+        hasStartedRef.current = true;
+        startedAtRef.current = Date.now() + initialDelay * 1000;
+        void controls.start({
+            y: '-20vh',
+            opacity: 1,
+            scale: isBoss ? bossScale : 1,
+            transition: {
+                y: { duration: durationSec, ease: 'linear', delay: initialDelay },
+                opacity: { duration: 0.5, delay: initialDelay },
+                scale: { duration: 0.5, delay: initialDelay },
+            },
+        });
+    }, [isPopped, isPaused, controls, delay, isBoss, bossScale]);
+
+    // Off-Screen Detection
+    // We keep the IntersectionObserver because Framer Motion's onViewportLeave is for *layout* elements,
+    // and we want precise logic for game cleanup. Disconnected while paused; a fresh observer on
+    // resume reports the current position, so nothing is lost.
+    useEffect(() => {
+        if (isPopped || isPaused) return;
 
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -132,10 +181,10 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
         }
 
         return () => observer.disconnect();
-    }, [id, onOffScreen, isPopped]);
+    }, [id, onOffScreen, isPopped, isPaused]);
 
     const handleClick = (e: React.MouseEvent<HTMLElement>) => {
-        if (!isPopped) {
+        if (!isPopped && !isPaused) {
             e.stopPropagation();
             const rect = e.currentTarget.getBoundingClientRect();
             onClick(id, value, rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -144,9 +193,6 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
 
     const config = BUBBLE_SIZES[variant];
     const themeStyle = BUBBLE_THEMES[variant];
-
-    // Boss bubbles get larger size and special style
-    const bossScale = isBoss ? UI_CONFIG.BOSS_SIZE_MULTIPLIER : 1;
 
     // Power-up bubbles get a special golden style and sparkle animation
     const bubbleStyle = isPowerUp ? POWER_UP_STYLE : isBoss ? BOSS_STYLE : isFusion ? FUSION_STYLE : { ...COMMON_STYLE, ...themeStyle };
@@ -163,7 +209,7 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
                 width: isBoss ? `calc(${config.hitArea} * ${bossScale})` : config.hitArea,
                 height: isBoss ? `calc(${config.hitArea} * ${bossScale})` : config.hitArea,
                 zIndex: isPopped ? 0 : isBoss ? 100 : 50,
-                pointerEvents: isPopped ? 'none' : 'auto'
+                pointerEvents: isPopped || isPaused ? 'none' : 'auto'
             }}
         >
             {/* The Visual Bubble - Animates independently */}
@@ -173,21 +219,8 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
                 onClick={handleClick}
                 aria-label={isPowerUp ? `Pop power-up bubble: ${value}` : isBoss ? `Pop boss bubble with value ${value}` : `Pop bubble with value ${value}`}
                 initial={{ y: "110vh", opacity: 0, scale: 0.5 }}
-                animate={
-                    isPopped
-                        ? { scale: 2, opacity: 0 }
-                        : { y: "-20vh", opacity: 1, scale: isBoss ? bossScale : 1 }
-                }
-                transition={
-                    isPopped
-                        ? { duration: 0.3, ease: "easeOut" }
-                        : {
-                            y: { duration: randomDuration, ease: "linear", delay: delay },
-                            opacity: { duration: 0.5, delay: delay },
-                            scale: { duration: 0.5, delay: delay }
-                        }
-                }
-                className={`flex items-center justify-center cursor-pointer hover:brightness-110 hover:shadow-lg transition-colors outline-none focus-visible:ring-4 focus-visible:ring-white/50 ${isPowerUp ? 'animate-pulse' : ''} ${isBoss ? 'cursor-crosshair' : ''} ${isFusion ? 'animate-pulse' : ''}`}
+                animate={controls}
+                className={`flex items-center justify-center cursor-pointer hover:brightness-110 hover:shadow-lg transition-colors outline-none focus-visible:ring-4 focus-visible:ring-white/50 ${isPowerUp && !isPaused ? 'animate-pulse' : ''} ${isBoss ? 'cursor-crosshair' : ''} ${isFusion && !isPaused ? 'animate-pulse' : ''}`}
                 style={{
                     ...bubbleStyle,
                     width: isBoss ? `calc(${config.size} * ${bossScale})` : config.size,
@@ -362,5 +395,5 @@ export const Bubble: React.FC<BubbleProps> = React.memo(({ id, value, onClick, o
         </MotionConfig>
     );
 }, (prev, next) => {
-    return prev.isPopped === next.isPopped && prev.id === next.id && prev.value === next.value && prev.bossHealth === next.bossHealth && prev.isFusion === next.isFusion && prev.fusionTier === next.fusionTier;
+    return prev.isPopped === next.isPopped && prev.isPaused === next.isPaused && prev.id === next.id && prev.value === next.value && prev.bossHealth === next.bossHealth && prev.isFusion === next.isFusion && prev.fusionTier === next.fusionTier;
 });
