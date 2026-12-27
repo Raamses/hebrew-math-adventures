@@ -12,10 +12,6 @@ vi.mock('framer-motion', () => ({
     AnimatePresence: ({ children }: any) => React.createElement(React.Fragment, null, children),
 }));
 
-vi.mock('../../hooks/useSound', () => ({
-    useSound: () => ({ play: vi.fn(), playSound: vi.fn(), isMuted: false }),
-}));
-
 import { FrenzyOverlay } from '../FrenzyOverlay';
 
 describe('FrenzyOverlay', () => {

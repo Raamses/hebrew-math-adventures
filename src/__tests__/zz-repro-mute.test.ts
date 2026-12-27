@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { useSound } from '../hooks/useSound';
-import { useMusicalSound } from '../hooks/useMusicalSound';
+import { useSoundManager } from '../hooks/useSoundManager';
 
 const store: Record<string, string> = {};
 Object.defineProperty(window, 'localStorage', {
@@ -38,11 +37,11 @@ class FakeCtx {
 }
 (window as unknown as { AudioContext: unknown }).AudioContext = FakeCtx;
 
-describe('REPRO: mute does not propagate across useSound instances', () => {
+describe('REPRO: mute does not propagate across useSoundManager instances', () => {
   it('header mute button leaves PracticeMode instance unmuted -> beep still plays', () => {
-    const header = renderHook(() => useSound());              // PracticeHeader.tsx:21
-    const practice = renderHook(() => useSound());            // PracticeMode.tsx:45
-    const melodyHk = renderHook(() => useMusicalSound(false)); // PracticeMode.tsx:46 -> inner useSound
+    store['isMuted'] = 'false';
+    const header = renderHook(() => useSoundManager());
+    const practice = renderHook(() => useSoundManager({ soundGardenEnabled: false }));
 
     expect(header.result.current.isMuted).toBe(false);
 
@@ -51,24 +50,23 @@ describe('REPRO: mute does not propagate across useSound instances', () => {
     expect(JSON.parse(store['isMuted'])).toBe(true);    // persisted
 
     expect(practice.result.current.isMuted).toBe(false); // <-- STALE
-    expect(melodyHk.result.current.isMuted).toBe(false); // <-- STALE
 
     oscCount = 0;
-    act(() => practice.result.current.playAnswerCorrect(false, undefined));
+    act(() => practice.result.current.playCorrect());
     expect(oscCount).toBe(1); // AUDIBLE BEEP WHILE UI SAYS MUTED
   });
 
   it('unmuting is equally broken: app stays silent after user unmutes', () => {
     store['isMuted'] = 'true';
-    const header = renderHook(() => useSound());
-    const practice = renderHook(() => useSound());
+    const header = renderHook(() => useSoundManager());
+    const practice = renderHook(() => useSoundManager({ soundGardenEnabled: false }));
     expect(practice.result.current.isMuted).toBe(true);
 
     act(() => header.result.current.toggleMute()); // user unmutes
     expect(header.result.current.isMuted).toBe(false);
 
     oscCount = 0;
-    act(() => practice.result.current.playAnswerCorrect(false, undefined));
+    act(() => practice.result.current.playCorrect());
     expect(oscCount).toBe(0); // SILENT despite unmuted UI
   });
 });
