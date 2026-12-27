@@ -70,7 +70,7 @@ describe('MathModule — learning-path node configs (P0 carry hang)', () => {
 describe('ArithmeticFactory — addition_carry respects max (direct regression)', () => {
     const factory = new ArithmeticFactory();
 
-    it.each([5, 10, 12, 20, 50, 500])('max %i terminates, fits, and carries', (max) => {
+    it.each([5, 10, 12, 20, 50, 250, 500])('max %i terminates, fits, and carries', (max) => {
         const start = Date.now();
         for (let i = 0; i < RUNS; i++) {
             const p = factory.generate(3, ProblemTypes.ARITHMETIC_CARRY, { max });
@@ -79,10 +79,49 @@ describe('ArithmeticFactory — addition_carry respects max (direct regression)'
             expect(p.num2).toBeGreaterThanOrEqual(1);
             expect(p.num1 + p.num2).toBeLessThanOrEqual(max);
             expect(p.answer).toBe(p.num1 + p.num2);
-            if (max >= 10 && max < 200) {
+            if (max >= 10 && max < 300) {
                 expect((p.num1 % 10) + (p.num2 % 10)).toBeGreaterThanOrEqual(10);
             }
         }
         expect(Date.now() - start).toBeLessThan(2000);
     }, 5_000);
+});
+
+describe('ArithmeticFactory — sub_zero respects max (W1.6a)', () => {
+    const factory = new ArithmeticFactory();
+
+    it('max 1 floors to the minimal positive subtraction 2 - 1 = 1', () => {
+        for (let i = 0; i < RUNS; i++) {
+            const p = factory.generate(3, ProblemTypes.SUBTRACTION_ZERO, { max: 1 });
+            expect(p.operator).toBe('-');
+            expect(p.num1).toBe(2);
+            expect(p.num2).toBe(1);
+            expect(p.answer).toBe(1);
+            expect(p.subType).toBe('simple');
+        }
+    });
+
+    it.each([8, 10, 20, 50, 100, 250, 500])('max %i stays bounded with a positive answer', (max) => {
+        for (let i = 0; i < RUNS; i++) {
+            const p = factory.generate(3, ProblemTypes.SUBTRACTION_ZERO, { max });
+            expect(p.operator).toBe('-');
+            if (max >= 2) {
+                expect(p.num1).toBeLessThanOrEqual(max);
+            }
+            expect(p.num2).toBeGreaterThanOrEqual(1);
+            expect(p.answer).toBe(p.num1 - p.num2);
+            expect(p.answer).toBeGreaterThanOrEqual(1);
+            if (max === 10) {
+                expect(p.num1).toBe(10);
+                expect(p.subType).toBe('zero');
+            }
+            if (max === 8) {
+                expect(p.subType).toBe('simple');
+                expect(p.num1).toBeLessThanOrEqual(8);
+            }
+            if (max >= 110) {
+                expect(Math.floor(p.num1 / 10) % 10).toBe(0);
+            }
+        }
+    });
 });
