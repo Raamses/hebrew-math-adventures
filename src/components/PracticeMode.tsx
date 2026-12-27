@@ -44,7 +44,7 @@ interface PracticeModeProps {
 
 export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit, problemConfig, onComplete, onMemoryMode, onInvadersMode, dailyChallengeMode, dailyChallengeTarget }) => {
     const { t, i18n } = useTranslation();
-    const { profile, incrementStreak, resetStreak, updateArcadeBestScore, recordSession } = useProfile();
+    const { profile, incrementStreak, addCoins, updateArcadeBestScore, recordSession } = useProfile();
     const soundManager = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
     const { logEvent } = useAnalytics();
     const { completeDailyChallenge, todayChallenge, addDailyChallengeCorrect, dailyChallengeCorrect } = useQuest();
@@ -168,6 +168,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                     skillFocus: problemConfig?.type || 'mixed',
                     gameMode: 'practice',
                 });
+                // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
+                if (currentSession.correct > 0) addCoins(currentSession.correct);
                 // Check daily challenge completion
                 checkDailyChallenge(currentSession.correct);
                 setShowSummary(true);
@@ -216,12 +218,14 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 skillFocus: problemConfig?.type || 'mixed',
                 gameMode: 'practice',
             });
+            // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
+            if (session.correct > 0) addCoins(session.correct);
             // Check daily challenge completion on Game Over
             checkDailyChallenge(session.correct);
             setShowSummary(true);
             if (onComplete) onComplete(false, session.correct, session.attempts); // Game Over isn't necessarily a "Win"
         }
-    }, [session, showSummary, onComplete, isProcessing, updateArcadeBestScore]);
+    }, [session, showSummary, onComplete, isProcessing, updateArcadeBestScore, addCoins]);
 
     // Micro-checkpoint banner trigger — fires at Q3 and Q6 in STANDARD mode
     useEffect(() => {
@@ -305,14 +309,12 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
             const evalResult = evaluateAnswer(problem, 'WRONG');
             setFeedback(t(evalResult.message || 'feedback.defaultError'));
 
-            if (resetStreak) resetStreak();
-
             const phrases = t('feedback.gentle', { returnObjects: true }) as string[];
             const phrase = Array.isArray(phrases) ? phrases[Math.floor(Math.random() * phrases.length)] : "Try again";
 
             encourage(phrase);
         }
-    }, [profile, problem, isProcessing, session.mode, targetLevel, submitAnswer, submitResult, soundManager, incrementStreak, resetStreak, t, celebrate, encourage]);
+    }, [profile, problem, isProcessing, session.mode, targetLevel, submitAnswer, submitResult, soundManager, incrementStreak, t, celebrate, encourage]);
 
     const handleRestart = () => {
         setIsMenuOpen(false);

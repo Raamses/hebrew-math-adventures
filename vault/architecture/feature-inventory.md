@@ -30,6 +30,11 @@ Source: `docs/plans/PRODUCT_OVERVIEW.md` (canonical audit). Status: ✅ works / 
 | Analytics & Telemetry | ✅ | Firebase Analytics (GA4 property 519138010). 16 typed events: lifecycle, progression, performance, engagement. Env-safe fallback to console. See [[domain/analytics]]. |
 | Internationalization | ✅ | Hebrew RTL primary + English LTR, i18next |
 
+## W1.1 — Kind streaks & real coins (2026-12)
+- **Kind streaks:** `PracticeMode` no longer calls `resetStreak` on a wrong answer (per-session combo lives in `usePracticeSession`). `BadgeCollection` reads `useQuest().dailyStreak` (calendar-day streak, never wiped by a mistake) instead of `profile.streak`.
+- **Real coins:** `ProfileContext.addCoins` ignores non-finite / `<= 0` amounts and floors fractions. `PracticeMode` awards 1 coin per correct answer on Standard completion and Time Attack / Survival game-over (daily-challenge bonus coins stay owned by `QuestContext.completeDailyChallenge`).
+- **Daily quests:** `QuestPanel` renders `todayQuests` as a compact checklist (progress + 44px claim button / ✓ when claimed), reusing the `quest.*` i18n keys.
+
 ## Known gaps / partials to watch
 - **Lessons**: only 1 real lesson exists; other LESSON nodes fall back.
 - **Bubble spawn playability**: see [[domain/bubble-spawn-design]] — GA4 data shows 94% node-start → node-complete drop-off (2026-08-08).

@@ -443,8 +443,11 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }, [profile, updateProfile]);
 
     const addCoins = useCallback((amount: number) => {
-        if (!profile || amount <= 0) return;
-        updateProfile(profile.id, { coins: (profile.coins || 0) + amount });
+        if (!profile) return;
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        const coinsToAdd = Math.floor(amount);
+        if (coinsToAdd <= 0) return;
+        updateProfile(profile.id, { coins: (profile.coins || 0) + coinsToAdd });
     }, [profile, updateProfile]);
 
     const spendCoins = useCallback((amount: number): boolean => {

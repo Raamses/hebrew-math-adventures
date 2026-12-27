@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { BADGES, type BadgeStats } from '../../data/badges';
 import { useProfile } from '../../context/ProfileContext';
+import { useQuest } from '../../context/QuestContext';
 
 interface BadgeCollectionProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface BadgeCollectionProps {
 export const BadgeCollection: React.FC<BadgeCollectionProps> = ({ open, onClose }) => {
   const { t } = useTranslation();
   const { profile } = useProfile();
+  const { dailyStreak } = useQuest();
   const unlocked = profile?.unlockedBadges || [];
 
   return (
@@ -45,7 +47,8 @@ export const BadgeCollection: React.FC<BadgeCollectionProps> = ({ open, onClose 
                 // Compute badge progress from profile data.
                 // Note: BadgeStats fields like totalBubblesPopped, maxCombo, bossesDefeated
                 // are not tracked on the profile. totalCorrect and totalSessionTime can be
-                // approximated from sessionHistory. dailyStreak comes from profile.streak.
+                // approximated from sessionHistory. dailyStreak comes from useQuest().dailyStreak
+                // (calendar-day streak, never wiped by a mistake).
                 const sessionHistory = profile?.sessionHistory ?? [];
                 const stats: BadgeStats = {
                   totalCorrect: sessionHistory.reduce((sum, s) => sum + (s.correct ?? 0), 0),
@@ -53,7 +56,7 @@ export const BadgeCollection: React.FC<BadgeCollectionProps> = ({ open, onClose 
                   maxCombo: 0,
                   bossesDefeated: 0,
                   perfectSessions: 0,
-                  dailyStreak: profile?.streak ?? 0,
+                  dailyStreak,
                   daysPlayed: new Set(sessionHistory.map(s => s.date)).size,
                   totalSessionTime: sessionHistory.reduce((sum, s) => sum + (s.durationSec ?? 0), 0),
                 };
