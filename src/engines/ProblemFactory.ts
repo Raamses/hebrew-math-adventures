@@ -181,9 +181,15 @@ export class ArithmeticFactory implements IProblemFactory {
                         const tens = RandomUtils.intInclusive(2, Math.floor(maxLimit / 10));
                         num1 = tens * 10;
                         num2 = RandomUtils.intInclusive(1, Math.min(num1 - 1, 9));
+                    } else if (maxLimit >= 10) {
+                        // max 10..19: genuine zero-crossing from the only round ten that fits (10 - n).
+                        num1 = 10;
+                        num2 = RandomUtils.intInclusive(1, 9);
                     } else {
+                        // max < 10: no round ten fits, so emit a plain subtraction labelled 'simple' (not 'zero').
                         num1 = RandomUtils.intInclusive(2, Math.max(2, maxLimit));
                         num2 = RandomUtils.intInclusive(1, num1 - 1);
+                        subType = 'simple';
                     }
                 } else if (maxLimit !== undefined && maxLimit < 1000) {
                     // Zero in the tens column with num1 <= maxLimit (e.g. max 250 -> 100..209).

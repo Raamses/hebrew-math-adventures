@@ -44,9 +44,25 @@ function formatEquation(problem: Problem): string {
 }
 
 /**
+ * Extract a finite numeric answer from a problem, or null when the answer is
+ * non-numeric (e.g. a comparison's '<' / '>' / '='). Math Invaders needs numbers.
+ */
+export function extractNumericAnswer(problem: Problem): number | null {
+    if (typeof problem.answer === 'number' && Number.isFinite(problem.answer)) {
+        return problem.answer;
+    }
+    const parsed = parseInt(String(problem.answer), 10);
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
  * Generate wrong answer distractors close to the correct answer.
  */
-function generateDistractors(correct: number, count: number): number[] {
+export function generateDistractors(correct: number, count: number): number[] {
+    // NaN/Infinity would make every candidate NaN and the padding loop never terminate.
+    if (!Number.isFinite(correct)) {
+        return Array.from({ length: count }, (_, i) => i + 1);
+    }
     const distractors = new Set<number>();
     let attempts = 0;
     while (distractors.size < count && attempts < 30) {
@@ -57,8 +73,10 @@ function generateDistractors(correct: number, count: number): number[] {
             distractors.add(candidate);
         }
     }
-    // If we couldn't generate enough, pad with arbitrary numbers
-    while (distractors.size < count) {
+    // If we couldn't generate enough, pad with arbitrary numbers (bounded so it can never hang)
+    let padAttempts = 0;
+    while (distractors.size < count && padAttempts < count * 10) {
+        padAttempts++;
         const candidate = Math.max(0, correct + distractors.size + 1);
         if (!distractors.has(candidate) && candidate !== correct) {
             distractors.add(candidate);
@@ -114,16 +132,17 @@ export const useInvaderEngine = ({
             ...profile,
         };
 
-        // DIVERSITY: Mix up problem types based on level
+        // DIVERSITY: Mix up problem types based on level. Math Invaders needs numeric
+        // answers, so no 'compare' injection — otherwise supportedTypes picks arithmetic.
         const diversityParams: Record<string, any> = {};
         if (!profile?.currentFocus) {
             const roll = Math.random();
             if (roll > 0.7 && targetLevel >= 2) diversityParams.type = 'series';
-            else if (roll > 0.5) diversityParams.type = 'compare';
         }
 
         const problem = mod.generateProblem(userCapabilities, {
             difficulty: targetLevel,
+            supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
             excludeSignatures: usedSignaturesRef.current,
             ...diversityParams,
         });
@@ -156,8 +175,10 @@ export const useInvaderEngine = ({
 
         const problem = generateProblem();
         currentProblemRef.current = problem;
-        const equation = formatEquation(problem);
-        const answer = typeof problem.answer === 'number' ? problem.answer : parseInt(String(problem.answer), 10);
+        // Never let NaN into invader state: fall back to a safe equation for non-numeric answers.
+        const numericAnswer = extractNumericAnswer(problem);
+        const equation = numericAnswer === null ? '2 + 3 = ?' : formatEquation(problem);
+        const answer = numericAnswer === null ? 5 : numericAnswer;
 
         const bubble: InvaderBubble = {
             id: genId('eq'),
@@ -225,8 +246,9 @@ export const useInvaderEngine = ({
     const spawnBoss = useCallback((): void => {
         const problem = generateProblem();
         currentProblemRef.current = problem;
-        const equation = formatEquation(problem);
-        const answer = typeof problem.answer === 'number' ? problem.answer : parseInt(String(problem.answer), 10);
+        const numericAnswer = extractNumericAnswer(problem);
+        const equation = numericAnswer === null ? '2 + 3 = ?' : formatEquation(problem);
+        const answer = numericAnswer === null ? 5 : numericAnswer;
 
         const bossBubble: InvaderBubble = {
             id: genId('boss'),

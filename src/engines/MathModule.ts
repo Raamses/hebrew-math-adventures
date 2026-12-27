@@ -79,7 +79,8 @@ export class MathModule implements IGameModule {
         if (type.startsWith('series')) return this.factories.series;
         if (type.startsWith('word')) return this.factories.word;
         if (type.includes('missing')) return this.factories.algebraic;
-        // 'compare', 'comparison', 'comparison_simple', ... all route to ComparisonFactory
+        // 'compare', 'comparison', 'comparison_simple' and 'comparison_complex' (live node n5_3)
+        // all route to ComparisonFactory
         if (type.startsWith('compar')) return this.factories.comparison;
         return this.factories.arithmetic;
     }
