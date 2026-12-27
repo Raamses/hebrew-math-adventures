@@ -191,9 +191,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -12, scale: 0.95 }}
                                 transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                                className={`fixed top-14 ${
-                                    isRtl ? 'left-3' : 'right-3'
-                                } z-50 w-[calc(100vw-24px)] max-w-xs bg-white rounded-3xl p-3.5 shadow-2xl border border-slate-100 text-slate-800`}
+                                className="fixed top-14 end-3 z-50 w-[calc(100vw-24px)] max-w-xs bg-white rounded-3xl p-3.5 shadow-2xl border border-slate-100 text-slate-800"
                             >
                                 <div className="flex flex-col gap-2">
                                     {/* Menu Header */}
@@ -420,7 +418,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                         variants={unitVariants}
                     >
                         {/* Unit Title Badge */}
-                        <div className={`absolute top-4 start-4 bg-white/60 px-3 py-1 rounded-full text-sm font-bold uppercase tracking-wide text-slate-600 z-10`}>
+                        <div className="absolute top-4 start-4 bg-white/60 px-3 py-1 rounded-full text-sm font-bold uppercase tracking-wide text-slate-600 z-10">
                             {t(`saga.${unit.id}_title`)}
                         </div>
 
@@ -455,7 +453,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                         role="button"
                                         tabIndex={0}
                                         aria-disabled={locked}
-                                        aria-label={locked ? `${t(`saga.${node.id}_title`)} (${t('app.common.locked', 'נעול')})` : t(`saga.${node.id}_title`)}
+                                        aria-label={locked ? `${t(`saga.${node.id}_title`)} (${t('saga.locked')})` : t(`saga.${node.id}_title`)}
                                         data-shaking={shakingNodeId === node.id ? 'true' : undefined}
                                         onClick={() => handleNodeActivate(node, unit.id, locked)}
                                         onKeyDown={(e) => {

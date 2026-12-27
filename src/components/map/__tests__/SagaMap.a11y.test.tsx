@@ -3,28 +3,32 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import type { LearningNode } from '../../../types/learningPath';
+import type { UserProfile } from '../../../types/user';
 import { SagaMap } from '../SagaMap';
 import { TreasureShop } from '../../shop/TreasureShop';
 
 const UNLOCKED_NODE_ID = 'n1_1';
 const LOCKED_NODE_ID = 'n1_2';
 
-interface MockProfile {
-    name: string;
-    coins: number;
-    gems: number;
-    ownedItems: string[];
-    equippedItems: Record<string, string>;
-}
+const testProfile = {
+    id: 'test-profile',
+    name: 'Test',
+    age: 8,
+    avatarId: 'avatar_1',
+    mascotId: 'owl',
+    themeId: 'default',
+    createdAt: 0,
+    lastPlayedAt: 0,
+    settings: { musicVolume: 0.5, sfxVolume: 0.5, isMuted: false },
+    streak: 0,
+    coins: 60,
+    gems: 0,
+    ownedItems: ['mascot_fox'],
+    equippedItems: {},
+} satisfies UserProfile;
 
-const profileState: { profile: MockProfile } = {
-    profile: {
-        name: 'Test',
-        coins: 60,
-        gems: 0,
-        ownedItems: ['mascot_fox'],
-        equippedItems: {},
-    },
+const profileState: { profile: UserProfile } = {
+    profile: testProfile,
 };
 
 vi.mock('react-i18next', () => ({
@@ -123,6 +127,9 @@ describe('SagaMap keyboard accessibility (W1.4)', () => {
         const { onNodeSelect } = renderMap();
         const node = screen.getByTestId(`saga-node-${LOCKED_NODE_ID}`);
         expect(node.getAttribute('aria-disabled')).toBe('true');
+        // The mock t() returns the key when no fallback is passed, so this proves
+        // SagaMap uses the localized saga.locked key with no hardcoded fallback.
+        expect(node.getAttribute('aria-label')).toContain('saga.locked');
         expect(node.getAttribute('data-shaking')).toBeNull();
 
         fireEvent.click(node);
