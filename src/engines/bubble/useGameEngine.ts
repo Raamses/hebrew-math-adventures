@@ -31,7 +31,8 @@ export interface GameEngineCallbacks {
 export const useGameEngine = (
     config: GameConfig,
     behavior: IGameBehavior,
-    callbacks?: GameEngineCallbacks
+    callbacks?: GameEngineCallbacks,
+    isPaused: boolean = false
 ) => {
     // --- State ---
     const [gameState, setGameState] = useState<GameState>({
@@ -84,12 +85,17 @@ export const useGameEngine = (
     // Ref for the latest callbacks so spawnFrenzyStar/etc. don't need `callbacks`
     // in their useCallback deps (the caller typically passes a fresh object each render).
     const callbacksRef = useRef(callbacks);
+    // Pause support: the loop bails while paused, and the first frame after a
+    // resume re-syncs the frame/timer refs so the paused gap is never counted.
+    const isPausedRef = useRef(isPaused);
+    const needsResumeSyncRef = useRef(false);
 
     // Sync Refs
     useEffect(() => { gameStateRef.current = gameState; }, [gameState]);
     useEffect(() => { entitiesRef.current = entities; }, [entities]);
     useEffect(() => { configRef.current = config; }, [config]);
     useEffect(() => { callbacksRef.current = callbacks; }, [callbacks]);
+    useEffect(() => { isPausedRef.current = isPaused; }, [isPaused]);
 
     // --- Boss Bubble State ---
     const [bossOnScreen, setBossOnScreen] = useState(false);
@@ -583,7 +589,25 @@ export const useGameEngine = (
 
     // --- Game Loop ---
     const update = useCallback(function loop(time: number) {
-        if (gameStateRef.current.isGameOver) return;
+        if (gameStateRef.current.isGameOver || isPausedRef.current) return;
+
+        if (needsResumeSyncRef.current) {
+            // First frame after a resume: re-anchor timing refs to "now" so the
+            // paused gap neither docks a timer second nor trips the stale-frame
+            // spawn-credit reset / target-drought safety net.
+            lastTimerTickRef.current = time;
+            // Leave a cold-start 0 untouched so spawnSystem still seeds the
+            // initial burst when the engine mounted paused.
+            if (lastFrameTime.current !== 0) {
+                lastFrameTime.current = time;
+            }
+            if (lastTargetSeenTime.current !== 0) {
+                lastTargetSeenTime.current = time;
+            }
+            needsResumeSyncRef.current = false;
+            requestRef.current = requestAnimationFrame(loop);
+            return;
+        }
 
         spawnSystem(time);
         cleanupSystem();
@@ -595,11 +619,22 @@ export const useGameEngine = (
 
     // Start/Stop Loop
     useEffect(() => {
+        if (isPaused) {
+            if (requestRef.current !== undefined) {
+                cancelAnimationFrame(requestRef.current);
+                requestRef.current = undefined;
+            }
+            needsResumeSyncRef.current = true;
+            return;
+        }
         requestRef.current = requestAnimationFrame(update);
         return () => {
-            if (requestRef.current) cancelAnimationFrame(requestRef.current);
+            if (requestRef.current !== undefined) {
+                cancelAnimationFrame(requestRef.current);
+                requestRef.current = undefined;
+            }
         };
-    }, [update]);
+    }, [update, isPaused]);
 
     // --- Handlers ---
 

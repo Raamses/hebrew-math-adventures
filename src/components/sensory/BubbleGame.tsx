@@ -101,6 +101,7 @@ export const BubbleGame: React.FC<BubbleGameProps> = ({ problem, onComplete, onE
                 onToggleMute={toggleMute}
                 onOpenSettings={() => setIsSettingsOpen(true)}
                 onPause={handlePause}
+                isPaused={isMenuOpen || isSettingsOpen}
             />
 
             {/* Modals */}
