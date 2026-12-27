@@ -440,6 +440,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 correctCount={session.correct}
                 totalCount={session.attempts}
                 totalScore={session.score}
+                coinsEarned={session.correct}
                 onPlayAgain={handlePlayAgain}
                 onExit={onExit}
             />

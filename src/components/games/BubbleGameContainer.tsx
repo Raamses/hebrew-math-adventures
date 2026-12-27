@@ -642,7 +642,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         {/* Level badge */}
                         <div className="flex items-center gap-0.5 bg-purple-100/90 backdrop-blur-sm px-2 py-1 rounded-full shadow-sm border border-purple-200">
                             <Star size={12} className="text-purple-500 fill-purple-500" />
-                            {/* Keep `Lv {sessionLevel}` until e2e/bubble-bugfixes.spec.ts:202 (getByText('Lv 3')) migrates to data-testid="hud-level" in a t2 PR. */}
+                            {/* Keep `Lv {sessionLevel}` — deferred to W1.2b: e2e/bubble-bugfixes.spec.ts:202 asserts getByText('Lv 3') and must migrate to data-testid="hud-level" first. */}
                             <span data-testid="hud-level" className="font-bold text-purple-700 text-xs">Lv {sessionLevel}</span>
                         </div>
                         {/* Timer badge (time_limit modes only) */}
@@ -771,7 +771,9 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                     <div className="flex flex-col items-center">
                         <span className="text-3xl">🌀</span>
                         <span className="text-xl font-bold text-cyan-600 drop-shadow-md">+{ev.points}</span>
-                        <span className="text-xs font-bold text-violet-600">{t('game.fusionMerged', { multiplier: ev.multiplier, count: ev.consumedIds.length })}</span>
+                        <span data-testid="fusion-merged" dir={i18n.dir()} style={{ unicodeBidi: 'isolate' }} className="text-xs font-bold text-violet-600">
+                            <bdi>{t('game.fusionMerged', { multiplier: ev.multiplier, count: ev.consumedIds.length })}</bdi>
+                        </span>
                     </div>
                 </motion.div>
             ))}
