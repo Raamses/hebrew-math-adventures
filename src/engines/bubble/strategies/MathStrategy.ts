@@ -90,6 +90,7 @@ export class MathBehaviorStrategy implements IGameBehavior {
         do {
             problem = this.mathModule.generateProblem(profile, {
                 difficulty: level,
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
                 excludeSignatures: [...this.recentSignatures, ...trivialSignatures],
             });
             signature = this.problemSignature(problem);
@@ -106,7 +107,7 @@ export class MathBehaviorStrategy implements IGameBehavior {
                 const relaxedProfile = { ...INITIAL_CAPABILITY_PROFILE, estimatedLevel: level };
                 relaxed = this.mathModule.generateProblem(relaxedProfile, {
                     difficulty: level,
-                    supportedTypes: ['arithmetic'],
+                    supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
                     excludeSignatures: [...exclude, ...trivialSignatures],
                 });
                 relaxedSig = this.problemSignature(relaxed);
@@ -126,7 +127,7 @@ export class MathBehaviorStrategy implements IGameBehavior {
                 const fallbackProfile = { ...INITIAL_CAPABILITY_PROFILE, estimatedLevel: fallbackLevel };
                 problem = this.mathModule.generateProblem(fallbackProfile, {
                     difficulty: fallbackLevel,
-                    supportedTypes: ['arithmetic'],
+                    supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
                     excludeSignatures: [...this.recentSignatures, ...trivialSignatures],
                 });
                 signature = this.problemSignature(problem);

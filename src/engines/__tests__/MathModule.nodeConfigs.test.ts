@@ -1,9 +1,15 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { MathModule } from '../MathModule';
 import { ArithmeticFactory, ProblemTypes } from '../ProblemFactory';
+import { SensoryFactory } from '../SensoryFactory';
+import { MathBehaviorStrategy } from '../bubble/strategies/MathStrategy';
+import type { GameConfig } from '../bubble/types';
 import { CURRICULUM } from '../../data/learningPath';
 import { INITIAL_CAPABILITY_PROFILE, type UserCapabilityProfile } from '../../types/progress';
 import type { LearningNode } from '../../types/learningPath';
+import type { ArithmeticProblem } from '../../lib/gameLogic';
+import { generateBossGate } from '../../lib/bossGate';
+import { SPAWN_CONFIG } from '../../lib/worldConfig';
 
 /**
  * P0 regression (Dec 22-26 nightly E2E + tab freezes on n1_9/n1_10/n2_9/n2_10):
@@ -122,6 +128,136 @@ describe('ArithmeticFactory — sub_zero respects max (W1.6a)', () => {
             if (max >= 110) {
                 expect(Math.floor(p.num1 / 10) % 10).toBe(0);
             }
+        }
+    });
+});
+
+describe('MathModule — supportedTypes whitelist (W1.6b)', () => {
+    const UNSUPPORTED: readonly string[] = ['compare', 'series', 'word'];
+
+    const makeConfig = (): GameConfig => ({
+        modeName: 'test',
+        spawnIntervalMs: 1000,
+        maxOnScreen: 8,
+        distractorRatio: 2,
+        baseVelocity: 0.5,
+        winCondition: { type: 'target_count' as const, value: 10 },
+        failCondition: { type: 'strikes' as const, value: 3 },
+        difficultyScale: 'linear' as const,
+        levelMultiplier: 1.0,
+        theme: 'space',
+        vfxEnabled: true,
+    });
+
+    it('Set whitelist at level 3 never emits compare/series/word', () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 500; i++) {
+            const p = mathModule.generateProblem(neutralProfile(3), {
+                difficulty: 3,
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
+            });
+            expect(UNSUPPORTED).not.toContain(p.type);
+        }
+    });
+
+    it('string[] whitelist at level 3 never emits compare/series/word', () => {
+        const mathModule = new MathModule();
+        const supportedTypes: string[] = ['addition_simple', 'sub_simple'];
+        for (let i = 0; i < 500; i++) {
+            const p = mathModule.generateProblem(neutralProfile(3), {
+                difficulty: 3,
+                supportedTypes,
+            });
+            expect(UNSUPPORTED).not.toContain(p.type);
+        }
+    });
+
+    it('non-intersecting whitelist at level 1 stays inside the whitelist (F1.4)', () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 50; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), {
+                difficulty: 1,
+                supportedTypes: new Set(['multiplication']),
+            });
+            expect(UNSUPPORTED).not.toContain(p.type);
+            expect(p.type).toBe('arithmetic');
+        }
+    });
+
+    it('empty whitelist falls back to arithmetic addition_simple (F1.4)', () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 50; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), {
+                difficulty: 1,
+                supportedTypes: new Set<string>(),
+            });
+            expect(p.type).toBe('arithmetic');
+            if (p.type === 'arithmetic') {
+                expect(p.operator).toBe('+');
+            }
+        }
+    });
+
+    it('MathBehaviorStrategy passes BUBBLE_SUPPORTED_TYPES on main, relaxed and adjacent-level calls', () => {
+        const colliding: ArithmeticProblem = {
+            type: 'arithmetic',
+            id: 'colliding',
+            num1: 4,
+            num2: 5,
+            operator: '+',
+            missing: 'answer',
+            answer: 9,
+        };
+        const spy = vi
+            .spyOn(MathModule.prototype, 'generateProblem')
+            .mockImplementation(() => ({ ...colliding }));
+        try {
+            const strategy = new MathBehaviorStrategy();
+            const config = makeConfig();
+
+            // Prime recentSignatures with 4 + 5 = 9.
+            strategy.regenerateProblem(1, config);
+            const primedCalls = spy.mock.calls.length;
+
+            // Every candidate now collides → main loop, relaxed anti-repeat
+            // and adjacent-level fallback must all run.
+            strategy.regenerateProblem(1, config);
+            const collidingCalls = spy.mock.calls.length - primedCalls;
+            expect(collidingCalls).toBeGreaterThan(SPAWN_CONFIG.MAX_REGEN_ATTEMPTS);
+
+            const calls = spy.mock.calls;
+            expect(calls.length).toBeGreaterThan(SPAWN_CONFIG.MAX_REGEN_ATTEMPTS);
+            for (const [, params] of calls) {
+                expect(params?.supportedTypes).toBe(MathModule.BUBBLE_SUPPORTED_TYPES);
+            }
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
+    it('level 1 bubble problems are arithmetic and SensoryFactory target === answer (F2.1)', () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 200; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), {
+                difficulty: 1,
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
+            });
+            expect(p.type).toBe('arithmetic');
+            expect(SensoryFactory.generateFromProblem(p).target).toBe(p.answer);
+        }
+    });
+
+    it('generateBossGate passes BUBBLE_SUPPORTED_TYPES on every call (F2.2)', () => {
+        const spy = vi.spyOn(MathModule.prototype, 'generateProblem');
+        try {
+            generateBossGate(3, new MathModule(), neutralProfile(3));
+            const calls = spy.mock.calls;
+            expect(calls.length).toBeGreaterThan(0);
+            for (const [, params] of calls) {
+                expect(params?.supportedTypes).toBe(MathModule.BUBBLE_SUPPORTED_TYPES);
+            }
+        } finally {
+            spy.mockRestore();
         }
     });
 });

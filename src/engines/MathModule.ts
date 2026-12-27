@@ -21,7 +21,16 @@ export class MathModule implements IGameModule {
         const level = params?.difficulty || profile.estimatedLevel || 1;
 
         // 2. Determine Problem Type (Manual Override -> Adaptive Selection)
-        const initialType = params?.type || this.pickProblemType(level, undefined, params?.max);
+        // W1.6b: a caller whitelist (Set or string[]) constrains ONLY the adaptive
+        // pickProblemType selection. An explicit params.type (e.g. useInvaderEngine's
+        // level >= 2 'series' roll) still overrides it.
+        const rawSupported: unknown = params?.supportedTypes;
+        const supportedTypes: ReadonlySet<string> | undefined = rawSupported instanceof Set
+            ? (rawSupported as ReadonlySet<string>)
+            : Array.isArray(rawSupported)
+                ? new Set(rawSupported.filter((t): t is string => typeof t === 'string'))
+                : undefined;
+        const initialType = params?.type || this.pickProblemType(level, supportedTypes, params?.max);
 
         // 3. Apply AI Director Tuning (Adaptive Logic)
         const effectiveConfig = Director.tuneConfig(params || {}, profile);
@@ -118,7 +127,12 @@ export class MathModule implements IGameModule {
             ? availableTypes.filter(t => supportedTypes.has(t))
             : availableTypes;
 
-        const basePool = filtered.length > 0 ? filtered : availableTypes;
+        // Empty intersection: stay inside the whitelist, never re-admit excluded types.
+        const basePool = filtered.length > 0
+            ? filtered
+            : supportedTypes
+                ? (supportedTypes.size > 0 ? Array.from(supportedTypes) : ['addition_simple'])
+                : availableTypes;
 
         // max: 10/20 nodes (ages 6-7) must never get 3-digit problems
         const sized = maxLimit !== undefined && maxLimit < 100

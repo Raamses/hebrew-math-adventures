@@ -10,6 +10,7 @@
  *  2. LESSON node → isLessonOpen === true → LessonModal visible
  *  3. PRACTICE node → PracticeMode rendered (not LessonModal)
  *  4. SENSORY node → BubbleGame rendered (not LessonModal)
+ *  9-10. W1.6b: arcade + isMathSensory paths pass BUBBLE_SUPPORTED_TYPES
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -99,12 +100,24 @@ vi.mock('../../engines/SensoryFactory', () => ({
     },
 }));
 
-// Mock MathModule
-vi.mock('../../engines/MathModule', () => ({
-    MathModule: vi.fn().mockImplementation(() => ({
-        generateProblem: () => ({ type: 'arithmetic', id: 'p1', num1: 2, num2: 3, operator: '+', answer: 5 }),
-    })),
+// Mock MathModule — expose generateProblem for param assertions and keep the
+// REAL BUBBLE_SUPPORTED_TYPES static so identity checks match production.
+type GenerateProblemFn = (profile: unknown, params?: Record<string, unknown>) => {
+    type: 'arithmetic'; id: string; num1: number; num2: number; operator: '+'; answer: number;
+};
+const { generateProblemMock } = vi.hoisted(() => ({
+    generateProblemMock: vi.fn<GenerateProblemFn>(() => (
+        { type: 'arithmetic', id: 'p1', num1: 2, num2: 3, operator: '+', answer: 5 }
+    )),
 }));
+vi.mock('../../engines/MathModule', async () => {
+    const actual = await vi.importActual<typeof import('../../engines/MathModule')>('../../engines/MathModule');
+    class MockMathModule {
+        static readonly BUBBLE_SUPPORTED_TYPES: ReadonlySet<string> = actual.MathModule.BUBBLE_SUPPORTED_TYPES;
+        generateProblem = generateProblemMock;
+    }
+    return { MathModule: MockMathModule };
+});
 
 // Mock framer-motion (used by some child components)
 vi.mock('framer-motion', () => ({
@@ -238,4 +251,39 @@ describe('GameOrchestrator — effectiveMode guard (Phase 0c)', () => {
         expect(screen.queryByTestId('bubble-game')).toBeNull();
     });
 
+});
+
+describe('GameOrchestrator — supportedTypes whitelist (W1.6b)', () => {
+    beforeEach(() => {
+        generateProblemMock.mockClear();
+    });
+
+    it('9. arcade sensory (zen, no node) passes BUBBLE_SUPPORTED_TYPES (F1.2)', async () => {
+        const { MathModule: RealMathModule } =
+            await vi.importActual<typeof import('../../engines/MathModule')>('../../engines/MathModule');
+        renderOrchestrator(null, { arcadeMode: 'zen' });
+
+        expect(screen.getByTestId('bubble-game')).toBeTruthy();
+        expect(generateProblemMock).toHaveBeenCalled();
+        for (const [, params] of generateProblemMock.mock.calls) {
+            expect(params?.supportedTypes).toBe(RealMathModule.BUBBLE_SUPPORTED_TYPES);
+        }
+    });
+
+    it('10. isMathSensory node cannot override supportedTypes via node.config (F1.2)', async () => {
+        const { MathModule: RealMathModule } =
+            await vi.importActual<typeof import('../../engines/MathModule')>('../../engines/MathModule');
+        const node = baseNode({
+            id: 'n1_1',
+            type: 'SENSORY',
+            config: { isMathSensory: true, supportedTypes: ['comparison'] },
+        });
+        renderOrchestrator(node);
+
+        expect(screen.getByTestId('bubble-game')).toBeTruthy();
+        expect(generateProblemMock).toHaveBeenCalled();
+        for (const [, params] of generateProblemMock.mock.calls) {
+            expect(params?.supportedTypes).toBe(RealMathModule.BUBBLE_SUPPORTED_TYPES);
+        }
+    });
 });

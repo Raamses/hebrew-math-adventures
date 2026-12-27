@@ -151,6 +151,7 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
             const adaptedProfile = { ...realCapabilities, estimatedLevel: Math.min(targetLevel || 1, 10) };
             const mathProblem = mathModule.generateProblem(adaptedProfile, {
                 difficulty: Math.min(targetLevel || 1, 10),
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
             });
             if (mathProblem.type === 'arithmetic') {
                 const ap = mathProblem as ArithmeticProblem;
@@ -167,7 +168,8 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
             const adaptedProfile = { ...realCapabilities, estimatedLevel: targetLevel };
             const mathProblem = mathModule.generateProblem(adaptedProfile, {
                 difficulty: targetLevel,
-                ...config
+                ...config,
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
             });
             if (mathProblem.type === 'arithmetic') {
                 const ap = mathProblem as ArithmeticProblem;

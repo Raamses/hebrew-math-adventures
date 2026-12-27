@@ -160,11 +160,11 @@ export const useInvaderEngine = ({
         if (!profile?.currentFocus) {
             const roll = Math.random();
             if (roll > 0.7 && targetLevel >= 2) diversityParams.type = 'series';
-            else if (roll > 0.5) diversityParams.type = 'compare';
         }
 
         const problem = mod.generateProblem(userCapabilities, {
             difficulty: targetLevel,
+            supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
             excludeSignatures: usedSignaturesRef.current,
             ...diversityParams,
         });

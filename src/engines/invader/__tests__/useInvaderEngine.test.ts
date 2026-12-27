@@ -192,3 +192,52 @@ describe('useInvaderEngine — numeric spawn retry + fallback (W1.6a)', () => {
         unmount();
     });
 });
+
+describe('useInvaderEngine — supportedTypes whitelist (W1.6b)', () => {
+    const PAST_SPAWN_INTERVAL = SCORING_CONFIG.INVADER_SPAWN_BASE_INTERVAL_MS + 1;
+    let rafCallback: FrameRequestCallback | null = null;
+
+    const runFrame = (time: number): void => {
+        const cb = rafCallback;
+        if (cb === null) throw new Error('requestAnimationFrame callback was never registered');
+        act(() => {
+            cb(time);
+        });
+    };
+
+    beforeEach(() => {
+        rafCallback = null;
+        let rafId = 0;
+        vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback): number => {
+            rafCallback = cb;
+            return ++rafId;
+        });
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    it('level 1 with no profile focus never requests compare and always passes BUBBLE_SUPPORTED_TYPES (F1.1)', () => {
+        // 0.6 previously rolled diversityParams.type = 'compare' at level 1.
+        const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.6);
+        // Call-through spy: the real MathModule still generates the problem.
+        const spy = vi.spyOn(MathModule.prototype, 'generateProblem');
+        try {
+            const { unmount } = renderHook(() => useInvaderEngine({ targetLevel: 1 }));
+            runFrame(PAST_SPAWN_INTERVAL);
+
+            const calls = spy.mock.calls;
+            expect(calls.length).toBeGreaterThan(0);
+            for (const [, params] of calls) {
+                expect(params?.type).not.toBe('compare');
+                expect(params?.supportedTypes).toBe(MathModule.BUBBLE_SUPPORTED_TYPES);
+            }
+            unmount();
+        } finally {
+            spy.mockRestore();
+            randomSpy.mockRestore();
+        }
+    });
+});
