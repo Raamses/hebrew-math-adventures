@@ -32,10 +32,6 @@ function formatEquation(problem: Problem): string {
         if (ap.missing === 'num1') return `? ${ap.operator} ${ap.num2} = ${ap.answer}`;
         if (ap.missing === 'num2') return `${ap.num1} ${ap.operator} ? = ${ap.answer}`;
     }
-    if (problem.type === 'compare') {
-        // Reachable via diversityParams; spawnEquation/spawnBoss guard the non-numeric answer via extractNumericAnswer.
-        return `${(problem as any).num1} ? ${(problem as any).num2}`;
-    }
     if (problem.type === 'series') {
         const seq = (problem as any).sequence as (number | null)[];
         return seq.map((v) => (v === null ? '?' : v)).join(', ');
@@ -47,6 +43,23 @@ function formatEquation(problem: Problem): string {
 /** Fallback bubble used when a problem has no numeric answer (e.g. compare symbols). */
 const FALLBACK_EQUATION = '2 + 3 = ?';
 const FALLBACK_ANSWER = 5;
+const FALLBACK_PROBLEM: ArithmeticProblem = {
+    type: 'arithmetic',
+    id: 'invader-fallback',
+    num1: 2,
+    num2: 3,
+    operator: '+',
+    missing: 'answer',
+    answer: FALLBACK_ANSWER,
+};
+/** Attempts to obtain a numeric-answer problem before using the fallback. */
+const MAX_NUMERIC_ATTEMPTS = 3;
+
+interface NumericProblemResult {
+    problem: Problem;
+    equation: string;
+    answer: number;
+}
 
 /**
  * Numeric answer for an invader bubble, or null when the answer is not a
@@ -87,6 +100,12 @@ export function generateDistractors(correct: number, count: number): number[] {
         } else {
             distractors.add(candidate + 10);
         }
+    }
+    // Deterministic top-up: guarantees exactly `count` distractors (e.g. correct = -20).
+    let next = distractors.size > 0 ? Math.max(...distractors) + 1 : 1;
+    while (distractors.size < count) {
+        if (next !== correct) distractors.add(next);
+        next++;
     }
     return Array.from(distractors);
 }
@@ -160,6 +179,18 @@ export const useInvaderEngine = ({
         return problem;
     }, [profile, targetLevel]);
 
+    // Retry up to MAX_NUMERIC_ATTEMPTS for a numeric answer; otherwise use a matching fallback problem.
+    const generateNumericProblem = useCallback((): NumericProblemResult => {
+        for (let attempt = 0; attempt < MAX_NUMERIC_ATTEMPTS; attempt++) {
+            const problem = generateProblem();
+            const numericAnswer = extractNumericAnswer(problem);
+            if (numericAnswer !== null) {
+                return { problem, equation: formatEquation(problem), answer: numericAnswer };
+            }
+        }
+        return { problem: FALLBACK_PROBLEM, equation: FALLBACK_EQUATION, answer: FALLBACK_ANSWER };
+    }, [generateProblem]);
+
     // --- Spawn Equation Bubble ---
     const spawnEquation = useCallback((time: number): void => {
         const currentState = stateRef.current;
@@ -176,16 +207,13 @@ export const useInvaderEngine = ({
         // Max 3 equations on screen
         if (currentState.equations.length >= 3) return;
 
-        const problem = generateProblem();
-        currentProblemRef.current = problem;
-        const numericAnswer = extractNumericAnswer(problem);
-        const equation = numericAnswer === null ? FALLBACK_EQUATION : formatEquation(problem);
-        const answer = numericAnswer ?? FALLBACK_ANSWER;
+        const result = generateNumericProblem();
+        currentProblemRef.current = result.problem;
 
         const bubble: InvaderBubble = {
             id: genId('eq'),
-            equation,
-            answer,
+            equation: result.equation,
+            answer: result.answer,
             x: 10 + Math.random() * 80, // 10% to 90%
             y: 0, // Start at top
             velocity: 0.15 + (targetLevel * 0.02), // Base velocity + level scaling
@@ -197,7 +225,7 @@ export const useInvaderEngine = ({
             return next;
         });
         lastSpawnRef.current = time;
-    }, [generateProblem, targetLevel]);
+    }, [generateNumericProblem, targetLevel]);
 
     // --- Spawn Answer Bubbles ---
     const spawnAnswers = useCallback((time: number): void => {
@@ -246,16 +274,13 @@ export const useInvaderEngine = ({
 
     // --- Spawn Boss ---
     const spawnBoss = useCallback((): void => {
-        const problem = generateProblem();
-        currentProblemRef.current = problem;
-        const numericAnswer = extractNumericAnswer(problem);
-        const equation = numericAnswer === null ? FALLBACK_EQUATION : formatEquation(problem);
-        const answer = numericAnswer ?? FALLBACK_ANSWER;
+        const result = generateNumericProblem();
+        currentProblemRef.current = result.problem;
 
         const bossBubble: InvaderBubble = {
             id: genId('boss'),
-            equation,
-            answer,
+            equation: result.equation,
+            answer: result.answer,
             x: 50,
             y: 5,
             velocity: 0.05, // Boss moves slowly
@@ -274,7 +299,7 @@ export const useInvaderEngine = ({
             stateRef.current = next;
             return next;
         });
-    }, [generateProblem]);
+    }, [generateNumericProblem]);
 
     // --- Handle Answer Tap ---
     const handleAnswerTap = useCallback((answerId: string): boolean => {

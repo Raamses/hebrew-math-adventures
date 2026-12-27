@@ -42,8 +42,8 @@ flowchart TD
 - `LessonEngine.ts` — story lessons.
 
 ### W1.6a — bounds & invader guards (2026-12)
-- `ProblemFactory`: `ARITHMETIC_CARRY` goes straight to `onesCarryPair` for `maxLimit < 300` (two 3-digit operands with a hundreds carry sum to >= 300, so the 3-digit loop can't succeed there). `SUBTRACTION_ZERO` respects `maxLimit`: `10..19` → zero-crossing `10 - n`; `< 10` → plain subtraction relabelled `'simple'`; `20..109` → round ten minus a single digit; `110..999` → zero tens digit; `>= 1000`/undefined → original 3-digit behaviour.
-- `useInvaderEngine`: exports `extractNumericAnswer` (finite number or `null`) and `generateDistractors` (non-finite `correct` returns `[1..count]` immediately; pad loop bounded at `count * 10`). `spawnEquation`/`spawnBoss` fall back to `'2 + 3 = ?'` / `5` when the answer is non-numeric (e.g. compare symbols).
+- `ProblemFactory`: `ARITHMETIC_CARRY` goes straight to `onesCarryPair` for `maxLimit < 300` (two 3-digit operands with a hundreds carry sum to >= 300, so the 3-digit loop can't succeed there). `SUBTRACTION_ZERO` respects `maxLimit`: `< 2` → explicit floor `2 - 1 = 1` (`'simple'`); `2..9` → plain subtraction relabelled `'simple'`; `10..19` → zero-crossing `10 - n`; `20..109` → round ten minus a single digit; `110..999` → zero tens digit; `>= 1000`/undefined → original 3-digit behaviour.
+- `useInvaderEngine`: exports `extractNumericAnswer` (finite number or `null`) and `generateDistractors` (non-finite `correct` returns `[1..count]` immediately; pad loop bounded at `count * 10`, then a deterministic top-up so it always returns exactly `count`, even for negative `correct`). `spawnEquation`/`spawnBoss` share `generateNumericProblem`: up to 3 `generateProblem()` attempts for a numeric answer, else a matching fallback `ArithmeticProblem` `2 + 3` (`'2 + 3 = ?'` / `5`) stored in `currentProblemRef`. The dead `compare` branch in `formatEquation` is removed.
 - **Zero routing changes in W1.6a.** `W1.6b` wires `supportedTypes` across untyped callers; `W1.6c` switches `compar*` routing.
 
 ## Firebase

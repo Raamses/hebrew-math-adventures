@@ -178,8 +178,14 @@ export class ArithmeticFactory implements IProblemFactory {
                 if (maxLimit !== undefined && maxLimit < 10) {
                     // No room for a zero column: plain subtraction, honestly labelled.
                     subType = 'simple';
-                    num1 = RandomUtils.intInclusive(2, Math.max(2, maxLimit));
-                    num2 = RandomUtils.intInclusive(1, num1 - 1);
+                    if (maxLimit < 2) {
+                        // Minimum valid positive-answer subtraction is 2 - 1 = 1
+                        num1 = 2;
+                        num2 = 1;
+                    } else {
+                        num1 = RandomUtils.intInclusive(2, maxLimit);
+                        num2 = RandomUtils.intInclusive(1, num1 - 1);
+                    }
                 } else if (maxLimit !== undefined && maxLimit < 20) {
                     // Zero-crossing 10 - n
                     num1 = 10;
