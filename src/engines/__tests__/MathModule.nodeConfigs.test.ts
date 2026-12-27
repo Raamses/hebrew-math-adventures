@@ -1,9 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { MathModule } from '../MathModule';
 import { ArithmeticFactory, ProblemTypes } from '../ProblemFactory';
+import { MathBehaviorStrategy } from '../bubble/strategies/MathStrategy';
+import type { GameConfig } from '../bubble/types';
 import { CURRICULUM } from '../../data/learningPath';
 import { INITIAL_CAPABILITY_PROFILE, type UserCapabilityProfile } from '../../types/progress';
 import type { LearningNode } from '../../types/learningPath';
+import type { ComparisonProblem } from '../../lib/gameLogic';
 
 /**
  * P0 regression (Dec 22-26 nightly E2E + tab freezes on n1_9/n1_10/n2_9/n2_10):
@@ -19,6 +22,21 @@ const neutralProfile = (level: number): UserCapabilityProfile => ({
     ...INITIAL_CAPABILITY_PROFILE,
     skills: {},
     estimatedLevel: level,
+});
+
+// Minimal valid bubble GameConfig (mirrors bubble/__tests__/spawnOverhaul.test.ts).
+const makeBubbleConfig = (): GameConfig => ({
+    modeName: 'test',
+    spawnIntervalMs: 1000,
+    maxOnScreen: 8,
+    distractorRatio: 2,
+    baseVelocity: 0.5,
+    winCondition: { type: 'target_count', value: 10 },
+    failCondition: { type: 'strikes', value: 3 },
+    difficultyScale: 'linear',
+    levelMultiplier: 1.0,
+    theme: 'space',
+    vfxEnabled: true,
 });
 
 const untypedNodes: LearningNode[] = CURRICULUM
@@ -70,7 +88,7 @@ describe('MathModule — learning-path node configs (P0 carry hang)', () => {
 describe('ArithmeticFactory — addition_carry respects max (direct regression)', () => {
     const factory = new ArithmeticFactory();
 
-    it.each([5, 10, 12, 20, 50, 500])('max %i terminates, fits, and carries', (max) => {
+    it.each([5, 10, 12, 20, 50, 250, 500])('max %i terminates, fits, and carries', (max) => {
         const start = Date.now();
         for (let i = 0; i < RUNS; i++) {
             const p = factory.generate(3, ProblemTypes.ARITHMETIC_CARRY, { max });
@@ -79,10 +97,110 @@ describe('ArithmeticFactory — addition_carry respects max (direct regression)'
             expect(p.num2).toBeGreaterThanOrEqual(1);
             expect(p.num1 + p.num2).toBeLessThanOrEqual(max);
             expect(p.answer).toBe(p.num1 + p.num2);
-            if (max >= 10 && max < 200) {
+            if (max >= 10 && max < 300) {
+                // max < 300 is routed straight to onesCarryPair (W1.6): ones-column carry.
                 expect((p.num1 % 10) + (p.num2 % 10)).toBeGreaterThanOrEqual(10);
             }
         }
         expect(Date.now() - start).toBeLessThan(2000);
     }, 5_000);
+});
+
+describe('W1.6 — comparison routing, supportedTypes, sub_zero max, fallback perturbation', () => {
+    it("routes type 'comparison' to ComparisonFactory with bounded operands", () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < RUNS; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), { type: 'comparison', max: 20 });
+            expect(p.type).toBe('compare');
+            if (p.type === 'compare') {
+                expect(p.num1).toBeGreaterThanOrEqual(1);
+                expect(p.num1).toBeLessThanOrEqual(20);
+                expect(p.num2).toBeGreaterThanOrEqual(1);
+                expect(p.num2).toBeLessThanOrEqual(20);
+            }
+        }
+    });
+
+    it('honors supportedTypes = BUBBLE_SUPPORTED_TYPES (never compare/series/word)', () => {
+        const mathModule = new MathModule();
+        const banned: ReadonlySet<string> = new Set(['compare', 'series', 'word']);
+        for (let i = 0; i < 500; i++) {
+            const p = mathModule.generateProblem(neutralProfile(3), {
+                difficulty: 3,
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
+            });
+            expect(banned.has(p.type)).toBe(false);
+        }
+    });
+
+    it('accepts supportedTypes as an array', () => {
+        const mathModule = new MathModule();
+        const supportedTypes: string[] = ['addition_simple'];
+        for (let i = 0; i < 200; i++) {
+            const p = mathModule.generateProblem(neutralProfile(3), { difficulty: 3, supportedTypes });
+            expect(p.type).toBe('arithmetic');
+            if (p.type === 'arithmetic') expect(p.operator).toBe('+');
+        }
+    });
+
+    it.each([10, 20, 50, 100, 250, 500])('sub_zero respects max %i', (max) => {
+        const factory = new ArithmeticFactory();
+        for (let i = 0; i < RUNS; i++) {
+            const p = factory.generate(4, ProblemTypes.SUBTRACTION_ZERO, { max });
+            expect(p.operator).toBe('-');
+            expect(p.num1).toBeLessThanOrEqual(max);
+            expect(p.num2).toBeGreaterThanOrEqual(1);
+            expect(p.answer).toBe(p.num1 - p.num2);
+            expect(p.answer).toBeGreaterThanOrEqual(1);
+            if (max >= 110) {
+                // 3-digit path keeps the zero in the tens column (e.g. 203 - 45)
+                expect(Math.floor(p.num1 / 10) % 10).toBe(0);
+            }
+        }
+    });
+
+    it('MathBehaviorStrategy fallback alternates 1+2=3 / 2+1=3 without repeating', () => {
+        const compareProblem: ComparisonProblem = {
+            type: 'compare',
+            id: 'forced-compare',
+            num1: 3,
+            num2: 5,
+            operator: 'compare',
+            answer: '<',
+        };
+        const spy = vi.spyOn(MathModule.prototype, 'generateProblem').mockReturnValue(compareProblem);
+        try {
+            const strategy = new MathBehaviorStrategy();
+            const config = makeBubbleConfig();
+            const equations: string[] = [];
+            for (let i = 0; i < 6; i++) {
+                strategy.regenerateProblem(1, config);
+                const instruction = strategy.getInstructionKey();
+                expect(instruction.key).toBe('bubble.solveEquation');
+                equations.push(String(instruction.params?.equation));
+            }
+
+            // Seed fallback (1+1=2) is shown once, then the perturbation alternates.
+            expect(equations).toEqual([
+                '1 + 1 = ?',
+                '1 + 2 = ?',
+                '2 + 1 = ?',
+                '1 + 2 = ?',
+                '2 + 1 = ?',
+                '1 + 2 = ?',
+            ]);
+            for (let i = 1; i < equations.length; i++) {
+                expect(equations[i]).not.toBe(equations[i - 1]);
+            }
+            expect(strategy.getTargetValue()).toBe(3);
+
+            // Every generation call carries the bubble whitelist.
+            expect(spy).toHaveBeenCalled();
+            for (const [, params] of spy.mock.calls) {
+                expect(params?.supportedTypes).toBe(MathModule.BUBBLE_SUPPORTED_TYPES);
+            }
+        } finally {
+            spy.mockRestore();
+        }
+    });
 });

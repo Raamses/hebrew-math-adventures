@@ -90,6 +90,7 @@ export class MathBehaviorStrategy implements IGameBehavior {
         do {
             problem = this.mathModule.generateProblem(profile, {
                 difficulty: level,
+                supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
                 excludeSignatures: [...this.recentSignatures, ...trivialSignatures],
             });
             signature = this.problemSignature(problem);
@@ -106,7 +107,7 @@ export class MathBehaviorStrategy implements IGameBehavior {
                 const relaxedProfile = { ...INITIAL_CAPABILITY_PROFILE, estimatedLevel: level };
                 relaxed = this.mathModule.generateProblem(relaxedProfile, {
                     difficulty: level,
-                    supportedTypes: ['arithmetic'],
+                    supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
                     excludeSignatures: [...exclude, ...trivialSignatures],
                 });
                 relaxedSig = this.problemSignature(relaxed);
@@ -126,7 +127,7 @@ export class MathBehaviorStrategy implements IGameBehavior {
                 const fallbackProfile = { ...INITIAL_CAPABILITY_PROFILE, estimatedLevel: fallbackLevel };
                 problem = this.mathModule.generateProblem(fallbackProfile, {
                     difficulty: fallbackLevel,
-                    supportedTypes: ['arithmetic'],
+                    supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
                     excludeSignatures: [...this.recentSignatures, ...trivialSignatures],
                 });
                 signature = this.problemSignature(problem);
@@ -160,14 +161,16 @@ export class MathBehaviorStrategy implements IGameBehavior {
         if (this.isSupportedProblem(problem)) {
             this.setProblem(problem);
         } else {
-            // P0-4: Perturb FALLBACK_PROBLEM if it would repeat the last signature
+            // P0-4: Perturb FALLBACK_PROBLEM if it would repeat the last signature.
+            // 1+1=2 -> 1+2=3 -> 2+1=3 -> 1+2=3 ... (never the same signature twice in a row;
+            // the old branches mapped 2+1 back onto itself because its num2 is also 1).
             const lastSig = this.recentSignatures[this.recentSignatures.length - 1];
             const fallbackSig = this.problemSignature(this.FALLBACK_PROBLEM);
             if (lastSig && lastSig === fallbackSig) {
                 this.FALLBACK_PROBLEM =
                     this.FALLBACK_PROBLEM.num2 === 1
-                        ? { ...this.FALLBACK_PROBLEM, num1: 2, num2: 1, answer: 3 }
-                        : { ...this.FALLBACK_PROBLEM, num1: 1, num2: 2, answer: 3 };
+                        ? { ...this.FALLBACK_PROBLEM, num1: 1, num2: 2, answer: 3 }
+                        : { ...this.FALLBACK_PROBLEM, num1: 2, num2: 1, answer: 3 };
             }
             this.setProblem(this.FALLBACK_PROBLEM);
         }

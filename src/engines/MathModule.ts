@@ -21,7 +21,13 @@ export class MathModule implements IGameModule {
         const level = params?.difficulty || profile.estimatedLevel || 1;
 
         // 2. Determine Problem Type (Manual Override -> Adaptive Selection)
-        const initialType = params?.type || this.pickProblemType(level, undefined, params?.max);
+        // Optional whitelist (e.g. MathModule.BUBBLE_SUPPORTED_TYPES); accepts a Set or an array.
+        const rawSupportedTypes: ReadonlySet<string> | readonly string[] | undefined = params?.supportedTypes;
+        const supportedTypes: ReadonlySet<string> | undefined =
+            rawSupportedTypes === undefined || rawSupportedTypes instanceof Set
+                ? rawSupportedTypes
+                : new Set(rawSupportedTypes);
+        const initialType = params?.type || this.pickProblemType(level, supportedTypes, params?.max);
 
         // 3. Apply AI Director Tuning (Adaptive Logic)
         const effectiveConfig = Director.tuneConfig(params || {}, profile);
@@ -73,7 +79,8 @@ export class MathModule implements IGameModule {
         if (type.startsWith('series')) return this.factories.series;
         if (type.startsWith('word')) return this.factories.word;
         if (type.includes('missing')) return this.factories.algebraic;
-        if (type.startsWith('compare') || type === 'comparison_simple') return this.factories.comparison;
+        // 'compare', 'comparison', 'comparison_simple', ... all route to ComparisonFactory
+        if (type.startsWith('compar')) return this.factories.comparison;
         return this.factories.arithmetic;
     }
 

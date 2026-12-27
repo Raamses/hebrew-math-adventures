@@ -106,10 +106,11 @@ export class ArithmeticFactory implements IProblemFactory {
             case ProblemTypes.ARITHMETIC_CARRY: {
                 operator = '+';
                 subType = 'carry';
-                if (maxLimit !== undefined && maxLimit < 200) {
-                    // P0: the 3-digit loop below can never satisfy a small max
-                    // (it hung the tab on n1_9/n1_10/n2_9/n2_10). Build the pair
-                    // directly instead — no rejection loop.
+                if (maxLimit !== undefined && maxLimit < 300) {
+                    // P0: the 3-digit loop below can never satisfy max < 300
+                    // (two 3-digit operands with a tens carry sum to >= 300; it hung
+                    // the tab on n1_9/n1_10/n2_9/n2_10). Build the pair directly
+                    // instead — no rejection loop.
                     [num1, num2] = maxLimit < 10
                         ? ArithmeticFactory.simpleSumPair(maxLimit)
                         : ArithmeticFactory.onesCarryPair(maxLimit);
@@ -174,11 +175,31 @@ export class ArithmeticFactory implements IProblemFactory {
             case ProblemTypes.SUBTRACTION_ZERO: {
                 operator = '-';
                 subType = 'zero';
-                const hundreds = RandomUtils.intInRange(1, 10);
-                const ones = RandomUtils.intInRange(0, 9);
-                num1 = hundreds * 100 + ones; // e.g. 503
-                num2 = RandomUtils.intInRange(10, Math.max(11, Math.floor(num1 / 2)));
-                if (num2 >= num1) num2 = Math.max(1, Math.floor(num1 / 2));
+                if (maxLimit !== undefined && maxLimit < 110) {
+                    // No 3-digit "1x0y" fits: subtract from a round ten (e.g. 40 - 7) instead.
+                    if (maxLimit >= 20) {
+                        const tens = RandomUtils.intInclusive(2, Math.floor(maxLimit / 10));
+                        num1 = tens * 10;
+                        num2 = RandomUtils.intInclusive(1, Math.min(num1 - 1, 9));
+                    } else {
+                        num1 = RandomUtils.intInclusive(2, Math.max(2, maxLimit));
+                        num2 = RandomUtils.intInclusive(1, num1 - 1);
+                    }
+                } else if (maxLimit !== undefined && maxLimit < 1000) {
+                    // Zero in the tens column with num1 <= maxLimit (e.g. max 250 -> 100..209).
+                    const hundreds = RandomUtils.intInclusive(1, Math.floor(maxLimit / 100));
+                    const maxOnes = Math.min(9, maxLimit - hundreds * 100);
+                    const ones = RandomUtils.intInclusive(0, maxOnes);
+                    num1 = hundreds * 100 + ones;
+                    num2 = RandomUtils.intInRange(10, Math.max(11, Math.floor(num1 / 2)));
+                    if (num2 >= num1) num2 = Math.max(1, Math.floor(num1 / 2));
+                } else {
+                    const hundreds = RandomUtils.intInRange(1, 10);
+                    const ones = RandomUtils.intInRange(0, 9);
+                    num1 = hundreds * 100 + ones; // e.g. 503
+                    num2 = RandomUtils.intInRange(10, Math.max(11, Math.floor(num1 / 2)));
+                    if (num2 >= num1) num2 = Math.max(1, Math.floor(num1 / 2));
+                }
                 break;
             }
 
