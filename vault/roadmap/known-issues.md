@@ -19,6 +19,12 @@ tags: [roadmap, issues, known]
 - **Regression test:** `src/engines/__tests__/MathModule.nodeConfigs.test.ts` generates 2,000 problems for every untyped node at 0.8×, 1× and 1.2× max and runs direct `addition_carry` checks at `max` 5/10/12/20/50/500.
 - **Unrelated:** the `unit-progression.spec.ts` `n1_10Selector` ReferenceError (cluster 7 of the 2026-09-10 run) was a separate test-code bug.
 
+## 2026-12-27 — W1.3 motion & typography hardening (pending PR #365)
+
+- **Reduced motion:** the app root in `src/App.tsx` is wrapped in Framer Motion `<MotionConfig reducedMotion="user">`, and `src/index.css` has a `@media (prefers-reduced-motion: reduce)` fallback that disables `.animate-ping`, `.animate-pulse`, `.animate-bounce` and `.animate-in` (Tailwind CSS animations that Framer Motion does not control). Exemption: `src/components/sensory/Bubble.tsx` wraps its subtree in `<MotionConfig reducedMotion="never">` (WCAG 2.3.3 essential motion) because the bubble rise `y: "110vh" -> "-20vh"` is the gameplay itself and must not skip straight off-screen under OS reduced-motion.
+- **Bidi/typography tokens:** added the Tailwind v4 `@utility unicode-bidi-isolate` and the `--font-rubik` theme token in `src/index.css`.
+- **Font weights:** `index.html` now loads Rubik weights `800` and `900` (previously 300/400/500/700), so heavy headings no longer fall back to synthesized bold.
+
 ## Active issues
 
 - **LESSON node dead code** (⚠️ bug): `GameOrchestrator.tsx:85-87` — `effectiveMode` never returns `'LESSON'`; LESSON-type nodes fall through to `'PRACTICE'`. `isLessonOpen` initialized `false`, never set `true`. The entire `if (effectiveMode === 'LESSON')` block (lines 207–216) is unreachable. Identified as B1 blocker in e2e coverage review (`vault/reviews/e2e-coverage-review.md`). **Impact:** lesson-node e2e spec cannot pass; `LessonModal` never renders. **Fix:** set `effectiveMode = 'LESSON'` when `node?.type === 'LESSON'`, wire `isLessonOpen`, render `LessonModal` with `isOpen={true}`.
