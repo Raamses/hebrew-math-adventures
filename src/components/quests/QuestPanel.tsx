@@ -12,7 +12,7 @@ interface QuestPanelProps {
 
 export const QuestPanel: React.FC<QuestPanelProps> = ({ onStartChallenge }) => {
   const { t } = useTranslation();
-  const { todayChallenge, hasCompletedToday, dailyStreak, stampAlbumProgress, dailyChallengeCorrect } = useQuest();
+  const { todayChallenge, hasCompletedToday, dailyStreak, stampAlbumProgress, dailyChallengeCorrect, todayQuests, questProgress, questClaimed, claimQuest } = useQuest();
   const { profile } = useProfile();
 
   const modeInfo = ARCADE_MODE_LABELS[todayChallenge.mode] || {
@@ -163,6 +163,49 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({ onStartChallenge }) => {
           })}
         </div>
       </div>
+
+      {/* Compact daily quests checklist */}
+      {todayQuests.length > 0 && (
+        <ul
+          data-testid="quest-panel-quests"
+          className="mb-3.5 space-y-1.5 bg-black/15 backdrop-blur-xs p-2.5 rounded-2xl border border-white/10 relative z-10"
+        >
+          {todayQuests.map((q) => {
+            const progress = questProgress[q.id] || 0;
+            const isComplete = progress >= q.target;
+            const isClaimed = questClaimed.includes(q.id);
+
+            return (
+              <li
+                key={q.id}
+                data-testid={`quest-panel-quest-${q.id}`}
+                className="flex items-center justify-between gap-2 text-xs font-bold"
+              >
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-base select-none">{q.icon}</span>
+                  <span className="truncate">{t(q.titleKey, q.titleKey)}</span>
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="text-amber-200 font-black">
+                    {Math.min(progress, q.target)}/{q.target}
+                  </span>
+                  {isClaimed ? (
+                    <span className="text-emerald-300 font-black" aria-label={t('quest.claimed')}>✓</span>
+                  ) : isComplete ? (
+                    <button
+                      type="button"
+                      onClick={() => claimQuest(q.id)}
+                      className="min-h-[44px] px-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black cursor-pointer transition-colors"
+                    >
+                      {t('quest.claim')} 💎
+                    </button>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {/* Action button / Celebration state */}
       <div className="relative z-10">

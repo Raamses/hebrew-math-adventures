@@ -42,9 +42,18 @@ interface PracticeModeProps {
     dailyChallengeTarget?: number;
 }
 
+/** Award one coin per correct answer when a practice session finishes. */
+export function awardSessionCoins(correct: number, addCoins: (amount: number) => void): number {
+    if (!Number.isFinite(correct) || correct <= 0) return 0;
+    const coins = Math.floor(correct);
+    if (coins <= 0) return 0;
+    addCoins(coins);
+    return coins;
+}
+
 export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit, problemConfig, onComplete, onMemoryMode, onInvadersMode, dailyChallengeMode, dailyChallengeTarget }) => {
     const { t, i18n } = useTranslation();
-    const { profile, incrementStreak, resetStreak, updateArcadeBestScore, recordSession } = useProfile();
+    const { profile, incrementStreak, resetStreak, addCoins, updateArcadeBestScore, recordSession } = useProfile();
     const soundManager = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
     const { logEvent } = useAnalytics();
     const { completeDailyChallenge, todayChallenge, addDailyChallengeCorrect, dailyChallengeCorrect } = useQuest();
@@ -168,6 +177,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                     skillFocus: problemConfig?.type || 'mixed',
                     gameMode: 'practice',
                 });
+                // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
+                awardSessionCoins(currentSession.correct, addCoins);
                 // Check daily challenge completion
                 checkDailyChallenge(currentSession.correct);
                 setShowSummary(true);
@@ -216,12 +227,14 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 skillFocus: problemConfig?.type || 'mixed',
                 gameMode: 'practice',
             });
+            // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
+            awardSessionCoins(session.correct, addCoins);
             // Check daily challenge completion on Game Over
             checkDailyChallenge(session.correct);
             setShowSummary(true);
             if (onComplete) onComplete(false, session.correct, session.attempts); // Game Over isn't necessarily a "Win"
         }
-    }, [session, showSummary, onComplete, isProcessing, updateArcadeBestScore]);
+    }, [session, showSummary, onComplete, isProcessing, updateArcadeBestScore, addCoins]);
 
     // Micro-checkpoint banner trigger — fires at Q3 and Q6 in STANDARD mode
     useEffect(() => {

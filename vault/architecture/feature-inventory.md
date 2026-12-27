@@ -30,6 +30,11 @@ Source: `docs/plans/PRODUCT_OVERVIEW.md` (canonical audit). Status: ✅ works / 
 | Analytics & Telemetry | ✅ | Firebase Analytics (GA4 property 519138010). 16 typed events: lifecycle, progression, performance, engagement. Env-safe fallback to console. See [[domain/analytics]]. |
 | Internationalization | ✅ | Hebrew RTL primary + English LTR, i18next |
 
+## W1.1 — Kind streaks & real coins (2026-12)
+- **Kind streaks:** `BadgeCollection` reads the calendar `useQuest().dailyStreak` (never wiped by a mistake) instead of `profile.streak`. `PracticeMode` deliberately **retains** `resetStreak()` on a wrong answer: `profile.streak` stays a per-combo consecutive-correct counter that `GameDirector` and `FrenzyOverlay` depend on. Decoupling `PracticeHeader` / `CelebrationTray` from `profile.streak` is deferred to **W1.1b**.
+- **Real coins:** `ProfileContext.addCoins` ignores non-finite / `<= 0` amounts, floors fractions, and uses functional state updaters so several same-tick calls accumulate (no stale `profile.coins` closure). `QuestContext.completeDailyChallenge` routes its reward through `addCoins` (its `updateProfile` call carries only `dailyStamps` / `lastDailyDate`). `PracticeMode` awards 1 coin per correct answer on Standard completion and Time Attack / Survival game-over. The `+N 🪙` display in `SessionSummary` is deferred to **W1.2**.
+- **Daily quests:** `QuestPanel` surfaces `todayQuests` as a compact checklist (progress + 44px claim button / ✓ when claimed), reusing the `quest.*` i18n keys. `QuestContext` clamps stored quest progress at `q.target` in both the debounced flush and the unmount flush.
+
 ## Known gaps / partials to watch
 - **Lessons**: only 1 real lesson exists; other LESSON nodes fall back.
 - **Bubble spawn playability**: see [[domain/bubble-spawn-design]] — GA4 data shows 94% node-start → node-complete drop-off (2026-08-08).
