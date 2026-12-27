@@ -42,6 +42,15 @@ interface PracticeModeProps {
     dailyChallengeTarget?: number;
 }
 
+/** Award one coin per correct answer when a practice session finishes. */
+export function awardSessionCoins(correct: number, addCoins: (amount: number) => void): number {
+    if (!Number.isFinite(correct) || correct <= 0) return 0;
+    const coins = Math.floor(correct);
+    if (coins <= 0) return 0;
+    addCoins(coins);
+    return coins;
+}
+
 export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit, problemConfig, onComplete, onMemoryMode, onInvadersMode, dailyChallengeMode, dailyChallengeTarget }) => {
     const { t, i18n } = useTranslation();
     const { profile, incrementStreak, resetStreak, addCoins, updateArcadeBestScore, recordSession } = useProfile();
@@ -169,7 +178,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                     gameMode: 'practice',
                 });
                 // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
-                if (currentSession.correct > 0) addCoins(currentSession.correct);
+                awardSessionCoins(currentSession.correct, addCoins);
                 // Check daily challenge completion
                 checkDailyChallenge(currentSession.correct);
                 setShowSummary(true);
@@ -219,7 +228,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 gameMode: 'practice',
             });
             // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
-            if (session.correct > 0) addCoins(session.correct);
+            awardSessionCoins(session.correct, addCoins);
             // Check daily challenge completion on Game Over
             checkDailyChallenge(session.correct);
             setShowSummary(true);
@@ -309,12 +318,12 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
             const evalResult = evaluateAnswer(problem, 'WRONG');
             setFeedback(t(evalResult.message || 'feedback.defaultError'));
 
+            if (resetStreak) resetStreak();
+
             const phrases = t('feedback.gentle', { returnObjects: true }) as string[];
             const phrase = Array.isArray(phrases) ? phrases[Math.floor(Math.random() * phrases.length)] : "Try again";
 
             encourage(phrase);
-
-            if (resetStreak) resetStreak();
         }
     }, [profile, problem, isProcessing, session.mode, targetLevel, submitAnswer, submitResult, soundManager, incrementStreak, resetStreak, t, celebrate, encourage]);
 

@@ -47,6 +47,7 @@ import { ProfileProvider, useProfile } from '../../context/ProfileContext';
 import { QuestProvider, useQuest } from '../../context/QuestContext';
 import { BadgeCollection } from '../badges/BadgeCollection';
 import { QuestPanel } from '../quests/QuestPanel';
+import { awardSessionCoins } from '../PracticeMode';
 
 const makeQuest = (id: string, target: number): DailyQuest => ({
   id,
@@ -149,6 +150,38 @@ describe('W1.1 kind streaks & real coins', () => {
     expect(result.current.profileCtx.profile?.coins).toBe(startCoins + 7);
     const stored = JSON.parse(localStorage.getItem('hebrew-math-profiles') ?? '[]') as Array<{ coins?: number }>;
     expect(stored[0].coins).toBe(startCoins + 7);
+  });
+
+  it('awardSessionCoins awards one coin per correct answer and persists via ProfileContext', async () => {
+    const spy = vi.fn();
+    expect(awardSessionCoins(7, spy)).toBe(7);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith(7);
+
+    const { result } = renderHook(() => useProfile(), { wrapper: ProfileProvider });
+    await act(async () => {
+      await result.current.createProfile('תמר', 7, '👧', 'owl');
+    });
+    const startCoins = result.current.profile?.coins ?? 0;
+
+    let awarded = 0;
+    act(() => {
+      awarded = awardSessionCoins(7, result.current.addCoins);
+    });
+
+    expect(awarded).toBe(7);
+    expect(result.current.profile?.coins).toBe(startCoins + 7);
+    const stored = JSON.parse(localStorage.getItem('hebrew-math-profiles') ?? '[]') as Array<{ coins?: number }>;
+    expect(stored[0].coins).toBe(startCoins + 7);
+  });
+
+  it('awardSessionCoins ignores zero, negative, NaN and sub-one counts', () => {
+    const spy = vi.fn();
+    expect(awardSessionCoins(0, spy)).toBe(0);
+    expect(awardSessionCoins(-2, spy)).toBe(0);
+    expect(awardSessionCoins(Number.NaN, spy)).toBe(0);
+    expect(awardSessionCoins(0.5, spy)).toBe(0);
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('practice coins and the daily-challenge reward both persist when awarded in the same tick', async () => {
