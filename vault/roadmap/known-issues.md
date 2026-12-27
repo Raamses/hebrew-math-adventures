@@ -25,14 +25,15 @@ tags: [roadmap, issues, known]
 - **Bidi/typography tokens:** added the Tailwind v4 `@utility unicode-bidi-isolate` and the `--font-rubik` theme token in `src/index.css`.
 - **Font weights:** `index.html` now loads Rubik weights `800` and `900` (previously 300/400/500/700), so heavy headings no longer fall back to synthesized bold.
 
-## 2026-12-27 — W1.5a pause & game-over audio
+## 2026-12-27 — W1.5a / W1.5b pause & game-over / memory audio (✅ merged in PR #376 `c544d6e` & PR #380 `4380be7`)
 
 - **Pause freezes the engine:** `useGameEngine(config, behavior, callbacks?, isPaused = false)` takes an optional 4th arg. While paused it cancels the rAF loop and nothing ticks or spawns. On the first frame after a resume it only re-syncs `lastTimerTickRef`, `lastFrameTime` and `lastTargetSeenTime` to the current time, so a pause never docks a phantom Blitz second and never trips the stale-frame spawn-credit reset or the target-drought safety net. A `lastFrameTime` of `0` (engine mounted paused) is left as is, so the initial spawn burst still seeds. Covered by `src/engines/bubble/__tests__/useGameEngine.pause.test.ts`.
 - **Wiring:** `BubbleGame` passes `isMenuOpen || isSettingsOpen` to `BubbleGameContainer` (new `isPaused` prop), which forwards it to `useGameEngine` **and to every `<Bubble>`**.
 - **Bubbles freeze too (review F1.1):** each `<Bubble>` animates and detects off-screen on its own, outside the engine's rAF loop. With `isPaused` it now drives its rise through `useAnimationControls`: a pause stops the bubble in place, and a resume continues over the remaining duration (no restart of the full fall, no jump). While paused the `IntersectionObserver` is disconnected, so `onOffScreen` cannot fire; a new observer reports the position on resume. Clicks, pointer events and `animate-pulse` are also off while paused.
 - **Pop/off-screen guards:** `handlePop` (returns `undefined`) and `handleOffScreen` in `useGameEngine` do nothing while paused, and `onPopWrapper` in `BubbleGameContainer` drops pops while paused.
 - **Game-over audio:** on a loss, `BubbleGameContainer` now calls `soundManager.playGameOver()` instead of `playWrongSound()`. The unused `playWrong: playWrongSound` alias was removed.
-- **Deferred:** the `MemoryDuelGame` stale-closure audio fix is **W1.5b**. `MathInvadersGame` pause/audio and its two-step exit are **W1.5c**.
+- **MemoryDuelGame audio (`W1.5b`, PR #380 `4380be7`):** removed the stale-closure `setTimeout` in `handleFlipCard` and replaced it with two `useEffect`s keyed on `matchedCount` / `wrongPair` using destructured stable `playCorrect` / `playWrong` / `vibrate` callbacks so re-renders (`elapsedTime` ticks) never replay sounds.
+- **Deferred:** `MathInvadersGame` pause/audio and its two-step exit are **W1.5c**.
 
 ## Active issues
 
@@ -40,7 +41,7 @@ tags: [roadmap, issues, known]
 
 - **Bubble spawn playability** (⚠️ active concern): 94% node-start → node-complete drop-off, 23% of node starters never answer a question (GA4 data, 2026-08-08). Variant-aware spawn-X clamp landed (ADR 2026-08-bubble-spawn-x-overflow-clamp). Real kid playtesting still needed. See [[domain/bubble-spawn-design]] and [[domain/analytics]].
 
-- **Chunk size warning** (⚠️ build): Vite build emits a 910 kB JS chunk (gzip: 265 kB), exceeding the 500 kB threshold. No `manualChunks` config in `vite.config.ts`. Single-bundle load impacts first-paint on mobile. **Fix:** add `build.rollupOptions.output.manualChunks` to split vendor libs.
+- **Cross-instance mute state (`W1.7b` follow-up):** `useSoundManager` still uses per-instance `useState` for `isMuted` (`src/hooks/useSoundManager.ts:168-179`), so muting from one hook call site does not propagate to another mounted instance. Repro preserved in `src/__tests__/zz-repro-mute.test.ts` (ported from the deleted legacy hooks in PR #377).
 
 - **E2E suite failures** (⚠️ testing): Aug 20 run — 53 passed / 40 failed / 1 skipped / 5 did not run (99 total, 58.4 min against deployed Firebase site). Root causes:
   1. **Generic timeout (30 tests)** — 120s Playwright timeout too short for deployed site latency (fix card: increase to 180s — partially applied)
@@ -50,8 +51,6 @@ tags: [roadmap, issues, known]
   5. **ERR_CONNECTION_REFUSED (1 test)** — invaders spec targets localhost:5173 instead of deployed site
   6. **Star tier assertion (1 test)** — perfect-run star calculation mismatch (fix card: strip Unicode directional marks)
   **Status:** fix cards created on workboard, some partially applied. **Next step:** re-run full suite to verify.
-
-- **Sound handling incomplete** (🔧 debt): `PracticeMode` migrated to `useSound` ✅. Raw `soundGarden` ternaries remain in `BubbleGameContainer`, `MathInvadersGame`, `MemoryDuelGame`. See ADR 2026-08-centralize-sound.
 
 - **Lesson coverage** (📏 gap): 20 lesson files exist in `src/lessons/` (plus the `index.ts` registry; up from 1). Curriculum covers Gr 1–6 (ages 5–11) with many more LESSON-type nodes. Nodes without dedicated lesson content fall back to the default lesson (`INTRO_PLACEHOLDER_LESSON` via `getLessonForNode`).
 
@@ -76,6 +75,8 @@ tags: [roadmap, issues, known]
 - ~~**Star rewards hardcoded to 3**~~ — ✅ fixed (ADR 2026-08-dynamic-star-tiers, commit `a3e664c`).
 - ~~**WorldMap dead code**~~ — ✅ resolved (world-config consolidation, commit `45304c4`).
 - ~~**LESSON node dead code**~~ — ✅ fixed in `54079a1` (on `main`) and verified live in `src/components/GameOrchestrator.tsx`: `effectiveMode` returns `'LESSON'` when `node?.type === 'LESSON'`, a `useEffect` sets `isLessonOpen` to `true` for node-driven LESSON mode, and the `effectiveMode === 'LESSON'` branch renders `LessonModal` via `getLessonForNode(node?.id)` (unregistered nodes fall back to the default lesson). Covered by `src/components/__tests__/GameOrchestrator.lesson.test.tsx`. The fix landed 2026-08-11, so the `lesson-node-completion` failure in the 2026-09-10 run (cluster 5) is a separate e2e problem, not this dead code.
+- ~~**Sound handling incomplete**~~ — ✅ resolved in **W1.7** (PR #377 `e5b7e0f`): all 4 game components (`PracticeMode`, `BubbleGameContainer`, `MathInvadersGame`, `MemoryDuelGame`) use `useSoundManager({ soundGardenEnabled })`, and dead legacy hooks `useSound.ts` / `useMusicalSound.ts` + their legacy tests were removed. `src/__tests__/zz-repro-mute.test.ts` was preserved and ported to `useSoundManager` for the cross-instance mute follow-up (`W1.7b`).
+- ~~**Chunk size warning**~~ — ✅ resolved for entry chunk in **W1.8** (PR #378 `1e3aad9`): `manualChunks` + lazy secondary routes dropped entry `index` to `238.74 kB` (`70.83 kB` gzip) and split `vendor-firebase-analytics` (`10.09 kB`) separately from `vendor-firebase` (`31.30 kB`). `PrepScreen <= 300 kB` (currently `326.22 kB` + `prep-reading` `921.82 kB`) is tracked as **W1.8b** in [[roadmap/backlog]].
 
 ## How to log new issues
 Create a dated note in `roadmap/known-issues.md` or link from [[INDEX]]. Keep entries factual with a "status" field.
