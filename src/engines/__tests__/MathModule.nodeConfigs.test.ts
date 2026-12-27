@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { MathModule } from '../MathModule';
-import { ArithmeticFactory, ProblemTypes } from '../ProblemFactory';
+import { ArithmeticFactory, ComparisonFactory, ProblemTypes } from '../ProblemFactory';
 import { SensoryFactory } from '../SensoryFactory';
 import { MathBehaviorStrategy } from '../bubble/strategies/MathStrategy';
 import type { GameConfig } from '../bubble/types';
@@ -35,6 +35,20 @@ const nodeMax = (node: LearningNode): number | undefined => {
     const max = node.config?.max;
     return typeof max === 'number' ? max : undefined;
 };
+
+const makeConfig = (): GameConfig => ({
+    modeName: 'test',
+    spawnIntervalMs: 1000,
+    maxOnScreen: 8,
+    distractorRatio: 2,
+    baseVelocity: 0.5,
+    winCondition: { type: 'target_count' as const, value: 10 },
+    failCondition: { type: 'strikes' as const, value: 3 },
+    difficultyScale: 'linear' as const,
+    levelMultiplier: 1.0,
+    theme: 'space',
+    vfxEnabled: true,
+});
 
 describe('MathModule — learning-path node configs (P0 carry hang)', () => {
     it('covers the mixed challenge/boss nodes', () => {
@@ -134,20 +148,6 @@ describe('ArithmeticFactory — sub_zero respects max (W1.6a)', () => {
 
 describe('MathModule — supportedTypes whitelist (W1.6b)', () => {
     const UNSUPPORTED: readonly string[] = ['compare', 'series', 'word'];
-
-    const makeConfig = (): GameConfig => ({
-        modeName: 'test',
-        spawnIntervalMs: 1000,
-        maxOnScreen: 8,
-        distractorRatio: 2,
-        baseVelocity: 0.5,
-        winCondition: { type: 'target_count' as const, value: 10 },
-        failCondition: { type: 'strikes' as const, value: 3 },
-        difficultyScale: 'linear' as const,
-        levelMultiplier: 1.0,
-        theme: 'space',
-        vfxEnabled: true,
-    });
 
     it('Set whitelist at level 3 never emits compare/series/word', () => {
         const mathModule = new MathModule();
@@ -256,6 +256,84 @@ describe('MathModule — supportedTypes whitelist (W1.6b)', () => {
             for (const [, params] of calls) {
                 expect(params?.supportedTypes).toBe(MathModule.BUBBLE_SUPPORTED_TYPES);
             }
+        } finally {
+            spy.mockRestore();
+        }
+    });
+});
+
+describe('W1.6c — compar* routing, fallback alternation, and perturbation answer', () => {
+    it.each(['comparison', 'comparison_complex'])('%s routes to ComparisonFactory within max', (type) => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 500; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), { type, max: 20 });
+            expect(p.type).toBe('compare');
+            if (p.type === 'compare') {
+                expect(p.num1).toBeGreaterThanOrEqual(1);
+                expect(p.num1).toBeLessThanOrEqual(20);
+                expect(p.num2).toBeGreaterThanOrEqual(1);
+                expect(p.num2).toBeLessThanOrEqual(20);
+            }
+        }
+    });
+
+    it('MathBehaviorStrategy FALLBACK_PROBLEM alternates 1+2 / 2+1 without consecutive repeats', () => {
+        const compare = new ComparisonFactory().generate(1, 'compare', { max: 20 });
+        const spy = vi
+            .spyOn(MathModule.prototype, 'generateProblem')
+            .mockImplementation(() => ({ ...compare }));
+        try {
+            const strategy = new MathBehaviorStrategy();
+            const config = makeConfig();
+            const equations: string[] = [];
+            for (let step = 0; step < 6; step++) {
+                strategy.regenerateProblem(1, config);
+                equations.push(String(strategy.getInstructionKey().params?.equation));
+                if (step > 0) {
+                    expect(strategy.getTargetValue()).toBe(3);
+                }
+            }
+            expect(equations).toEqual([
+                '1 + 1 = ?',
+                '1 + 2 = ?',
+                '2 + 1 = ?',
+                '1 + 2 = ?',
+                '2 + 1 = ?',
+                '1 + 2 = ?',
+            ]);
+            for (let i = 1; i < equations.length; i++) {
+                expect(equations[i]).not.toBe(equations[i - 1]);
+            }
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
+    it('MathBehaviorStrategy colliding-signature perturbation recomputes the answer (F1.7)', () => {
+        const colliding: ArithmeticProblem = {
+            type: 'arithmetic',
+            id: 'colliding',
+            num1: 4,
+            num2: 5,
+            operator: '+',
+            missing: 'answer',
+            answer: 9,
+        };
+        const spy = vi
+            .spyOn(MathModule.prototype, 'generateProblem')
+            .mockImplementation(() => ({ ...colliding }));
+        try {
+            const strategy = new MathBehaviorStrategy();
+            const config = makeConfig();
+
+            // Prime recentSignatures with 4 + 5 = 9.
+            strategy.regenerateProblem(1, config);
+            expect(strategy.getTargetValue()).toBe(9);
+
+            // Every candidate collides → perturbation to 4 + 6 must answer 10, not stale 9.
+            strategy.regenerateProblem(1, config);
+            expect(strategy.getInstructionKey().params?.equation).toBe('4 + 6 = ?');
+            expect(strategy.getTargetValue()).toBe(10);
         } finally {
             spy.mockRestore();
         }
