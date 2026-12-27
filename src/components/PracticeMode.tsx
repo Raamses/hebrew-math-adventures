@@ -59,6 +59,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
     const { completeDailyChallenge, todayChallenge, addDailyChallengeCorrect, dailyChallengeCorrect } = useQuest();
     // Track daily challenge completion to avoid double-calling
     const dailyChallengeClaimedRef = useRef(false);
+    // Daily-challenge coin bonus earned during the current session (shown in the summary)
+    const dailyChallengeBonusRef = useRef(0);
     // Track accumulated correct in a ref to avoid stale closures
     const dailyChallengeCorrectRef = useRef(dailyChallengeCorrect);
     useEffect(() => {
@@ -111,6 +113,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
 
     // Summary State
     const [showSummary, setShowSummary] = useState(false);
+    const [lastEarnedCoins, setLastEarnedCoins] = useState(0);
 
     // Daily challenge: check completion at session end.
     // Progress accumulates across sessions via QuestContext (for when target > session length).
@@ -120,7 +123,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
     // Track how many correct answers from this session have already been added to the daily total.
     // This lets us check after EVERY correct answer while only accumulating the delta.
     const sessionAddedCorrectRef = useRef(0);
-    const checkDailyChallenge = (sessionCorrect: number) => {
+    const checkDailyChallenge = (sessionCorrect: number): void => {
         if (dailyChallengeClaimedRef.current) return;
         // Only accumulate the new correct answers since last check
         const newCorrect = sessionCorrect - sessionAddedCorrectRef.current;
@@ -147,6 +150,9 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
         if (result) {
             dailyChallengeClaimedRef.current = true;
             console.log(`[DC DEBUG] Daily challenge complete! +${result.total} coins, streak: ${result.newStreak}`);
+        }
+        if (result && result.total > 0) {
+            dailyChallengeBonusRef.current += result.total;
         }
     };
 
@@ -178,9 +184,10 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                     gameMode: 'practice',
                 });
                 // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
-                awardSessionCoins(currentSession.correct, addCoins);
+                const practiceCoins = awardSessionCoins(currentSession.correct, addCoins);
                 // Check daily challenge completion
                 checkDailyChallenge(currentSession.correct);
+                setLastEarnedCoins(practiceCoins + dailyChallengeBonusRef.current);
                 setShowSummary(true);
                 if (onComplete) onComplete(true, currentSession.correct, currentSession.attempts);
             } else {
@@ -228,9 +235,10 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 gameMode: 'practice',
             });
             // Real coins: 1 per correct answer (daily-challenge bonus is awarded by QuestContext)
-            awardSessionCoins(session.correct, addCoins);
+            const practiceCoins = awardSessionCoins(session.correct, addCoins);
             // Check daily challenge completion on Game Over
             checkDailyChallenge(session.correct);
+            setLastEarnedCoins(practiceCoins + dailyChallengeBonusRef.current);
             setShowSummary(true);
             if (onComplete) onComplete(false, session.correct, session.attempts); // Game Over isn't necessarily a "Win"
         }
@@ -274,6 +282,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
         setIsModeSelectorOpen(false);
         hasInitializedRef.current = true;
         sessionStartTime.current = Date.now();
+        dailyChallengeBonusRef.current = 0;
+        setLastEarnedCoins(0);
         sessionAddedCorrectRef.current = 0; // reset for new session
         lastCheckpointRef.current = null; // reset checkpoints for new session
         initSession(mode);
@@ -330,6 +340,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
     const handleRestart = () => {
         setIsMenuOpen(false);
         sessionStartTime.current = Date.now();
+        dailyChallengeBonusRef.current = 0;
+        setLastEarnedCoins(0);
         sessionAddedCorrectRef.current = 0; // reset daily challenge tracking for new session
         lastCheckpointRef.current = null; // reset checkpoints for new session
         // If it was Free Play, show selector again. If Saga, just restart Standard.
@@ -343,6 +355,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
     const handlePlayAgain = () => {
         setShowSummary(false);
         sessionStartTime.current = Date.now();
+        dailyChallengeBonusRef.current = 0;
+        setLastEarnedCoins(0);
         sessionAddedCorrectRef.current = 0; // reset daily challenge tracking for new session
         lastCheckpointRef.current = null; // reset checkpoints for new session
         if (!problemConfig) {
@@ -440,6 +454,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 correctCount={session.correct}
                 totalCount={session.attempts}
                 totalScore={session.score}
+                coinsEarned={lastEarnedCoins}
                 onPlayAgain={handlePlayAgain}
                 onExit={onExit}
             />

@@ -9,6 +9,7 @@ interface SessionSummaryProps {
     correctCount: number;
     totalCount: number;
     totalScore: number;
+    coinsEarned?: number;
     onPlayAgain: () => void;
     onExit: () => void;
 }
@@ -19,6 +20,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
     correctCount,
     totalCount,
     totalScore,
+    coinsEarned = 0,
     onPlayAgain,
     onExit
 }) => {
@@ -70,6 +72,13 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                                 <span className="text-2xl font-bold text-purple-700">{totalScore}</span>
                                 <span className="text-xs text-slate-500">{t('summary.totalScore')}</span>
                             </div>
+                            {coinsEarned > 0 && (
+                                <div data-testid="summary-coins" className="bg-amber-50 p-3 rounded-2xl border-2 border-amber-100 flex items-center justify-center gap-2 col-span-2">
+                                    <span className="text-xl" aria-hidden="true">🪙</span>
+                                    <span dir="ltr" className="text-2xl font-bold text-amber-700">+{coinsEarned}</span>
+                                    <span className="text-xs text-slate-600">{t('shop.coins')}</span>
+                                </div>
+                            )}
                         </div>
 
                         <div className="bg-slate-50 p-3 rounded-2xl border-2 border-slate-100 text-center">
