@@ -107,7 +107,7 @@ export const TreasureShop: React.FC<TreasureShopProps> = ({ open, onClose }) => 
                           ) : isOwned ? (
                             <button
                               onClick={() => handleEquip(item.category, item.id)}
-                              className="px-3 py-1.5 rounded-full bg-blue-500 text-white text-xs font-bold hover:bg-blue-600 transition-colors min-h-[36px]"
+                              className="px-3 py-2 rounded-full bg-blue-500 text-white text-xs font-bold hover:bg-blue-600 transition-colors min-h-[44px] min-w-[44px]"
                             >
                               {t('shop.equip')}
                             </button>
@@ -115,7 +115,7 @@ export const TreasureShop: React.FC<TreasureShopProps> = ({ open, onClose }) => 
                             <button
                               onClick={() => handleBuy(item.id, item.price)}
                               disabled={!canAfford}
-                              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors min-h-[36px] ${
+                              className={`px-3 py-2 rounded-full text-xs font-bold transition-colors min-h-[44px] min-w-[44px] ${
                                 canAfford
                                   ? 'bg-yellow-400 text-yellow-800 hover:bg-yellow-500'
                                   : 'bg-slate-200 text-slate-400 cursor-not-allowed'

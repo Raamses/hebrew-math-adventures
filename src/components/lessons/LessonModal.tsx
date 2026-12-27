@@ -98,11 +98,11 @@ export const LessonModal: React.FC<LessonModalProps> = ({ isOpen, lesson, onClos
             <div className="w-full max-w-5xl h-full max-h-[56rem] md:h-auto md:max-h-none md:aspect-video bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl relative flex flex-col">
 
                 {/* Header / Close */}
-                <div className="absolute top-4 right-4 z-40">
+                <div className="absolute top-4 start-4 z-40">
                     <button
                         onClick={onClose}
                         aria-label={t('lessons.controls.close')}
-                        className="p-2 bg-slate-100 rounded-full hover:bg-slate-200"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 bg-slate-100 rounded-full hover:bg-slate-200"
                     >
                         <X size={24} className="text-slate-600" />
                     </button>
@@ -125,7 +125,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ isOpen, lesson, onClos
                             initial={{ opacity: 0, scale: 0.8, y: -20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             transition={{ delay: 0.2, type: 'spring' }}
-                            className="absolute top-6 left-0 w-full text-center z-30 px-4 pointer-events-none"
+                            className="absolute top-6 inset-x-0 text-center z-30 px-4 pointer-events-none"
                         >
                             <h1 className="text-4xl md:text-6xl font-black text-indigo-700 drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] tracking-tight">
                                 {t(lesson.title)}
@@ -158,7 +158,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ isOpen, lesson, onClos
                 {/* Footer / Controls */}
                 <div className="order-3 h-20 md:h-32 shrink-0 bg-white border-t border-slate-100 flex items-center px-4 md:px-8 relative z-20 rounded-b-[2rem] md:rounded-b-[3rem]">
                     {/* Step progress + optional hint, kept clear of the mascot on the right-hand (RTL start) side */}
-                    <div className="mr-auto ml-8 text-right hidden md:block">
+                    <div className="ms-auto me-8 text-start hidden md:block">
                         <div data-testid="lesson-step-progress" className="text-lg font-bold text-slate-500">
                             {t('lessons.controls.stepProgress', { current: stepIndex + 1, total: stepCount })}
                         </div>
@@ -168,7 +168,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ isOpen, lesson, onClos
                     </div>
 
                     {/* Next Button */}
-                    <div className="ml-auto">
+                    <div className="me-auto">
                         <button
                             data-testid="lesson-next"
                             onClick={handleNext}

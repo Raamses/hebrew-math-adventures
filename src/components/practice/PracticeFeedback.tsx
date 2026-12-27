@@ -49,7 +49,8 @@ export const PracticeFeedback: React.FC<PracticeFeedbackProps> = ({
             {showConfetti && <Confetti key={`confetti-${burstId}`} />}
 
             {/* Peeking Mascot — fixed bottom-right, doesn't affect layout */}
-            <div className="fixed bottom-2 right-0 z-40 pointer-events-none">
+            {/* right-0 is kept until e2e/wrong-answer-feedback.spec.ts:74 migrates to data-testid="practice-mascot" (then a t2 PR can switch to start-0) */}
+            <div data-testid="practice-mascot" className="fixed bottom-2 right-0 z-40 pointer-events-none">
                 <motion.div
                     initial={{ x: '55%' }}
                     animate={{ x: showBubble ? '0%' : '55%' }}

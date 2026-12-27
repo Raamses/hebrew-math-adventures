@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CURRICULUM } from '../../data/learningPath';
 import { useProgress } from '../../context/ProgressContext';
 import type { LearningNode } from '../../types/learningPath';
@@ -69,6 +69,33 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
 
     const toggleLanguage = () => {
         i18n.changeLanguage(i18n.language === 'en' ? 'he' : 'en');
+    };
+
+    // Locked-node feedback: brief shake instead of a silent no-op.
+    const [shakingNodeId, setShakingNodeId] = useState<string | null>(null);
+    const shakeTimerRef = useRef<number | null>(null);
+
+    useEffect(() => () => {
+        if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+    }, []);
+
+    const handleNodeActivate = (node: LearningNode, unitId: string, locked: boolean) => {
+        if (!locked) {
+            logEvent('node_select', {
+                node_id: node.id,
+                unit_id: unitId,
+                node_type: node.type,
+                is_locked: false
+            });
+            onNodeSelect(node);
+            return;
+        }
+        if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+        setShakingNodeId(node.id);
+        shakeTimerRef.current = window.setTimeout(() => {
+            setShakingNodeId(null);
+            shakeTimerRef.current = null;
+        }, 450);
     };
 
     return (
@@ -164,9 +191,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -12, scale: 0.95 }}
                                 transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                                className={`fixed top-14 ${
-                                    isRtl ? 'left-3' : 'right-3'
-                                } z-50 w-[calc(100vw-24px)] max-w-xs bg-white rounded-3xl p-3.5 shadow-2xl border border-slate-100 text-slate-800`}
+                                className="fixed top-14 end-3 z-50 w-[calc(100vw-24px)] max-w-xs bg-white rounded-3xl p-3.5 shadow-2xl border border-slate-100 text-slate-800"
                             >
                                 <div className="flex flex-col gap-2">
                                     {/* Menu Header */}
@@ -393,7 +418,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                         variants={unitVariants}
                     >
                         {/* Unit Title Badge */}
-                        <div className={`absolute top-4 ${isRtl ? 'right-4' : 'left-4'} bg-white/60 px-3 py-1 rounded-full text-sm font-bold uppercase tracking-wide text-slate-600 z-10`}>
+                        <div className="absolute top-4 start-4 bg-white/60 px-3 py-1 rounded-full text-sm font-bold uppercase tracking-wide text-slate-600 z-10">
                             {t(`saga.${unit.id}_title`)}
                         </div>
 
@@ -423,25 +448,30 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                     <motion.div
                                         key={node.id}
                                         data-testid={`saga-node-${node.id}`}
-                                        className="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer"
+                                        className="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:ring-offset-2 rounded-2xl"
                                         style={{ left: `${node.position.x}%`, top: `${150 * (index + 0.5)}px` }}
-                                        onClick={() => {
-                                            if (!locked) {
-                                                logEvent('node_select', {
-                                                    node_id: node.id,
-                                                    unit_id: unit.id,
-                                                    node_type: node.type,
-                                                    is_locked: false
-                                                });
-                                                onNodeSelect(node);
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-disabled={locked}
+                                        aria-label={locked ? `${t(`saga.${node.id}_title`)} (${t('saga.locked')})` : t(`saga.${node.id}_title`)}
+                                        data-shaking={shakingNodeId === node.id ? 'true' : undefined}
+                                        onClick={() => handleNodeActivate(node, unit.id, locked)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                handleNodeActivate(node, unit.id, locked);
                                             }
                                         }}
                                         variants={nodeVariants}
                                         whileHover={{ scale: locked ? 1 : 1.1 }}
                                         whileTap={{ scale: locked ? 1 : 0.95 }}
                                     >
-                                        {/* The Button */}
-                                        <div className={`
+                                        {/* The Button (inner wrapper carries the locked-node shake so nodeVariants stay untouched) */}
+                                        <motion.div
+                                            animate={{ x: shakingNodeId === node.id ? [0, -8, 8, -6, 6, 0] : 0 }}
+                                            transition={{ duration: 0.4 }}
+                                        >
+                                            <div className={`
                                             w-20 h-20 rounded-full flex items-center justify-center
                                             border-4 shadow-[0_8px_0_rgb(0,0,0,0.2)] transition-colors duration-300
                                             ${locked
@@ -451,16 +481,17 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                                     : 'bg-white border-slate-200 hover:border-blue-400'
                                             }
                                         `}>
-                                            {locked ? (
-                                                <Lock className="text-slate-500 w-8 h-8" aria-hidden="true" />
-                                            ) : stars > 0 ? (
-                                                <div className="text-center">
-                                                    <span className="text-2xl font-black text-slate-700">{index + 1}</span>
-                                                </div>
-                                            ) : (
-                                                <Star className="text-blue-500 w-8 h-8 fill-blue-500" aria-hidden="true" />
-                                            )}
-                                        </div>
+                                                {locked ? (
+                                                    <Lock className="text-slate-500 w-8 h-8" aria-hidden="true" />
+                                                ) : stars > 0 ? (
+                                                    <div className="text-center">
+                                                        <span className="text-2xl font-black text-slate-700">{index + 1}</span>
+                                                    </div>
+                                                ) : (
+                                                    <Star className="text-blue-500 w-8 h-8 fill-blue-500" aria-hidden="true" />
+                                                )}
+                                            </div>
+                                        </motion.div>
 
                                         {/* Stars Indicator */}
                                         {!locked && stars > 0 && (
