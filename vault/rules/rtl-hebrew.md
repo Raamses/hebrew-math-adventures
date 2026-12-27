@@ -33,4 +33,9 @@ tags: [rtl, hebrew, i18n]
 - Full Hebrew (RTL primary) + English (LTR secondary) via `i18next`.
 - Switch document direction dynamically (`dir="rtl"`).
 
+## W1.2 — Hebrew-clean HUD & Summary
+- HUD/Summary strings are localized, never hardcoded: `summary.stars`, `game.secondsShort` (`{{count}} שנ׳` / `{{count}}s`), `game.fusionMerged` (`×{{multiplier}} · {{count}} ממוזגות`). The Summary coins card (`data-testid="summary-coins"`) uses `shop.coins`.
+- Minimum text size is `text-xs` (no `text-[9px]`/`text-[10px]`). NEVER apply `uppercase` or `tracking-widest` to Hebrew text.
+- `data-testid="hud-level"` marks the HUD level badge. The visible `Lv {sessionLevel}` text is kept until `e2e/bubble-bugfixes.spec.ts:202` (`getByText('Lv 3')`) migrates to that test id in a `t2` PR.
+
 > **This is the #1 rule.** Breaking RTL/Hebrew compliance is a release blocker.

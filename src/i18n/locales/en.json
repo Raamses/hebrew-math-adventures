@@ -548,6 +548,7 @@
     "subtitle": "Great effort!",
     "points": "Points",
     "accuracy": "Accuracy",
+    "stars": "Stars",
     "totalScore": "Total Score",
     "result": "You answered <c>{{correct}}</c> out of <t>{{total}}</t> questions correctly",
     "playAgain": "Play Again",
@@ -575,6 +576,8 @@
   },
   "game": {
     "progress": "Progress",
+    "secondsShort": "{{count}}s",
+    "fusionMerged": "×{{multiplier}} · {{count}} merged",
     "questionCount": "Question {{current}} of {{total}}",
     "howMuch": "How much is...?",
     "completePattern": "Complete the pattern:",

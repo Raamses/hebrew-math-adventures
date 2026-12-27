@@ -9,6 +9,7 @@ interface SessionSummaryProps {
     correctCount: number;
     totalCount: number;
     totalScore: number;
+    coinsEarned?: number;
     onPlayAgain: () => void;
     onExit: () => void;
 }
@@ -19,6 +20,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
     correctCount,
     totalCount,
     totalScore,
+    coinsEarned,
     onPlayAgain,
     onExit
 }) => {
@@ -59,13 +61,21 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                             <div data-testid="summary-stars" className="bg-yellow-50 p-3 rounded-2xl border-2 border-yellow-100 flex flex-col items-center">
                                 <Star className="text-yellow-500 mb-1" size={24} fill="currentColor" />
                                 <span className="text-2xl font-bold text-slate-700">+{starsGained}</span>
-                                <span className="text-xs text-slate-500">Stars</span>
+                                <span className="text-xs text-slate-500">{t('summary.stars')}</span>
                             </div>
                             <div data-testid="summary-accuracy" className="bg-blue-50 p-3 rounded-2xl border-2 border-blue-100 flex flex-col items-center">
                                 <div className="text-2xl mb-1">🎯</div>
                                 <span className="text-2xl font-bold text-slate-700">{accuracy}%</span>
                                 <span className="text-xs text-slate-500">{t('summary.accuracy')}</span>
                             </div>
+                            {coinsEarned !== undefined && coinsEarned > 0 && (
+                                <div data-testid="summary-coins" className="bg-amber-50 p-3 rounded-2xl border-2 border-amber-100 flex flex-col items-center col-span-2">
+                                    <span className="text-2xl font-bold text-amber-700">
+                                        <span dir="ltr">+{coinsEarned}</span> 🪙
+                                    </span>
+                                    <span className="text-xs text-slate-500">{t('shop.coins')}</span>
+                                </div>
+                            )}
                             <div className="bg-purple-50 p-3 rounded-2xl border-2 border-purple-100 flex flex-col items-center col-span-2">
                                 <span className="text-2xl font-bold text-purple-700">{totalScore}</span>
                                 <span className="text-xs text-slate-500">{t('summary.totalScore')}</span>

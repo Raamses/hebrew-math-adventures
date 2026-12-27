@@ -548,6 +548,7 @@
     "subtitle": "כל הכבוד על המאמץ",
     "points": "נקודות",
     "accuracy": "דיוק",
+    "stars": "כוכבים",
     "totalScore": "ניקוד כולל",
     "result": "ענית נכון על <c>{{correct}}</c> מתוך <t>{{total}}</t> שאלות",
     "playAgain": "סיבוב נוסף",
@@ -575,6 +576,8 @@
   },
   "game": {
     "progress": "התקדמות",
+    "secondsShort": "{{count}} שנ׳",
+    "fusionMerged": "×{{multiplier}} · {{count}} ממוזגות",
     "questionCount": "שאלה {{current}} מתוך {{total}}",
     "howMuch": "?כמה זה",
     "completePattern": ":השלימו את הסדרה",

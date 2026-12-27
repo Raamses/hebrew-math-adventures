@@ -586,7 +586,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                             }`}>
                                 {(gameState.timeLeft ?? 0) < 10 && <div className="w-2 h-2 rounded-full bg-red-500 animate-ping" />}
                                 <span className={`font-bold text-sm ${(gameState.timeLeft ?? 0) < 10 ? 'text-red-600' : 'text-slate-800'}`}>
-                                    {gameState.timeLeft ?? 0}s
+                                    {t('game.secondsShort', { count: gameState.timeLeft ?? 0 })}
                                 </span>
                             </div>
                         </div>
@@ -602,14 +602,14 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
 
                     {/* (b) thin title-chip row directly below HUD */}
                     <div className="bg-green-100/80 border border-green-200 px-3 py-0.5 rounded-full mt-2">
-                        <span className="text-[9px] font-bold text-green-700 tracking-widest uppercase">
+                        <span className="text-xs font-bold text-green-700">
                             {t('blitz.titleChip')}
                         </span>
                     </div>
 
                     {/* (c) problem card HERO */}
                     <div className="w-full max-w-[340px] mt-2 bg-white/85 backdrop-blur-md border border-blue-300 rounded-2xl py-3 px-4 shadow-sm flex flex-col items-center">
-                        <span className="text-[10px] font-bold text-slate-500 mb-1" dir={i18n.dir()}>
+                        <span className="text-xs font-bold text-slate-500 mb-1" dir={i18n.dir()}>
                             {t('blitz.instruction')}
                         </span>
                         <div dir="ltr" style={{ unicodeBidi: 'isolate' }} className="font-mono text-[44px] font-bold text-slate-800 leading-none tracking-tight">
@@ -633,7 +633,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                                 <span className="text-xs">🌀</span>
                                 <span data-testid="fusion-streak" className={`font-bold text-xs ${fusionState.fusionStreak >= 3 ? 'text-cyan-700' : 'text-slate-700'}`}>{fusionState.fusionStreak}</span>
                                 {fusionState.fusionStreak >= 3 && (
-                                    <span data-testid="fusion-multiplier" className="text-[10px] font-bold text-violet-600">
+                                    <span data-testid="fusion-multiplier" className="text-xs font-bold text-violet-600">
                                         {fusionState.fusionStreak >= 10 ? '5×' : fusionState.fusionStreak >= 7 ? '3×' : fusionState.fusionStreak >= 5 ? '2×' : '1.5×'}
                                     </span>
                                 )}
@@ -642,7 +642,8 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         {/* Level badge */}
                         <div className="flex items-center gap-0.5 bg-purple-100/90 backdrop-blur-sm px-2 py-1 rounded-full shadow-sm border border-purple-200">
                             <Star size={12} className="text-purple-500 fill-purple-500" />
-                            <span className="font-bold text-purple-700 text-xs">Lv {sessionLevel}</span>
+                            {/* Keep `Lv {sessionLevel}` until e2e/bubble-bugfixes.spec.ts:202 (getByText('Lv 3')) migrates to data-testid="hud-level" in a t2 PR. */}
+                            <span data-testid="hud-level" className="font-bold text-purple-700 text-xs">Lv {sessionLevel}</span>
                         </div>
                         {/* Timer badge (time_limit modes only) */}
                         {isTimeLimit && (
@@ -651,7 +652,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                             }`}>
                                 <Clock size={14} className={(gameState.timeLeft ?? 0) < 10 ? 'text-red-500 fill-red-500' : 'text-blue-500'} />
                                 <span className={`font-bold text-xs ${(gameState.timeLeft ?? 0) < 10 ? 'text-red-500' : 'text-slate-700'}`}>
-                                    {gameState.timeLeft ?? 0}s
+                                    {t('game.secondsShort', { count: gameState.timeLeft ?? 0 })}
                                 </span>
                             </div>
                         )}
@@ -770,7 +771,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                     <div className="flex flex-col items-center">
                         <span className="text-3xl">🌀</span>
                         <span className="text-xl font-bold text-cyan-600 drop-shadow-md">+{ev.points}</span>
-                        <span className="text-xs font-bold text-violet-600">×{ev.multiplier} · {ev.consumedIds.length} merged</span>
+                        <span className="text-xs font-bold text-violet-600">{t('game.fusionMerged', { multiplier: ev.multiplier, count: ev.consumedIds.length })}</span>
                     </div>
                 </motion.div>
             ))}
@@ -795,7 +796,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                     </span>
                     {/* multi-chip positioned ON the bubble's rim */}
                     {gameState.combo > 1 && (
-                        <div className="absolute bg-violet-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white shadow-sm whitespace-nowrap" style={{ insetBlockStart: '-0.25rem', insetInlineStart: '-0.5rem' }}>
+                        <div className="absolute bg-violet-600 text-white text-xs font-bold px-2 py-0.5 rounded-full border border-white shadow-sm whitespace-nowrap" style={{ insetBlockStart: '-0.25rem', insetInlineStart: '-0.5rem' }}>
                             {gameState.combo}x {t('blitz.multiChip')}
                         </div>
                     )}
