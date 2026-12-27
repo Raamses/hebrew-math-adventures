@@ -33,6 +33,7 @@ function formatEquation(problem: Problem): string {
         if (ap.missing === 'num2') return `${ap.num1} ${ap.operator} ? = ${ap.answer}`;
     }
     if (problem.type === 'compare') {
+        // Reachable via diversityParams; spawnEquation/spawnBoss guard the non-numeric answer via extractNumericAnswer.
         return `${(problem as any).num1} ? ${(problem as any).num2}`;
     }
     if (problem.type === 'series') {
@@ -43,10 +44,29 @@ function formatEquation(problem: Problem): string {
     return `${problem.answer}`;
 }
 
+/** Fallback bubble used when a problem has no numeric answer (e.g. compare symbols). */
+const FALLBACK_EQUATION = '2 + 3 = ?';
+const FALLBACK_ANSWER = 5;
+
+/**
+ * Numeric answer for an invader bubble, or null when the answer is not a
+ * finite number (e.g. a compare symbol like '<').
+ */
+export function extractNumericAnswer(problem: Problem): number | null {
+    if (typeof problem.answer === 'number' && Number.isFinite(problem.answer)) {
+        return problem.answer;
+    }
+    const parsed = parseInt(String(problem.answer), 10);
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
 /**
  * Generate wrong answer distractors close to the correct answer.
  */
-function generateDistractors(correct: number, count: number): number[] {
+export function generateDistractors(correct: number, count: number): number[] {
+    if (!Number.isFinite(correct)) {
+        return Array.from({ length: count }, (_, i) => i + 1);
+    }
     const distractors = new Set<number>();
     let attempts = 0;
     while (distractors.size < count && attempts < 30) {
@@ -57,8 +77,10 @@ function generateDistractors(correct: number, count: number): number[] {
             distractors.add(candidate);
         }
     }
-    // If we couldn't generate enough, pad with arbitrary numbers
-    while (distractors.size < count) {
+    // If we couldn't generate enough, pad with arbitrary numbers (bounded so it can never hang)
+    let padAttempts = 0;
+    while (distractors.size < count && padAttempts < count * 10) {
+        padAttempts++;
         const candidate = Math.max(0, correct + distractors.size + 1);
         if (!distractors.has(candidate) && candidate !== correct) {
             distractors.add(candidate);
@@ -156,8 +178,9 @@ export const useInvaderEngine = ({
 
         const problem = generateProblem();
         currentProblemRef.current = problem;
-        const equation = formatEquation(problem);
-        const answer = typeof problem.answer === 'number' ? problem.answer : parseInt(String(problem.answer), 10);
+        const numericAnswer = extractNumericAnswer(problem);
+        const equation = numericAnswer === null ? FALLBACK_EQUATION : formatEquation(problem);
+        const answer = numericAnswer ?? FALLBACK_ANSWER;
 
         const bubble: InvaderBubble = {
             id: genId('eq'),
@@ -225,8 +248,9 @@ export const useInvaderEngine = ({
     const spawnBoss = useCallback((): void => {
         const problem = generateProblem();
         currentProblemRef.current = problem;
-        const equation = formatEquation(problem);
-        const answer = typeof problem.answer === 'number' ? problem.answer : parseInt(String(problem.answer), 10);
+        const numericAnswer = extractNumericAnswer(problem);
+        const equation = numericAnswer === null ? FALLBACK_EQUATION : formatEquation(problem);
+        const answer = numericAnswer ?? FALLBACK_ANSWER;
 
         const bossBubble: InvaderBubble = {
             id: genId('boss'),

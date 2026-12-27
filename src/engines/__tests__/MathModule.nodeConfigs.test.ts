@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { MathModule } from '../MathModule';
-import { ArithmeticFactory, ProblemTypes } from '../ProblemFactory';
+import { ArithmeticFactory, ComparisonFactory, ProblemTypes } from '../ProblemFactory';
+import { extractNumericAnswer, generateDistractors } from '../invader/useInvaderEngine';
 import { CURRICULUM } from '../../data/learningPath';
 import { INITIAL_CAPABILITY_PROFILE, type UserCapabilityProfile } from '../../types/progress';
 import type { LearningNode } from '../../types/learningPath';
@@ -70,7 +71,7 @@ describe('MathModule — learning-path node configs (P0 carry hang)', () => {
 describe('ArithmeticFactory — addition_carry respects max (direct regression)', () => {
     const factory = new ArithmeticFactory();
 
-    it.each([5, 10, 12, 20, 50, 500])('max %i terminates, fits, and carries', (max) => {
+    it.each([5, 10, 12, 20, 50, 250, 500])('max %i terminates, fits, and carries', (max) => {
         const start = Date.now();
         for (let i = 0; i < RUNS; i++) {
             const p = factory.generate(3, ProblemTypes.ARITHMETIC_CARRY, { max });
@@ -79,10 +80,57 @@ describe('ArithmeticFactory — addition_carry respects max (direct regression)'
             expect(p.num2).toBeGreaterThanOrEqual(1);
             expect(p.num1 + p.num2).toBeLessThanOrEqual(max);
             expect(p.answer).toBe(p.num1 + p.num2);
-            if (max >= 10 && max < 200) {
+            if (max >= 10 && max < 300) {
                 expect((p.num1 % 10) + (p.num2 % 10)).toBeGreaterThanOrEqual(10);
             }
         }
         expect(Date.now() - start).toBeLessThan(2000);
     }, 5_000);
+});
+
+describe('ArithmeticFactory — sub_zero respects max (W1.6a)', () => {
+    const factory = new ArithmeticFactory();
+
+    it.each([8, 10, 20, 50, 100, 250, 500])('max %i stays bounded with a positive answer', (max) => {
+        for (let i = 0; i < RUNS; i++) {
+            const p = factory.generate(3, ProblemTypes.SUBTRACTION_ZERO, { max });
+            expect(p.operator).toBe('-');
+            expect(p.num1).toBeLessThanOrEqual(max);
+            expect(p.num2).toBeGreaterThanOrEqual(1);
+            expect(p.answer).toBe(p.num1 - p.num2);
+            expect(p.answer).toBeGreaterThanOrEqual(1);
+            if (max === 10) {
+                expect(p.num1).toBe(10);
+                expect(p.subType).toBe('zero');
+            }
+            if (max === 8) {
+                expect(p.subType).toBe('simple');
+                expect(p.num1).toBeLessThanOrEqual(8);
+            }
+            if (max >= 110) {
+                expect(Math.floor(p.num1 / 10) % 10).toBe(0);
+            }
+        }
+    });
+});
+
+describe('useInvaderEngine — non-numeric answer guards (W1.6a)', () => {
+    it('extractNumericAnswer returns null for a real compare problem', () => {
+        const problem = new ComparisonFactory().generate(1, 'compare', { max: 20 });
+        expect(extractNumericAnswer(problem)).toBeNull();
+    });
+
+    it('generateDistractors(NaN) returns immediately with [1, 2, 3]', () => {
+        expect(generateDistractors(Number.NaN, 3)).toEqual([1, 2, 3]);
+    });
+
+    it('generateDistractors(5, 3) returns 3 distinct finite non-answers', () => {
+        const result = generateDistractors(5, 3);
+        expect(result).toHaveLength(3);
+        expect(new Set(result).size).toBe(3);
+        for (const d of result) {
+            expect(Number.isFinite(d)).toBe(true);
+            expect(d).not.toBe(5);
+        }
+    });
 });
