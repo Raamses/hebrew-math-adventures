@@ -123,11 +123,11 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
     // Track how many correct answers from this session have already been added to the daily total.
     // This lets us check after EVERY correct answer while only accumulating the delta.
     const sessionAddedCorrectRef = useRef(0);
-    const checkDailyChallenge = (sessionCorrect: number): number => {
-        if (dailyChallengeClaimedRef.current) return 0;
+    const checkDailyChallenge = (sessionCorrect: number): void => {
+        if (dailyChallengeClaimedRef.current) return;
         // Only accumulate the new correct answers since last check
         const newCorrect = sessionCorrect - sessionAddedCorrectRef.current;
-        if (newCorrect <= 0) return 0;
+        if (newCorrect <= 0) return;
         // Check if current session mode matches today's challenge mode
         const currentSession = sessionRef.current;
         const sessionMode = currentSession.mode.toLowerCase();
@@ -137,7 +137,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
             sessionMode === challengeMode ||
             (sessionMode === 'standard' && (challengeMode === 'zen' || challengeMode === 'classic')) ||
             (sessionMode === 'time_attack' && challengeMode === 'blitz');
-        if (!modeMatches) return 0;
+        if (!modeMatches) return;
         // Accumulate only the delta into the daily total
         addDailyChallengeCorrect(newCorrect);
         sessionAddedCorrectRef.current = sessionCorrect;
@@ -145,7 +145,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
         // NOTE: addDailyChallengeCorrect updates React state, but the ref updates via useEffect (async).
         // So compute the expected accumulated value manually from the current ref + delta.
         const accumulated = dailyChallengeCorrectRef.current + newCorrect;
-        if (accumulated < effectiveDailyTarget) return 0;
+        if (accumulated < effectiveDailyTarget) return;
         const result = completeDailyChallenge();
         if (result) {
             dailyChallengeClaimedRef.current = true;
@@ -154,7 +154,6 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
         if (result && result.total > 0) {
             dailyChallengeBonusRef.current += result.total;
         }
-        return result ? result.total : 0;
     };
 
     // Answer Flow Hook (Timing & Transitions) — Snappy Flow: 400ms correct, 600ms wrong
