@@ -33,6 +33,11 @@ tags: [architecture, components, source-tree, map]
 | `common/` | Shared UI primitives |
 | Root files | `GameOrchestrator`, `MathCard`, `PracticeMode`, `WorldMap`, `ProfileSetup`, `SessionSummary`, `SessionProgressBar`, `ScoreToast`, `HintVisualizer`, `ErrorBoundary`, `Confetti`, `Effects`, hint components (`AdditionHint`, `BorrowingHint`, `DivisionHint`, `MultiplicationHint`, `SubtractionHint`), `ThemeSelector`, `GameMenuModal`, `SettingsModal` |
 
+### W1.4 — RTL logical classes, keyboard a11y, touch targets
+- **Logical RTL classes:** `PracticeFeedback`, `LessonModal` and `SagaMap` use logical utilities (`start-*`, `ms-*`/`me-*`, `inset-x-0`, `text-start`) instead of physical `left`/`right`/`ml`/`mr`/`text-right`. `PracticeFeedback` also derives its mascot peek and speech-bubble slide offsets from `i18n.dir()` (`peekX`, `bubbleX`).
+- **`SagaMap` keyboard navigation:** each saga node is `role="button"` with `tabIndex={0}`, `aria-disabled` and a localized `aria-label` (locked nodes append the "locked" label). It activates on click, `Enter` or `Space`, and shows a `focus-visible` ring. Activating a locked node does not select it. It sets `data-shaking="true"` for 450 ms and shakes an inner wrapper, so the `nodeVariants` entrance animation stays untouched. The timer is cleaned up on unmount. Test: `src/components/map/__tests__/SagaMap.a11y.test.tsx`.
+- **Touch targets:** `TreasureShop` Buy/Equip buttons and the `LessonModal` close button have a `min-h-[44px]` minimum (the shop buttons also `min-w-[44px]`; the close button `min-w-[44px]`).
+
 ## `src/context/` — React context providers
 | File | Responsibility |
 |---|---|
