@@ -150,6 +150,9 @@ src/lib/logger.ts          → console fallback when GA4 not initialized
 ### Fallback behavior
 When Firebase Analytics is not initialized (missing env vars, dev mode), events are logged to console via `logger.log('[Analytics Dev Mock] Event: ...')`. No data is lost — it's visible in dev tools.
 
+### Parent consent gate — opt-in, off by default (W1.10)
+All analytics is strictly **opt-in and off by default**. The parent toggles it in Parent Dashboard → `parent.privacy` (stored as `localStorage[ANALYTICS_CONSENT_KEY]` = `'hma_analytics_consent'`, `'true'` only after opt-in; storage errors fail closed). Without consent, `src/lib/firebase.ts` never calls `getAnalytics()`, so neither custom `logEvent()` calls nor GA4 automatic events (`page_view`, `first_visit`, `session_start`, `user_engagement`) fire. GA4 is initialized lazily via `getAnalyticsInstance()` after opt-in, and every toggle calls `syncAnalyticsCollection()` → `setAnalyticsCollectionEnabled()`. See `PRIVACY.md`. **Expect `scripts/ga4-snapshot.sh` daily volume to drop to near-empty** until parents opt in — this is by design, not a tracking outage; historical numbers above predate the gate.
+
 ### Custom parameters not yet queried
 The event params include rich custom data (`profile_id`, `node_id`, `equation`, `response_time_ms`, `age_group`) that can be used as GA4 custom dimensions. These have not yet been tested as queryable dimensions via the Data API — worth testing `--dimensions=customParameter:profile_id` in a future query.
 ## Engagement Trend Report (2026-08-09)
