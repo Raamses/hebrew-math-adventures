@@ -50,11 +50,22 @@ tags: [roadmap, current, work]
 - Monetization parked → see [[backlog/monetization-and-growth]]
 
 ## In flight / next
-- **Stage B is live** — no Stage-B work in flight (B7b #349 and B8 #350 are merged). Watching the 3-night scheduled nightly burn-in (card `1e0615a9`).
-- **SDLC pipeline**: world-config chain complete ✅. Sound-handling: PracticeMode migrated ✅, 3 components remain. Star-rewards: done ✅. E2e-coverage: 6 new specs added, fix cards in progress.
+- **Stage-B 3-night burn-in (card `1e0615a9`):** **`1/3`** consecutive green scheduled `e2e-nightly.yml` runs on `main` after `6c719c63` (`2026-12-27` `52073513041` green; awaiting `2026-12-28` and `2026-12-29`). Once `3/3`, append the final Stage-B DONE WHEN table here and archive `1e0615a9`.
+- **Wave 1 follow-ups (optional before Wave 2):** `W1.1b` (day-streak displays), `W1.2b` (`game.levelShort` + `e2e/bubble-bugfixes.spec.ts:202`), `W1.5c` (`MathInvadersGame` pause/audio + two-step exit), `W1.7b` (shared mute state in `useSoundManager`), `W1.8b` (`PrepScreen <= 300 kB` + async `reading.json`).
 - **Challenge clutter reduction** (`CHALLENGE_CLUTTER_PLAN.md`).
 - **PracticeMode design review follow-ups** (`DESIGN_REVIEW_PRACTICEMODE.md`).
-- **Chunk size optimization** — add `manualChunks` to `vite.config.ts` to split 910 kB bundle. See [[backlog]].
+
+## Wave 1 Continuous Improvement — ✅ ALL MERGED (2026-12-27, `main` @ `1e3aad9`)
+- `W1.1` — Kind streaks & real coins (PR #369 `4060320`)
+- `W1.2a` / `W1.2c` — Hebrew-clean HUD & summary + `+N 🪙` coins card incl. daily bonus (PR #374 `17cbc5a`, PR #375 `90ae7ef`)
+- `W1.3` — Motion-safe (`<MotionConfig reducedMotion="user">`) + `unicode-bidi-isolate` + Rubik 800/900 (PR #365 `3fba3ef`)
+- `W1.4` — Logical RTL classes + accessible SagaMap + 44px shop buttons (PR #368 `2c30ce5`)
+- `W1.5a` / `W1.5b` — Pause freezes Blitz/rAF + `<Bubble>` + `playGameOver`; `MemoryDuelGame` audio effects (PR #376 `c544d6e`, PR #380 `4380be7`)
+- `W1.6a` / `W1.6b` / `W1.6c` — `SUBTRACTION_ZERO` bound, `supportedTypes` whitelist, `compar*` routing + `MathStrategy` fallback (PR #367 `d17db6e`, PR #370 `3a290ac`, PR #371 `694d764`)
+- `W1.7` — Dead `useSound` / `useMusicalSound` hooks removed; `zz-repro-mute.test.ts` ported to `useSoundManager` (PR #377 `e5b7e0f`)
+- `W1.8` (`t2`) — Bundle splitting (`index` `238.74 kB`, `vendor-firebase-analytics` `10.09 kB`, lazy secondary views) (PR #378 `1e3aad9`)
+- `W1.9` (`t0`) — Vault truth sync (PR #372 `927386e`)
+- `W1.10` (`t2`) — Opt-in parent analytics consent gate + `PRIVACY.md` (PR #379 `380dd5f`)
 
 ## E2E test status (as of Aug 24)
 - 32 spec files total (10 modified + 6 new + 16 existing)
@@ -76,8 +87,7 @@ tags: [roadmap, current, work]
 - ✅ Update known-issues.md and backlog.md to reflect current state
 
 ## Next steps
-- **Stage-B burn-in**: close card `1e0615a9` after 3 consecutive green scheduled nightlies; fix the unrelated core-game `unit-progression.spec.ts` failure
-- **Add manualChunks to vite.config.ts** for bundle splitting
-- **Re-run full e2e suite** to verify fix cards resolved failures
-- **Migrate remaining sound calls** in BubbleGameContainer/MathInvadersGame/MemoryDuelGame
-- **Register GA4 custom dimensions** in GA4 Admin and test via Data API
+- **Stage-B burn-in**: close card `1e0615a9` after 3 consecutive green scheduled nightlies (`2026-12-27` `52073513041` is **1/3**; awaiting `2026-12-28` and `2026-12-29`)
+- **Wave 2** (after burn-in close-out, see [[plans/2026-12-27-hma-evolution-goal]])
+- **Re-run full e2e suite** to verify fix cards resolved historical Aug/Sep failures
+- **Register GA4 custom dimensions** in GA4 Admin and test via Data API (note: GA4 is opt-in / off by default since `W1.10` #379)
