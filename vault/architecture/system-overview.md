@@ -53,6 +53,12 @@ flowchart TD
 - **Intentionally not whitelisted:** `src/hooks/usePracticeSession.ts:168,178`, because Practice Mode renders `compare`/`series`/`word` natively (F1.5).
 - **Owned by W1.6c (F1.7):** the `MathStrategy.ts:146-149` perturbation candidates (`num2 ± 1` without recomputing `answer`), `FALLBACK_PROBLEM` alternation, and `compar*` routing.
 
+### W1.6c — compar* routing & MathStrategy fixes (2026-12)
+- `MathModule.getFactoryForType` routes every `compar*` type (`compare`, `comparison`, `comparison_simple`, and `comparison_complex` used by live node `n5_3`) to `ComparisonFactory`. Before, `comparison` and `comparison_complex` fell through to plain addition.
+- `MathBehaviorStrategy` `FALLBACK_PROBLEM` perturbation now alternates `1+2=3` and `2+1=3` (`1+1 → 1+2 → 2+1 → 1+2 …`). Before, `2+1` mapped back to `2+1` and repeated.
+- `MathBehaviorStrategy` colliding-signature perturbation (`num2 ± 1`) now recomputes `answer` with `computeResult`, so `4 + 5 = 9` becomes `4 + 6 = ?` with answer `10`, not the stale `9`. It skips candidates that divide by zero, divide unevenly, give a negative or fractional result, or match a recent signature.
+- Still open: the `addition_carry` default sum can reach `1198`, above the `999` distractor clamp. See [[roadmap/known-issues]] (`vault/roadmap/known-issues.md`).
+
 ## Firebase
 - Hosting (primary deploy). Analytics (env-safe fallback to console mock via `src/lib/logger.ts`).
 - Security: no `dangerouslySetInnerHTML`; validate all Firestore/Storage writes.

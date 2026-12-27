@@ -141,13 +141,15 @@ export class MathBehaviorStrategy implements IGameBehavior {
         // pass the colliding problem through with no final check -> 0+0 repeats).
         if (this.recentSignatures.includes(signature) && problem.type === 'arithmetic') {
             const ap = problem as ArithmeticProblem;
-            // Perturb: swap operator to its inverse-ish pair, or bump num2 by +1,
-            // then re-validate against recent signatures before accepting.
-            const candidates: ArithmeticProblem[] = [
-                { ...ap, num2: ap.num2 + 1 },
-                { ...ap, num2: Math.max(0, ap.num2 - 1) },
-            ];
-            for (const cand of candidates) {
+            // Perturb: bump num2 by +1 / -1, recompute the answer (W1.6c, F1.7 —
+            // never keep the stale answer), skip invalid division / negative or
+            // fractional results, then re-validate against recent signatures.
+            const nextNum2Candidates: number[] = [ap.num2 + 1, Math.max(0, ap.num2 - 1)];
+            for (const nextNum2 of nextNum2Candidates) {
+                if (ap.operator === '/' && (nextNum2 === 0 || ap.num1 % nextNum2 !== 0)) continue;
+                const nextAnswer = computeResult(ap.num1, nextNum2, ap.operator);
+                if (!Number.isInteger(nextAnswer) || nextAnswer < 0) continue;
+                const cand: ArithmeticProblem = { ...ap, num2: nextNum2, answer: nextAnswer };
                 const candSig = this.problemSignature(cand);
                 if (!this.recentSignatures.includes(candSig)) {
                     problem = cand;
@@ -161,14 +163,16 @@ export class MathBehaviorStrategy implements IGameBehavior {
         if (this.isSupportedProblem(problem)) {
             this.setProblem(problem);
         } else {
-            // P0-4: Perturb FALLBACK_PROBLEM if it would repeat the last signature
+            // P0-4: Perturb FALLBACK_PROBLEM if it would repeat the last signature.
+            // W1.6c: alternate 1+1 -> 1+2 -> 2+1 -> 1+2 ... (2+1 previously mapped
+            // back to 2+1, repeating the fallback).
             const lastSig = this.recentSignatures[this.recentSignatures.length - 1];
             const fallbackSig = this.problemSignature(this.FALLBACK_PROBLEM);
             if (lastSig && lastSig === fallbackSig) {
                 this.FALLBACK_PROBLEM =
                     this.FALLBACK_PROBLEM.num2 === 1
-                        ? { ...this.FALLBACK_PROBLEM, num1: 2, num2: 1, answer: 3 }
-                        : { ...this.FALLBACK_PROBLEM, num1: 1, num2: 2, answer: 3 };
+                        ? { ...this.FALLBACK_PROBLEM, num1: 1, num2: 2, answer: 3 }
+                        : { ...this.FALLBACK_PROBLEM, num1: 2, num2: 1, answer: 3 };
             }
             this.setProblem(this.FALLBACK_PROBLEM);
         }
