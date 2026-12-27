@@ -186,6 +186,13 @@
       "reset": "Reset All Data",
       "resetConfirm": "This will delete ALL app data. Continue?"
     },
+    "privacy": {
+      "title": "Privacy & Usage Analytics",
+      "desc": "Children's data stays on this device only. Anonymous usage analytics are off by default. Turn this on only if you would like to help improve the game.",
+      "enabled": "On",
+      "disabled": "Off",
+      "toggleLabel": "Share anonymous usage analytics"
+    },
     "gateTitle": "Parent Gate",
     "gateDesc": "Solve to continue:",
     "enter": "Enter",

@@ -1,7 +1,9 @@
 import React from 'react';
-import { Trash2, AlertTriangle, Edit } from 'lucide-react';
+import { Trash2, AlertTriangle, Edit, ShieldCheck } from 'lucide-react';
 import { useProfile } from '../../context/ProfileContext';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
+import { hasAnalyticsConsent, setAnalyticsConsent } from '../../hooks/useAnalytics';
 import { EditProfileModal } from './EditProfileModal';
 import { PrepToggle } from '../../features/giftedPrep/components/PrepToggle';
 import { PrepParentProgress } from '../../features/giftedPrep/components/PrepParentProgress';
@@ -11,6 +13,13 @@ export const ProfileManager: React.FC = () => {
     const { allProfiles, deleteProfile, updateProfile } = useProfile();
     const { t } = useTranslation();
     const [editingProfile, setEditingProfile] = React.useState<UserProfile | null>(null);
+    const [analyticsConsent, setAnalyticsConsentState] = React.useState<boolean>(() => hasAnalyticsConsent());
+
+    const handleToggleAnalyticsConsent = () => {
+        const next = !analyticsConsent;
+        setAnalyticsConsent(next);
+        setAnalyticsConsentState(next);
+    };
 
     const handleDelete = (id: string, name: string) => {
         if (confirm(t('parent.delete.confirm', { name }))) {
@@ -90,6 +99,48 @@ export const ProfileManager: React.FC = () => {
                         </div>
                     )}
                 </div>
+            </section>
+
+            {/* Privacy & Usage Analytics — opt-in only (default off) */}
+            <section
+                data-testid="analytics-consent-section"
+                className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6"
+            >
+                <h2 className="text-xl font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <ShieldCheck size={24} className="text-emerald-600 shrink-0" />
+                    {t('parent.privacy.title')}
+                </h2>
+                <p className="text-slate-500 mb-4">{t('parent.privacy.desc')}</p>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={analyticsConsent}
+                    aria-label={t('parent.privacy.toggleLabel')}
+                    data-testid="analytics-consent-toggle"
+                    onClick={handleToggleAnalyticsConsent}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 min-h-[44px] text-start transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                >
+                    <span className="font-bold text-slate-700">{t('parent.privacy.toggleLabel')}</span>
+                    <span className="flex items-center gap-2 shrink-0">
+                        <span
+                            className={cn(
+                                'text-sm font-bold',
+                                analyticsConsent ? 'text-emerald-700' : 'text-slate-500',
+                            )}
+                        >
+                            {analyticsConsent ? t('parent.privacy.enabled') : t('parent.privacy.disabled')}
+                        </span>
+                        <span
+                            aria-hidden="true"
+                            className={cn(
+                                'flex h-7 w-12 items-center rounded-full p-1 transition-colors',
+                                analyticsConsent ? 'bg-emerald-500 justify-end' : 'bg-slate-300 justify-start',
+                            )}
+                        >
+                            <span className="h-5 w-5 rounded-full bg-white shadow-sm" />
+                        </span>
+                    </span>
+                </button>
             </section>
 
             {/* Danger Zone */}

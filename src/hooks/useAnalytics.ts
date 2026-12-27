@@ -29,6 +29,20 @@ function safeSetLocalStorage(key: string, value: string): void {
     try { localStorage.setItem(key, value); } catch { /* noop */ }
 }
 
+// ================================================================
+//  Parent Analytics Consent (opt-in only — default OFF)
+// ================================================================
+
+export const ANALYTICS_CONSENT_KEY = 'hma_analytics_consent';
+
+export function hasAnalyticsConsent(): boolean {
+    return safeGetLocalStorage(ANALYTICS_CONSENT_KEY) === 'true';
+}
+
+export function setAnalyticsConsent(granted: boolean): void {
+    safeSetLocalStorage(ANALYTICS_CONSENT_KEY, granted ? 'true' : 'false');
+}
+
 /**
  * Determine user segment based on session count and accuracy.
  */
@@ -179,6 +193,8 @@ export interface AnalyticsParams {
 
 export const useAnalytics = () => {
     const logEvent = useCallback(async (eventName: AnalyticsEvent | string, params?: AnalyticsParams) => {
+        if (!hasAnalyticsConsent()) return;
+
         // Wait for initialization to complete
         const instance = await analyticsReady;
 
