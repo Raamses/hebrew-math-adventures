@@ -553,7 +553,8 @@
     "playAgain": "Play Again",
     "exit": "Exit",
     "practiceComplete": "Practice Complete!",
-    "levelProgress": "Progress to Level {{level}}"
+    "levelProgress": "Progress to Level {{level}}",
+    "stars": "Stars"
   },
   "settings": {
     "tabs": {
@@ -575,6 +576,8 @@
   },
   "game": {
     "progress": "Progress",
+    "secondsShort": "{{count}}s",
+    "fusionMerged": "×{{multiplier}} · {{count}} merged",
     "questionCount": "Question {{current}} of {{total}}",
     "howMuch": "How much is...?",
     "completePattern": "Complete the pattern:",

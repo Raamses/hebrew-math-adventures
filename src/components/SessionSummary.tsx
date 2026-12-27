@@ -59,7 +59,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                             <div data-testid="summary-stars" className="bg-yellow-50 p-3 rounded-2xl border-2 border-yellow-100 flex flex-col items-center">
                                 <Star className="text-yellow-500 mb-1" size={24} fill="currentColor" />
                                 <span className="text-2xl font-bold text-slate-700">+{starsGained}</span>
-                                <span className="text-xs text-slate-500">Stars</span>
+                                <span className="text-xs text-slate-500">{t('summary.stars')}</span>
                             </div>
                             <div data-testid="summary-accuracy" className="bg-blue-50 p-3 rounded-2xl border-2 border-blue-100 flex flex-col items-center">
                                 <div className="text-2xl mb-1">🎯</div>
