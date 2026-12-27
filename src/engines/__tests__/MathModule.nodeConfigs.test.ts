@@ -172,6 +172,32 @@ describe('MathModule — supportedTypes whitelist (W1.6b)', () => {
         }
     });
 
+    it('non-intersecting whitelist at level 1 stays inside the whitelist (F1.4)', () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 50; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), {
+                difficulty: 1,
+                supportedTypes: new Set(['multiplication']),
+            });
+            expect(UNSUPPORTED).not.toContain(p.type);
+            expect(p.type).toBe('arithmetic');
+        }
+    });
+
+    it('empty whitelist falls back to arithmetic addition_simple (F1.4)', () => {
+        const mathModule = new MathModule();
+        for (let i = 0; i < 50; i++) {
+            const p = mathModule.generateProblem(neutralProfile(1), {
+                difficulty: 1,
+                supportedTypes: new Set<string>(),
+            });
+            expect(p.type).toBe('arithmetic');
+            if (p.type === 'arithmetic') {
+                expect(p.operator).toBe('+');
+            }
+        }
+    });
+
     it('MathBehaviorStrategy passes BUBBLE_SUPPORTED_TYPES on main, relaxed and adjacent-level calls', () => {
         const colliding: ArithmeticProblem = {
             type: 'arithmetic',
