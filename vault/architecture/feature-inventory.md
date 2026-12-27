@@ -1,7 +1,7 @@
 ---
 type: architecture
 project: hebrew-math-adventures
-updated: 2026-08-03
+updated: 2026-12-27
 tags: [architecture, features, inventory, status]
 ---
 
@@ -23,7 +23,7 @@ Source: `docs/plans/PRODUCT_OVERVIEW.md` (canonical audit). Status: ✅ works / 
 | Math Card & Custom Input | ✅ | Vertical/horizontal arithmetic, series, comparison, custom numpad |
 | Visual Animated Hints | ✅ | Borrowing, carrying, multiplication grid, division grouping |
 | Sensory Mode (Bubble Pop) | ✅ | rAF loop, frenzy ≥5 combo, catch-up spawning, particles |
-| Interactive Story Lessons | ✅ | Engine works + performance-tier star rewards; only 1 lesson (`lesson1_multiplication`) implemented |
+| Interactive Story Lessons | ✅ | Engine works + performance-tier star rewards; `GameOrchestrator.tsx` routes LESSON nodes to `LessonModal` (fixed in `54079a1`); 20 lesson files in `src/lessons/` |
 | Mascot System | ✅ | Owl/Bear/Ant/Lion, emotion states, SVG |
 | Theme Customization | ✅ | Default/Forest/Space/Candy, unlock by stars |
 | Audio Synthesizer | ✅ | Web Audio API, no external files |
@@ -36,6 +36,6 @@ Source: `docs/plans/PRODUCT_OVERVIEW.md` (canonical audit). Status: ✅ works / 
 - **Daily quests:** `QuestPanel` surfaces `todayQuests` as a compact checklist (progress + 44px claim button / ✓ when claimed), reusing the `quest.*` i18n keys. `QuestContext` clamps stored quest progress at `q.target` in both the debounced flush and the unmount flush.
 
 ## Known gaps / partials to watch
-- **Lessons**: only 1 real lesson exists; other LESSON nodes fall back.
+- **Lessons**: 20 lesson files exist in `src/lessons/`; LESSON nodes without a registered lesson fall back to the default lesson (`getLessonForNode`). The old "LESSON dead code" warning is closed (`54079a1`); see [[roadmap/known-issues]].
 - **Bubble spawn playability**: see [[domain/bubble-spawn-design]] — GA4 data shows 94% node-start → node-complete drop-off (2026-08-08).
 - **GA4 custom dimensions**: event params exist in code but not yet registered/tested as queryable GA4 dimensions. See [[domain/analytics]].

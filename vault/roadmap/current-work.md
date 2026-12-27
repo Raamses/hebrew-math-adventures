@@ -1,7 +1,7 @@
 ---
 type: roadmap
 project: hebrew-math-adventures
-updated: 2026-12-24
+updated: 2026-12-27
 status: live
 tags: [roadmap, current, work]
 ---
@@ -54,7 +54,6 @@ tags: [roadmap, current, work]
 - **SDLC pipeline**: world-config chain complete ✅. Sound-handling: PracticeMode migrated ✅, 3 components remain. Star-rewards: done ✅. E2e-coverage: 6 new specs added, fix cards in progress.
 - **Challenge clutter reduction** (`CHALLENGE_CLUTTER_PLAN.md`).
 - **PracticeMode design review follow-ups** (`DESIGN_REVIEW_PRACTICEMODE.md`).
-- **LESSON node dead code fix** — GameOrchestrator `effectiveMode` never returns `'LESSON'`. See [[known-issues]].
 - **Chunk size optimization** — add `manualChunks` to `vite.config.ts` to split 910 kB bundle. See [[backlog]].
 
 ## E2E test status (as of Aug 24)
@@ -73,12 +72,11 @@ tags: [roadmap, current, work]
 - ✅ World-config consolidation (commit `45304c4`)
 - ✅ Dynamic star rewards (ADR 2026-08-dynamic-star-tiers, commit `a3e664c`)
 - ✅ Parent economy + arcade revamp (Phase 6)
-- ✅ 15 new lessons wired up (21 lesson files total)
+- ✅ 15 new lessons wired up (20 lesson files + index.ts registry)
 - ✅ Update known-issues.md and backlog.md to reflect current state
 
 ## Next steps
 - **Stage-B burn-in**: close card `1e0615a9` after 3 consecutive green scheduled nightlies; fix the unrelated core-game `unit-progression.spec.ts` failure
-- **Fix LESSON node dead code** in GameOrchestrator
 - **Add manualChunks to vite.config.ts** for bundle splitting
 - **Re-run full e2e suite** to verify fix cards resolved failures
 - **Migrate remaining sound calls** in BubbleGameContainer/MathInvadersGame/MemoryDuelGame

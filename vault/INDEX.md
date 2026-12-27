@@ -2,7 +2,7 @@
 type: moc
 purpose: "Map of Content — single entry point to the whole project"
 project: hebrew-math-adventures
-updated: 2026-12-26
+updated: 2026-12-27
 tags: [index, moc]
 ---
 
@@ -16,7 +16,7 @@ Everything about this project, one place. **Start here.**
 - **Live demo:** https://hebrew-math-adventures-2025.web.app
 - **Stack:** React 19 + TS + Vite 7 (Rolldown) + Tailwind v4 + Framer Motion 12 + Firebase
 - **Audience:** Israeli kids, ages 5–11, grades 1–6
-- **Current branch:** `sdlc/loop-v0`
+- **Current branch:** `main`
 - **Owner:** Ram
 
 ## ⚖️ Rules (non-negotiable — I load these at startup)
@@ -63,7 +63,7 @@ Everything about this project, one place. **Start here.**
 
 ## 📊 GA4 Snapshots (automated daily)
 - `vault/snapshots/` — daily GA4 analytics snapshots (cron at 09:00 GMT+3)
-- Latest: [[snapshots/ga4-2026-08-09]]
+- Latest: [[snapshots/ga4-2026-09-23]]
 - Script: `scripts/ga4-snapshot.sh` — queries GA4 Data API via `gog` CLI
 - Config: `PROPERTY_ID=519138010`, 1-day window + 28-day funnel context
 

@@ -93,7 +93,7 @@ tags: [architecture, components, source-tree, map]
 - `learningPath.ts` (units/nodes), `dailyChallenges.ts`, `dailyQuests.ts`, `badges.ts`, `shopItems.ts`, `mascotDialogue.ts`, `wordProblemTemplates.ts`
 
 ## `src/lessons/` — lesson content
-- `lesson1_multiplication.ts` (only real lesson; others fall back)
+- 20 lesson files + `index.ts` registry (`getLessonForNode` falls back to `INTRO_PLACEHOLDER_LESSON`)
 
 ## `src/i18n/` — localization
 - `i18n.ts`, `locales/` (Hebrew RTL primary + English LTR)
