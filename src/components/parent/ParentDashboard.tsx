@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from '../../context/ProfileContext';
@@ -9,6 +9,10 @@ import { ProfileManager } from './ProfileManager';
 import { SKILL_CONFIGS, getSkillLabel, getSkillPracticeConfig } from '../../lib/skillFocus';
 import { getWeekStartISO, PARENT_BADGES } from './games/parentEconomyEngine';
 import { useParentEconomy } from '../../hooks/useParentEconomy';
+import { loadPrepProgress, prepStorageKey } from '../../features/giftedPrep/engine/storage';
+import { PrepProgressPanel } from '../../features/giftedPrep/components/PrepProgressPanel';
+import { usePrepT } from '../../features/giftedPrep/hooks/usePrepT';
+import { buildWeeklyParentSummary } from '../../lib/weeklySummary';
 import type { BaseProblemConfig } from '../../engines/ProblemFactory';
 import type { UserProfile, WeeklyGoal } from '../../types/user';
 import type { ParentBadgeId } from '../../types/parent';
@@ -278,6 +282,14 @@ export const WeeklyGoalCard: React.FC<WeeklyGoalCardProps> = ({
     );
 };
 
+function hasStoredPrepProgress(profileId: string): boolean {
+    try {
+        return localStorage.getItem(prepStorageKey(profileId)) !== null;
+    } catch {
+        return false;
+    }
+}
+
 export interface ParentDashboardProps {
     onExit: () => void;
     onPracticeSkill?: (config: BaseProblemConfig) => void;
@@ -320,6 +332,40 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onExit, onPrac
     }, [onExit]);
 
     const { state: economyState } = useParentEconomy();
+
+    const { t: prepT } = usePrepT();
+    const [analyticsTrack, setAnalyticsTrack] = useState<'math' | 'prep'>('math');
+    const [copiedSummary, setCopiedSummary] = useState(false);
+    const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => () => {
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    }, []);
+
+    const showPrepTrack = Boolean(
+        selectedProfile && (selectedProfile.giftedPrepEnabled === true || hasStoredPrepProgress(selectedProfile.id))
+    );
+    const effectiveTrack = showPrepTrack ? analyticsTrack : 'math';
+    const prepProgress = useMemo(
+        () => (showPrepTrack && selectedProfile ? loadPrepProgress(selectedProfile.id) : null),
+        [showPrepTrack, selectedProfile]
+    );
+
+    const handleCopyWeeklySummary = async () => {
+        if (!selectedProfile) return;
+        const summary = buildWeeklyParentSummary(selectedProfile, prepProgress, {
+            prepSkillLabel: skill => prepT($ => $.prep.skills[skill]),
+        });
+        try {
+            if (!navigator.clipboard) return;
+            await navigator.clipboard.writeText(summary);
+        } catch {
+            return;
+        }
+        setCopiedSummary(true);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => setCopiedSummary(false), 2000);
+    };
 
     return (
         <div
@@ -381,11 +427,50 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onExit, onPrac
                     )}
                     {activeTab === 'goals' && (
                         <div className="space-y-6" data-testid="parent-goals-tab">
-                            <WeeklyGoalCard
-                                profile={selectedProfile}
-                                onPracticeSkill={onPracticeSkill}
-                            />
-                            <SkillBreakdown profile={selectedProfile} onPracticeSkill={onPracticeSkill} />
+                            {selectedProfile && (
+                                <button
+                                    type="button"
+                                    onClick={handleCopyWeeklySummary}
+                                    data-testid="copy-weekly-summary-btn"
+                                    className="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-sm py-2.5 px-4 rounded-xl transition-colors min-h-[44px] cursor-pointer"
+                                >
+                                    {copiedSummary ? t('parent.analytics.copied') : t('parent.analytics.copyWeekly')}
+                                </button>
+                            )}
+                            {showPrepTrack && (
+                                <div
+                                    data-testid="analytics-track-switch"
+                                    className="flex gap-1 rounded-2xl bg-slate-100 p-1 min-h-[44px]"
+                                >
+                                    {(['math', 'prep'] as const).map(track => (
+                                        <button
+                                            key={track}
+                                            type="button"
+                                            data-testid={`analytics-track-${track}`}
+                                            aria-pressed={effectiveTrack === track}
+                                            onClick={() => setAnalyticsTrack(track)}
+                                            className={`flex-1 rounded-xl px-3 text-sm font-bold min-h-[44px] cursor-pointer transition-colors ${
+                                                effectiveTrack === track
+                                                    ? 'bg-white text-blue-700 shadow-xs'
+                                                    : 'text-slate-500 hover:text-slate-700'
+                                            }`}
+                                        >
+                                            {track === 'math' ? t('parent.analytics.mathTrack') : t('parent.analytics.prepTrack')}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            {effectiveTrack === 'prep' && prepProgress ? (
+                                <PrepProgressPanel progress={prepProgress} />
+                            ) : (
+                                <>
+                                    <WeeklyGoalCard
+                                        profile={selectedProfile}
+                                        onPracticeSkill={onPracticeSkill}
+                                    />
+                                    <SkillBreakdown profile={selectedProfile} onPracticeSkill={onPracticeSkill} />
+                                </>
+                            )}
                         </div>
                     )}
                     {activeTab === 'games' && (

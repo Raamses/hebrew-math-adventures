@@ -221,6 +221,12 @@
       "durationMin": "{{min}} דק׳",
       "durationSec": "{{sec}} שנ׳"
     },
+    "analytics": {
+      "mathTrack": "חשבון",
+      "prepTrack": "אקדמיית החשיבה",
+      "copyWeekly": "העתק סיכום שבועי",
+      "copied": "הועתק!"
+    },
     "gateTitle": "בקרת הורים",
     "gateDesc": "פתרו את התרגיל כדי להמשיך:",
     "enter": "כניסה",

@@ -221,6 +221,12 @@
       "durationMin": "{{min}}m",
       "durationSec": "{{sec}}s"
     },
+    "analytics": {
+      "mathTrack": "Math",
+      "prepTrack": "Thinking Academy",
+      "copyWeekly": "Copy weekly summary",
+      "copied": "Copied!"
+    },
     "gateTitle": "Parent Gate",
     "gateDesc": "Solve to continue:",
     "enter": "Enter",

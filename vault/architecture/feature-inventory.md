@@ -1,7 +1,7 @@
 ---
 type: architecture
 project: hebrew-math-adventures
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [architecture, features, inventory, status]
 ---
 
@@ -34,6 +34,14 @@ Source: `docs/plans/PRODUCT_OVERVIEW.md` (canonical audit). Status: ✅ works / 
 - **Kind streaks:** `BadgeCollection` reads the calendar `useQuest().dailyStreak` (never wiped by a mistake) instead of `profile.streak`. `PracticeMode` deliberately **retains** `resetStreak()` on a wrong answer: `profile.streak` stays a per-combo consecutive-correct counter that `GameDirector` and `FrenzyOverlay` depend on. Decoupling `PracticeHeader` / `CelebrationTray` from `profile.streak` is deferred to **W1.1b**.
 - **Real coins:** `ProfileContext.addCoins` ignores non-finite / `<= 0` amounts, floors fractions, and uses functional state updaters so several same-tick calls accumulate (no stale `profile.coins` closure). `QuestContext.completeDailyChallenge` routes its reward through `addCoins` (its `updateProfile` call carries only `dailyStamps` / `lastDailyDate`). `PracticeMode` awards 1 coin per correct answer on Standard completion and Time Attack / Survival game-over. `SessionSummary` now displays the `+N 🪙` card (`data-testid="summary-coins"`, **W1.2c**), fed by `PracticeMode` via `coinsEarned` = practice coins + any daily-challenge bonus earned during that session (including bonuses completed mid-session); the card is hidden when the amount is 0.
 - **Daily quests:** `QuestPanel` surfaces `todayQuests` as a compact checklist (progress + 44px claim button / ✓ when claimed), reusing the `quest.*` i18n keys. `QuestContext` clamps stored quest progress at `q.target` in both the debounced flush and the unmount flush.
+
+## PA-0–PA-3 / W2.7 — Unified Parent Analytics (2026-12)
+- **PA-0 (#383):** optional `mode?: 'learn' | 'mock'` on `PrepAttempt`; `PREP_SCHEMA_VERSION` stays `1`, so no v1 progress log is wiped.
+- **PA-1 (#384):** `PrepHistorySection` shows mock cards and mode-filtered training sessions (`derivePrepTrainingSessions` keeps only `a.mode !== 'mock'`).
+  - **PA-1 F1.3:** `derivePrepTypeProgress` and `recentPrepMistakes` intentionally stay **all-attempts (mock + training)** so parents can review mock mistakes and total skill exposure, while `derivePrepTrainingSessions` excludes `mode === 'mock'` so mocks are never duplicated as training rows.
+  - **PA-1 F1.4:** legacy pre-PA-0 untagged attempts (`mode === undefined`) remain visible in training sessions; no retroactive backfill is planned.
+- **PA-2 (#385):** `SessionHistoryList` renders under `SkillBreakdown`, fed by `selectedProfile.sessionHistory` in `ParentDashboard` Tab 2, with `SKILL_KEY_MAP` + `parent.history.focuses.*` labels and `?? 0` guards.
+- **PA-3 (W2.7):** Tab 2 gets a unified switcher (`חשבון` / `אקדמיית החשיבה`, `parent.analytics.*`) shown when the child has `giftedPrepEnabled` or stored prep data; the Prep side renders the real `PrepProgressPanel`. `src/lib/weeklySummary.ts` `buildWeeklyParentSummary` builds a WhatsApp-ready Hebrew 7-day summary (Math sessions/minutes, strongest/weakest skill, latest mock, 2 weakest prep types) behind the `copy-weekly-summary-btn` button. `PrepParentProgress` in `ProfileManager` is unchanged.
 
 ## Known gaps / partials to watch
 - **Lessons**: 20 lesson files exist in `src/lessons/`; LESSON nodes without a registered lesson fall back to the default lesson (`getLessonForNode`). The old "LESSON dead code" warning is closed (`54079a1`); see [[roadmap/known-issues]].
