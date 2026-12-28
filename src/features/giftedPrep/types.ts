@@ -109,6 +109,8 @@ export interface PrepAttempt {
     readonly correct: boolean;
     readonly ms: number;
     readonly at: number;
+    /** Optional in schema v1: stamped by usePrepSession / mockBAttempts so parent views separate training from mock exams without wiping legacy v1 logs. */
+    readonly mode?: 'learn' | 'mock';
     /** Wrong attempts only (G7.2 parent view, engine/mistakeDetails.ts): the app's own question text,
      * the key and the chosen option. Optional in schema v1: attempts recorded before G7.2 have none. */
     readonly question?: string;

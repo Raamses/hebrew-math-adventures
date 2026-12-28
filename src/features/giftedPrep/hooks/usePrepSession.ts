@@ -36,7 +36,7 @@ export function usePrepSession(items: readonly PrepItem[], mode: PrepMode) {
         const ms = Date.now() - shownAt.current;
         setAnswers(prev => [...prev, { itemId: current.id, chosen: choice, correct }]);
         addAttempt({
-            itemId: current.id, section: current.section, skill: current.skill, correct, ms, at: Date.now(),
+            itemId: current.id, section: current.section, skill: current.skill, correct, ms, at: Date.now(), mode,
             ...(correct ? {} : mistakeDetails(current, choice)),
         });
         analytics.itemAnswered(current, correct, ms, mode);

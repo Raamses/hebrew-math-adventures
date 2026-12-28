@@ -91,11 +91,11 @@ export function mockBAttempts(
     at: number,
 ): PrepAttempt[] {
     const answers = buildMockBAnswers(items, choices);
-    return answeredIndexes(items, choices).map(i => {
+    return answeredIndexes(items, choices).map((i): PrepAttempt => {
         const item = items[i];
         const a = answers[i];
         return {
-            itemId: item.id, section: item.section, skill: item.skill, correct: a.correct, ms: Math.max(0, Math.round(ms[i] ?? 0)), at,
+            itemId: item.id, section: item.section, skill: item.skill, correct: a.correct, ms: Math.max(0, Math.round(ms[i] ?? 0)), at, mode: 'mock',
             ...(a.correct ? {} : mistakeDetails(item, a.chosen)),
         };
     });
