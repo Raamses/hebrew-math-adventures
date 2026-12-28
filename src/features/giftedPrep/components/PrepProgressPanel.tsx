@@ -68,34 +68,36 @@ export function PrepProgressPanel({ progress }: PrepProgressPanelProps) {
 
             <PrepHistorySection mocks={mocks} sessions={sessions} />
 
-            <section className="space-y-3">
-                <h4 className="font-bold">{t($ => $.prep.parent.byType)}</h4>
-                {groups.map(g => (
-                    <div key={g.id} data-testid={`prep-progress-group-${g.id}`} className="border-s-2 border-slate-200 ps-2">
-                        <h5 className="text-start text-xs font-bold text-slate-600">{groupName(g.id)}</h5>
-                        <table className="w-full">
-                            <thead className="text-xs text-slate-500">
-                                <tr>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.type)}</th>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.accuracy)}</th>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.median)}</th>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.attempts)}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {g.rows.map(p => (
-                                    <tr key={p.skill} data-testid="prep-progress-type" data-skill={p.skill} className="border-t border-slate-200">
-                                        <th scope="row" className="py-1 text-start font-medium">{skillName(p.skill)}</th>
-                                        <td className="py-1"><bdi dir="ltr">{pct(p.accuracy)}</bdi></td>
-                                        <td className="py-1">{t($ => $.prep.parent.seconds, { s: seconds(p.medianMs) })}</td>
-                                        <td className="py-1">{p.attempts}</td>
+            {groups.length > 0 && (
+                <section className="space-y-3">
+                    <h4 className="font-bold">{t($ => $.prep.parent.byType)}</h4>
+                    {groups.map(g => (
+                        <div key={g.id} data-testid={`prep-progress-group-${g.id}`} className="border-s-2 border-slate-200 ps-2">
+                            <h5 className="text-start text-xs font-bold text-slate-600">{groupName(g.id)}</h5>
+                            <table className="w-full">
+                                <thead className="text-xs text-slate-500">
+                                    <tr>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.type)}</th>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.accuracy)}</th>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.median)}</th>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.attempts)}</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ))}
-            </section>
+                                </thead>
+                                <tbody>
+                                    {g.rows.map(p => (
+                                        <tr key={p.skill} data-testid="prep-progress-type" data-skill={p.skill} className="border-t border-slate-200">
+                                            <th scope="row" className="py-1 text-start font-medium">{skillName(p.skill)}</th>
+                                            <td className="py-1"><bdi dir="ltr">{pct(p.accuracy)}</bdi></td>
+                                            <td className="py-1">{t($ => $.prep.parent.seconds, { s: seconds(p.medianMs) })}</td>
+                                            <td className="py-1">{p.attempts}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ))}
+                </section>
+            )}
 
             <PrepMistakeList mistakes={mistakes} skillName={skillName} />
         </div>

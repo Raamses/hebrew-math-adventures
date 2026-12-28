@@ -109,7 +109,7 @@ export function PrepHistorySection({ mocks, sessions }: PrepHistorySectionProps)
                                     </bdi>
                                     <bdi dir="ltr">{t($ => $.prep.parent.percent, { n: s.accuracy })}</bdi>
                                     <span className="text-slate-500">
-                                        {t($ => $.prep.parent.seconds, { s: (s.medianMs / 1000).toFixed(1) })}
+                                        <bdi dir="ltr">{t($ => $.prep.parent.seconds, { s: (s.medianMs / 1000).toFixed(1) })}</bdi>
                                     </span>
                                 </span>
                             </li>

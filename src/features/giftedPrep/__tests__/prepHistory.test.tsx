@@ -139,22 +139,19 @@ describe('PA-1 derivePrepTrainingSessions', () => {
         }]);
     });
 
-    it('keeps legacy untagged attempts (mode undefined) visible without crashing', () => {
+    it('keeps legacy untagged attempts (mode undefined) visible (backfill tracked in PA-3/legacy follow-up)', () => {
         const legacy: PrepAttempt = { itemId: 'old', section: 'math', skill: 'add', correct: true, ms: 1000, at: T };
         const state = { ...emptyPrepProgress(), attempts: [legacy, attempt({ at: T + MIN, mode: 'mock' })] };
         expect(derivePrepTrainingSessions(state)).toMatchObject([{ id: `math-${T}`, attempts: 1, accuracy: 100 }]);
     });
 });
-
 describe('PA-1 PrepProgressPanel history', () => {
     it('renders both mock cards, section scores, skipped count and training rows in Hebrew', () => {
         render(<PrepProgressPanel progress={FULL} />);
         expect(screen.getByText(/מבחני ניסיון/)).toBeTruthy();
         expect(screen.getByText(/אימונים אחרונים/)).toBeTruthy();
-
         const cards = screen.getAllByTestId('prep-mock-card');
         expect(cards.map(c => c.getAttribute('data-track'))).toEqual(['stageB', 'stageA']);
-
         const stageB = within(cards[0]);
         expect(stageB.getByText('שלב ב׳')).toBeTruthy();
         expect(stageB.getByTestId('prep-mock-skipped').textContent).toBe('דולגו: 2');
@@ -163,12 +160,10 @@ describe('PA-1 PrepProgressPanel history', () => {
         const chips = stageB.getAllByTestId('prep-mock-section-stat');
         expect(chips.map(c => c.getAttribute('data-section'))).toEqual(['verbal', 'quant']);
         expect(chips[0].textContent).toBe('חשיבה מילולית: 6/10 (60%)');
-
         const stageA = within(cards[1]);
         expect(stageA.getByText('שלב א׳')).toBeTruthy();
         expect(stageA.queryByTestId('prep-mock-skipped')).toBeNull();
         expect(stageA.getAllByTestId('prep-mock-section-stat')[1].textContent).toBe('חשבון: 8/10 (80%)');
-
         const rows = screen.getAllByTestId('prep-training-session');
         expect(rows.map(r => r.getAttribute('data-section'))).toEqual(['math', 'verbal', 'math', 'math']);
         expect(rows[1].textContent).toContain('חשיבה מילולית');
@@ -176,7 +171,6 @@ describe('PA-1 PrepProgressPanel history', () => {
         expect(rows[1].textContent).toContain('50%');
         expect(rows[1].textContent).toContain('2.0 שנ׳');
     });
-
     it('F1.1: shows the mock card once and never repeats its answers as training rows', () => {
         render(<PrepProgressPanel progress={REGRESSION} />);
         expect(within(screen.getByTestId('prep-mock-history')).getAllByTestId('prep-mock-card')).toHaveLength(1);
@@ -184,10 +178,17 @@ describe('PA-1 PrepProgressPanel history', () => {
         expect(rows.map(r => r.getAttribute('data-section'))).toEqual(['verbal']);
         expect(rows[0].textContent).toContain('2/3');
     });
-
-    it('shows the mock card but no training rows when only a mock was played', () => {
-        render(<PrepProgressPanel progress={playMock(emptyPrepProgress(), MOCK_B_AT, MOCK_B)} />);
+    it('shows the mock card and hides by-type section for a timed-out mock with zero attempts', () => {
+        const timedOut = recordMock(emptyPrepProgress(), { at: MOCK_B_AT, sections: { math: { answered: 0, correct: 0, total: 10 } } });
+        render(<PrepProgressPanel progress={timedOut} />);
+        expect(screen.queryByTestId('prep-progress-empty')).toBeNull();
         expect(within(screen.getByTestId('prep-mock-history')).getAllByTestId('prep-mock-card')).toHaveLength(1);
+        expect(screen.queryByText('לפי סוג שאלה')).toBeNull();
         expect(within(screen.getByTestId('prep-training-history')).getByText('עדיין אין אימונים.')).toBeTruthy();
+    });
+    it('shows noMocks message for a practice-only profile', () => {
+        const learnOnly = recordAttempt(emptyPrepProgress(), attempt({ at: T, mode: 'learn' }));
+        render(<PrepProgressPanel progress={learnOnly} />);
+        expect(within(screen.getByTestId('prep-mock-history')).getByText('עדיין לא הושלם מבחן ניסיון.')).toBeTruthy();
     });
 });
