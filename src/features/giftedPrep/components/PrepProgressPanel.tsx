@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import type { PrepProgressState, SkillTag } from '../types';
 import {
-    derivePrepSectionGroups, derivePrepTypeProgress, recentPrepMistakes, weakestPrepTypes, type PrepSectionGroupId,
+    derivePrepMockSummaries, derivePrepSectionGroups, derivePrepTrainingSessions, derivePrepTypeProgress,
+    recentPrepMistakes, weakestPrepTypes, type PrepSectionGroupId,
 } from '../engine/progress';
 import { usePrepT } from '../hooks/usePrepT';
+import { PrepHistorySection } from './PrepHistorySection';
 import { PrepMistakeList } from './PrepMistakeList';
 
 interface PrepProgressPanelProps {
@@ -23,8 +25,10 @@ export function PrepProgressPanel({ progress }: PrepProgressPanelProps) {
     const weakest = useMemo(() => weakestPrepTypes(types), [types]);
     const mistakes = useMemo(() => recentPrepMistakes(progress), [progress]);
     const groups = useMemo(() => derivePrepSectionGroups(progress), [progress]);
+    const mocks = useMemo(() => derivePrepMockSummaries(progress), [progress]);
+    const sessions = useMemo(() => derivePrepTrainingSessions(progress), [progress]);
 
-    if (types.length === 0) {
+    if (types.length === 0 && mocks.length === 0) {
         return (
             <div data-testid="prep-progress-panel" className="mt-3 rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-500">
                 <div className="mb-1 text-3xl" aria-hidden>🌱</div>
@@ -61,6 +65,8 @@ export function PrepProgressPanel({ progress }: PrepProgressPanelProps) {
                     </ol>
                 )}
             </section>
+
+            <PrepHistorySection mocks={mocks} sessions={sessions} />
 
             <section className="space-y-3">
                 <h4 className="font-bold">{t($ => $.prep.parent.byType)}</h4>

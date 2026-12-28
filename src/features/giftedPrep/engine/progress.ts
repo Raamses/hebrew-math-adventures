@@ -120,6 +120,123 @@ export function derivePrepSectionGroups(state: PrepProgressState): readonly Prep
     })).filter(g => g.rows.length > 0);
 }
 
+export interface PrepMockSectionStat {
+    readonly section: PrepSection;
+    readonly answered: number;
+    readonly correct: number;
+    readonly total: number;
+    /** 0..100 integer */
+    readonly accuracy: number;
+}
+
+export interface PrepMockSummary {
+    readonly at: number;
+    readonly track: 'stageA' | 'stageB';
+    readonly sections: readonly PrepMockSectionStat[];
+    readonly answered: number;
+    readonly correct: number;
+    readonly total: number;
+    readonly skipped: number;
+    /** 0..100 integer */
+    readonly accuracy: number;
+}
+
+export interface PrepTrainingSession {
+    readonly id: string;
+    readonly at: number;
+    readonly section: PrepSection;
+    readonly attempts: number;
+    readonly correct: number;
+    /** 0..100 integer */
+    readonly accuracy: number;
+    readonly medianMs: number;
+}
+
+const pct100 = (correct: number, total: number): number => (total > 0 ? Math.round((correct / total) * 100) : 0);
+const isStageBSection = (section: PrepSection): boolean =>
+    (STAGE_B_SECTIONS as readonly PrepSection[]).includes(section);
+
+/**
+ * PA-1: every completed mock, NEWEST first; sections in ALL_SECTIONS order, empty/zero-total sections left out.
+ * A mock with no section of total > 0 is dropped entirely, so it never renders a "0/0 — 0%" card.
+ */
+export function derivePrepMockSummaries(state: PrepProgressState): readonly PrepMockSummary[] {
+    return [...state.mocks]
+        .sort((a, b) => b.at - a.at)
+        .map((mock): PrepMockSummary => {
+            const sections: PrepMockSectionStat[] = [];
+            for (const section of ALL_SECTIONS) {
+                const entry = mock.sections[section];
+                if (entry === undefined || entry.total <= 0) continue;
+                sections.push({
+                    section,
+                    answered: entry.answered,
+                    correct: entry.correct,
+                    total: entry.total,
+                    accuracy: pct100(entry.correct, entry.total),
+                });
+            }
+            const answered = sections.reduce((sum, s) => sum + s.answered, 0);
+            const correct = sections.reduce((sum, s) => sum + s.correct, 0);
+            const total = sections.reduce((sum, s) => sum + s.total, 0);
+            return {
+                at: mock.at,
+                track: sections.some(s => isStageBSection(s.section)) ? 'stageB' : 'stageA',
+                sections,
+                answered,
+                correct,
+                total,
+                skipped: Math.max(0, total - answered),
+                accuracy: pct100(correct, total),
+            };
+        })
+        .filter(m => m.total > 0);
+}
+
+const DEFAULT_SESSION_GAP_MS = 15 * 60 * 1000;
+const DEFAULT_SESSIONS_CAP = 20;
+
+/**
+ * PA-1: attempts grouped into training sessions: consecutive (chronological) attempts of the same section,
+ * each within `gapMs` of the previous one. NEWEST first, capped at `cap`.
+ * Excludes mock-exam answers stamped `mode: 'mock'` by `usePrepSession` (Stage A, including blank Next) and
+ * `mockBAttempts` (Stage B), so a mock appears once, as its mock card, and is never duplicated here.
+ * Legacy pre-PA-0 attempts without `mode` (`undefined`) are kept visible.
+ */
+export function derivePrepTrainingSessions(
+    state: PrepProgressState,
+    gapMs: number = DEFAULT_SESSION_GAP_MS,
+    cap: number = DEFAULT_SESSIONS_CAP,
+): readonly PrepTrainingSession[] {
+    const groups: PrepAttempt[][] = [];
+    const chronological = state.attempts.filter(a => a.mode !== 'mock').sort((x, y) => x.at - y.at);
+    for (const attempt of chronological) {
+        const current = groups.at(-1);
+        const last = current?.at(-1);
+        if (current !== undefined && last !== undefined
+            && attempt.section === last.section && attempt.at - last.at <= gapMs) {
+            current.push(attempt);
+        } else {
+            groups.push([attempt]);
+        }
+    }
+    const sessions = groups.map((group): PrepTrainingSession => {
+        const first = group[0];
+        const lastAttemptAt = group[group.length - 1].at;
+        const correct = group.filter(a => a.correct).length;
+        return {
+            id: `${first.section}-${first.at}`,
+            at: lastAttemptAt,
+            section: first.section,
+            attempts: group.length,
+            correct,
+            accuracy: pct100(correct, group.length),
+            medianMs: median(group.map(a => Math.max(0, a.ms))),
+        };
+    });
+    return sessions.reverse().slice(0, Math.max(0, cap));
+}
+
 const DEFAULT_WEAKEST_COUNT = 3;
 
 /**
