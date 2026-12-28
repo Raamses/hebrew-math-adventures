@@ -3,18 +3,30 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../../i18n';
+import { ParentDashboard } from '../ParentDashboard';
 import { SessionHistoryList } from '../SessionHistoryList';
 import { SkillBreakdown } from '../SkillBreakdown';
 import type { SessionRecord } from '../../../types/analytics';
 import type { UserProfile } from '../../../types/user';
 
 let mockProfiles: UserProfile[] = [];
+let mockCurrentId = '';
+const mockSwitchProfile = vi.fn((id: string) => {
+    mockCurrentId = id;
+});
 vi.mock('../../../context/ProfileContext', () => ({
-    useProfile: () => ({ allProfiles: mockProfiles }),
+    useProfile: () => ({
+        profile: mockProfiles.find(p => p.id === mockCurrentId) ?? mockProfiles[0],
+        allProfiles: mockProfiles,
+        switchProfile: mockSwitchProfile,
+    }),
 }));
+vi.mock('../PostcardHub', () => ({ PostcardHub: () => <div /> }));
+vi.mock('../ParentGamesHub', () => ({ ParentGamesHub: () => <div /> }));
+vi.mock('../ProfileManager', () => ({ ProfileManager: () => <div /> }));
 
 function session(overrides: Partial<SessionRecord> = {}): SessionRecord {
-    return { date: '2026-01-01', durationSec: 120, correct: 8, attempts: 10, skillFocus: 'addition', gameMode: 'practice', ...overrides };
+    return { date: '2026-01-01', durationSec: 120, correct: 8, attempts: 10, skillFocus: 'addition_simple', gameMode: 'practice', ...overrides };
 }
 
 function profile(id: string, sessionHistory: SessionRecord[]): UserProfile {
@@ -45,6 +57,7 @@ afterAll(async () => {
 afterEach(() => {
     cleanup();
     mockProfiles = [];
+    mockCurrentId = '';
 });
 
 describe('SessionHistoryList', () => {
@@ -86,6 +99,23 @@ describe('SessionHistoryList', () => {
         expect(chip('הכל')).toBeTruthy();
     });
 
+    it('offers a story chip that filters story sessions', async () => {
+        render(<SessionHistoryList sessions={[session({ gameMode: 'story', date: '2026-02-09' }), ...MIXED]} />);
+        await userEvent.click(chip('סיפור'));
+        expect(rows().map(r => r.getAttribute('data-mode'))).toEqual(['story']);
+        expect(stat('count')).toBe('1');
+    });
+
+    it('renders real producer skillFocus values as localized labels, never raw keys', () => {
+        const focuses = ['addition_simple', 'sub_borrow', 'word', 'sensory', 'mixed', 'memory', 'future_focus'];
+        render(<SessionHistoryList sessions={focuses.map((skillFocus, i) => session({ skillFocus, date: `2026-06-0${i + 1}` }))} />);
+        const text = rows().map(r => r.textContent ?? '').join('|');
+        for (const label of ['חיבור', 'חיסור', 'בעיות מילוליות', 'אימון חושי', 'מעורב', 'זיכרון', 'תרגול כללי']) {
+            expect(text).toContain(label);
+        }
+        expect(text).not.toMatch(/addition_simple|sub_borrow|word|sensory|mixed|future_focus/);
+    });
+
     it('renders zero-attempt sessions as 0/0 and 0% (never NaN) with seconds for short durations', () => {
         render(<SessionHistoryList sessions={[session({ attempts: 0, correct: 0, durationSec: 45 })]} />);
         const text = rows()[0].textContent ?? '';
@@ -94,6 +124,16 @@ describe('SessionHistoryList', () => {
         expect(text).toContain('45 שנ׳');
         expect(document.body.textContent).not.toContain('NaN');
         expect(stat('accuracy')).toBe('0%');
+    });
+
+    it('treats missing numeric fields as 0 (never NaN)', () => {
+        const partial = { date: '2026-07-01', skillFocus: 'mixed', gameMode: 'practice' } as Partial<SessionRecord> as SessionRecord;
+        render(<SessionHistoryList sessions={[partial]} />);
+        const text = rows()[0].textContent ?? '';
+        expect(text).toContain('0/0');
+        expect(text).toContain('0%');
+        expect(text).toContain('0 שנ׳');
+        expect(document.body.textContent).not.toContain('NaN');
     });
 });
 
@@ -112,5 +152,22 @@ describe('SkillBreakdown session history', () => {
         expect(screen.getByRole('combobox')).toBeTruthy();
         expect(rows()).toHaveLength(1);
         expect(screen.getByText('2026-04-01')).toBeTruthy();
+    });
+});
+
+describe('ParentDashboard goals tab', () => {
+    it('has no duplicate selector and follows the dashboard child switcher', async () => {
+        mockProfiles = [profile('c1', [session({ date: '2026-08-01' })]), profile('c2', [session({ date: '2026-09-01' }), session({ date: '2026-09-02' })])];
+        mockCurrentId = 'c1';
+        render(<ParentDashboard onExit={vi.fn()} />);
+        await userEvent.click(screen.getByTestId('tab-goals'));
+        const tab = screen.getByTestId('parent-goals-tab');
+        expect(within(tab).queryByText('בחר פרופיל')).toBeNull();
+        expect(within(tab).getAllByRole('combobox').map(el => el.getAttribute('data-testid'))).toEqual(['weekly-goal-skill-picker']);
+        expect(within(tab).getAllByTestId('math-session-row').map(r => within(r).getByText(/2026-/).textContent)).toEqual(['2026-08-01']);
+
+        await userEvent.selectOptions(screen.getByTestId('parent-child-switcher'), 'c2');
+        expect(within(screen.getByTestId('parent-goals-tab')).getAllByTestId('math-session-row').map(r => within(r).getByText(/2026-/).textContent))
+            .toEqual(['2026-09-02', '2026-09-01']);
     });
 });

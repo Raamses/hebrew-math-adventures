@@ -205,6 +205,14 @@
         "invaders": "Invaders",
         "story": "Story"
       },
+      "focuses": {
+        "mixed": "Mixed",
+        "sensory": "Sensory",
+        "memory": "Memory",
+        "addition_missing": "Missing Addend",
+        "series_geometric": "Geometric Series",
+        "general": "General Practice"
+      },
       "sessionsCount": "Sessions",
       "totalMinutes": "Minutes",
       "avgAccuracy": "Avg Accuracy",

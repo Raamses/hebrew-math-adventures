@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { getSkillLabel } from '../../lib/skillFocus';
+import { SKILL_CONFIGS } from '../../lib/skillFocus';
+import { SKILL_KEY_MAP } from '../../types/progress';
 import type { SessionRecord } from '../../types/analytics';
 
-type ModeFilter = 'all' | 'practice' | 'bubble' | 'memory' | 'invaders';
-
-const MODES: readonly ModeFilter[] = ['all', 'practice', 'bubble', 'memory', 'invaders'];
+const MODES = ['all', 'practice', 'bubble', 'memory', 'invaders', 'story'] as const;
+type ModeFilter = (typeof MODES)[number];
+const FOCUS_FALLBACK_KEYS = new Set(['mixed', 'sensory', 'memory', 'addition_missing', 'series_geometric']);
 const MAX_ROWS = 20;
 
 interface SessionHistoryListProps {
@@ -25,15 +26,26 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({ sessions
     const [activeMode, setActiveMode] = useState<ModeFilter>('all');
 
     const modeLabel = (mode: string): string => t(`parent.history.modes.${mode}`, { defaultValue: mode });
+    const focusLabel = (raw: string | undefined): string => {
+        const key = raw ?? '';
+        const canonical = SKILL_KEY_MAP[key] ?? key;
+        if (Object.prototype.hasOwnProperty.call(SKILL_CONFIGS, canonical)) {
+            return t(SKILL_CONFIGS[canonical].i18nKey);
+        }
+        if (FOCUS_FALLBACK_KEYS.has(canonical)) {
+            return t(`parent.history.focuses.${canonical}`);
+        }
+        return t('parent.history.focuses.general');
+    };
     const pctText = (pct: number): string => t('parent.history.percent', { pct });
 
     const newestFirst = [...sessions].reverse();
     const filtered = activeMode === 'all' ? newestFirst : newestFirst.filter(s => s.gameMode === activeMode);
     const displayed = filtered.slice(0, MAX_ROWS);
 
-    const totalSec = filtered.reduce((sum, s) => sum + s.durationSec, 0);
-    const totalCorrect = filtered.reduce((sum, s) => sum + s.correct, 0);
-    const totalAttempts = filtered.reduce((sum, s) => sum + s.attempts, 0);
+    const totalSec = filtered.reduce((sum, s) => sum + (s.durationSec ?? 0), 0);
+    const totalCorrect = filtered.reduce((sum, s) => sum + (s.correct ?? 0), 0);
+    const totalAttempts = filtered.reduce((sum, s) => sum + (s.attempts ?? 0), 0);
     const avgPct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
     const stats: readonly { id: string; label: string; value: React.ReactNode }[] = [
@@ -91,7 +103,10 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({ sessions
 
                             <ul className="space-y-2">
                                 {displayed.map((s, idx) => {
-                                    const pct = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0;
+                                    const correct = s.correct ?? 0;
+                                    const attempts = s.attempts ?? 0;
+                                    const durationSec = s.durationSec ?? 0;
+                                    const pct = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
                                     return (
                                         <li
                                             key={`${s.date}-${s.gameMode}-${s.skillFocus}-${idx}`}
@@ -101,17 +116,17 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({ sessions
                                         >
                                             <bdi dir="ltr" className="text-xs text-slate-400">{s.date}</bdi>
                                             <span className="font-bold text-slate-700">{modeLabel(s.gameMode)}</span>
-                                            <span className="text-slate-500">{getSkillLabel(s.skillFocus)}</span>
+                                            <bdi className="text-slate-500">{focusLabel(s.skillFocus)}</bdi>
                                             <bdi dir="ltr" className="ms-auto text-slate-600">
-                                                {t('parent.history.scoreFraction', { correct: s.correct, attempts: s.attempts })}
+                                                {t('parent.history.scoreFraction', { correct, attempts })}
                                             </bdi>
                                             <bdi dir="ltr" className={cn('rounded-full px-2 py-0.5 text-xs font-bold', pillClass(pct))}>
                                                 {pctText(pct)}
                                             </bdi>
                                             <bdi dir="ltr" className="text-xs text-slate-400">
-                                                {s.durationSec >= 60
-                                                    ? t('parent.history.durationMin', { min: Math.round(s.durationSec / 60) })
-                                                    : t('parent.history.durationSec', { sec: Math.round(s.durationSec) })}
+                                                {durationSec >= 60
+                                                    ? t('parent.history.durationMin', { min: Math.round(durationSec / 60) })
+                                                    : t('parent.history.durationSec', { sec: Math.round(durationSec) })}
                                             </bdi>
                                         </li>
                                     );
