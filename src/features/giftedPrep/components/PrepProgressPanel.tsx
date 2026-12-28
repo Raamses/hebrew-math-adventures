@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import type { PrepProgressState, SkillTag } from '../types';
 import {
-    derivePrepSectionGroups, derivePrepTypeProgress, recentPrepMistakes, weakestPrepTypes, type PrepSectionGroupId,
+    derivePrepMockSummaries, derivePrepSectionGroups, derivePrepTrainingSessions, derivePrepTypeProgress,
+    recentPrepMistakes, weakestPrepTypes, type PrepSectionGroupId,
 } from '../engine/progress';
 import { usePrepT } from '../hooks/usePrepT';
+import { PrepHistorySection } from './PrepHistorySection';
 import { PrepMistakeList } from './PrepMistakeList';
 
 interface PrepProgressPanelProps {
@@ -23,8 +25,10 @@ export function PrepProgressPanel({ progress }: PrepProgressPanelProps) {
     const weakest = useMemo(() => weakestPrepTypes(types), [types]);
     const mistakes = useMemo(() => recentPrepMistakes(progress), [progress]);
     const groups = useMemo(() => derivePrepSectionGroups(progress), [progress]);
+    const mocks = useMemo(() => derivePrepMockSummaries(progress), [progress]);
+    const sessions = useMemo(() => derivePrepTrainingSessions(progress), [progress]);
 
-    if (types.length === 0) {
+    if (types.length === 0 && mocks.length === 0) {
         return (
             <div data-testid="prep-progress-panel" className="mt-3 rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-500">
                 <div className="mb-1 text-3xl" aria-hidden>🌱</div>
@@ -62,34 +66,38 @@ export function PrepProgressPanel({ progress }: PrepProgressPanelProps) {
                 )}
             </section>
 
-            <section className="space-y-3">
-                <h4 className="font-bold">{t($ => $.prep.parent.byType)}</h4>
-                {groups.map(g => (
-                    <div key={g.id} data-testid={`prep-progress-group-${g.id}`} className="border-s-2 border-slate-200 ps-2">
-                        <h5 className="text-start text-xs font-bold text-slate-600">{groupName(g.id)}</h5>
-                        <table className="w-full">
-                            <thead className="text-xs text-slate-500">
-                                <tr>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.type)}</th>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.accuracy)}</th>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.median)}</th>
-                                    <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.attempts)}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {g.rows.map(p => (
-                                    <tr key={p.skill} data-testid="prep-progress-type" data-skill={p.skill} className="border-t border-slate-200">
-                                        <th scope="row" className="py-1 text-start font-medium">{skillName(p.skill)}</th>
-                                        <td className="py-1"><bdi dir="ltr">{pct(p.accuracy)}</bdi></td>
-                                        <td className="py-1">{t($ => $.prep.parent.seconds, { s: seconds(p.medianMs) })}</td>
-                                        <td className="py-1">{p.attempts}</td>
+            <PrepHistorySection mocks={mocks} sessions={sessions} />
+
+            {groups.length > 0 && (
+                <section className="space-y-3">
+                    <h4 className="font-bold">{t($ => $.prep.parent.byType)}</h4>
+                    {groups.map(g => (
+                        <div key={g.id} data-testid={`prep-progress-group-${g.id}`} className="border-s-2 border-slate-200 ps-2">
+                            <h5 className="text-start text-xs font-bold text-slate-600">{groupName(g.id)}</h5>
+                            <table className="w-full">
+                                <thead className="text-xs text-slate-500">
+                                    <tr>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.type)}</th>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.accuracy)}</th>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.median)}</th>
+                                        <th scope="col" className="py-1 text-start font-semibold">{t($ => $.prep.parent.attempts)}</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ))}
-            </section>
+                                </thead>
+                                <tbody>
+                                    {g.rows.map(p => (
+                                        <tr key={p.skill} data-testid="prep-progress-type" data-skill={p.skill} className="border-t border-slate-200">
+                                            <th scope="row" className="py-1 text-start font-medium">{skillName(p.skill)}</th>
+                                            <td className="py-1"><bdi dir="ltr">{pct(p.accuracy)}</bdi></td>
+                                            <td className="py-1">{t($ => $.prep.parent.seconds, { s: seconds(p.medianMs) })}</td>
+                                            <td className="py-1">{p.attempts}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ))}
+                </section>
+            )}
 
             <PrepMistakeList mistakes={mistakes} skillName={skillName} />
         </div>

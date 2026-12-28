@@ -1128,7 +1128,15 @@
       "noMistakes": "No mistakes so far",
       "correctAnswer": "Correct answer:",
       "chosen": "Chosen:",
-      "noDetails": "From practice before this update: question details were not saved"
+      "noDetails": "From practice before this update: question details were not saved",
+      "mocksTitle": "Mock Tests",
+      "noMocks": "No mock test completed yet.",
+      "stageAMock": "Stage A",
+      "stageBMock": "Stage B",
+      "skippedCount": "Skipped: {{n}}",
+      "sessionsTitle": "Recent Training Sessions",
+      "noSessions": "No training sessions yet.",
+      "scoreFraction": "{{correct}}/{{total}}"
     },
     "skills": {
       "add": "Addition",
