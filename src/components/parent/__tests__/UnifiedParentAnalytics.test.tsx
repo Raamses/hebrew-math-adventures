@@ -4,10 +4,11 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../../i18n';
 import { ParentDashboard } from '../ParentDashboard';
-import { buildWeeklyParentSummary } from '../../../lib/weeklySummary';
+import { buildWeeklyParentSummary, type SummaryTranslate } from '../../../lib/weeklySummary';
 import { emptyPrepProgress, prepStorageKey, recordAttempt, recordMock, savePrepProgress } from '../../../features/giftedPrep/engine/storage';
 import type { PrepProgressState } from '../../../features/giftedPrep/types';
 import type { SessionRecord } from '../../../types/analytics';
+import type { SkillStats, UserCapabilityProfile } from '../../../types/progress';
 import type { UserProfile } from '../../../types/user';
 
 let mockProfiles: UserProfile[] = [];
@@ -72,10 +73,18 @@ async function openGoalsTab(): Promise<ReturnType<typeof userEvent.setup>> {
     return user;
 }
 
+const t: SummaryTranslate = i18n.t.bind(i18n);
+const skillStats = (attempts: number, correct: number): SkillStats => ({
+    attempts, correct, consecutiveCorrect: 0, consecutiveWrong: 0, lastPlayedAt: 1, avgSpeedMs: 2000,
+});
+const capabilities = (skills: Record<string, SkillStats>): UserCapabilityProfile => ({
+    skills, currentFocus: 'addition', consecutiveFailures: 0, estimatedLevel: 1, streak: 0,
+});
+
 describe('buildWeeklyParentSummary', () => {
     it('summarises Math (in-window only) and Prep with Hebrew copy', () => {
         const kid = profile('נועה', { sessionHistory: [session(), session({ date: '2026-03-01', durationSec: 3600 })] });
-        const text = buildWeeklyParentSummary(kid, prepState(), { today: TODAY, prepSkillLabel: () => 'המספר החסר' });
+        const text = buildWeeklyParentSummary(kid, prepState(), { today: TODAY, t, prepSkillLabel: () => 'המספר החסר' });
         expect(text).toContain('נועה');
         expect(text).toContain('1 תרגולים, 10 דקות');
         expect(text).toContain('4/5 (80%)');
@@ -85,7 +94,7 @@ describe('buildWeeklyParentSummary', () => {
     });
 
     it('is warm and NaN-free for an empty profile and null prep', () => {
-        const text = buildWeeklyParentSummary(profile('דני'), null, { today: TODAY });
+        const text = buildWeeklyParentSummary(profile('דני'), null, { today: TODAY, t });
         expect(text).toContain('עוד לא תרגלנו');
         expect(text).toContain('כל הכבוד');
         assertClean(text);
@@ -93,7 +102,31 @@ describe('buildWeeklyParentSummary', () => {
 
     it('survives sessions with missing numeric fields', () => {
         const partial = { date: TODAY, skillFocus: 'x', gameMode: 'practice' } as Partial<SessionRecord> as SessionRecord;
-        assertClean(buildWeeklyParentSummary(profile('דני', { sessionHistory: [partial] }), null, { today: TODAY }));
+        assertClean(buildWeeklyParentSummary(profile('דני', { sessionHistory: [partial] }), null, { today: TODAY, t }));
+    });
+
+    it('names overall strongest/weakest Math skills via shared labels, never raw keys', () => {
+        const caps = capabilities({ addition_simple: skillStats(10, 9), series_geometric: skillStats(10, 3) });
+        const text = buildWeeklyParentSummary(profile('נועה', { sessionHistory: [session()], capabilities: caps }), null, { today: TODAY, t });
+        expect(text).toContain('⭐ חוזק כללי: חיבור');
+        expect(text).toContain('🌱 כדאי לחזק: סדרות הנדסיות');
+        expect(text).not.toContain('של השבוע');
+        expect(text).not.toContain('series_geometric');
+    });
+
+    it('omits the weakest line when it equals the strongest', () => {
+        const caps = capabilities({ addition_simple: skillStats(10, 9) });
+        const text = buildWeeklyParentSummary(profile('נועה', { sessionHistory: [session()], capabilities: caps }), null, { today: TODAY, t });
+        expect(text).toContain('⭐ חוזק כללי:');
+        expect(text).not.toContain('🌱 כדאי לחזק:');
+    });
+
+    it('renders English copy with no Hebrew when the locale is en', () => {
+        const text = buildWeeklyParentSummary(profile('Noa', { sessionHistory: [session()], capabilities: capabilities({ addition_simple: skillStats(10, 9) }) }), prepState(), { today: TODAY, t: i18n.getFixedT('en') });
+        expect(text).toContain('Weekly summary for');
+        expect(text).toContain('Math:');
+        expect(text).toContain('Overall strength:');
+        expect(text).not.toMatch(/[֐-׿]/);
     });
 });
 
@@ -143,5 +176,20 @@ describe('Unified Tab 2', () => {
         expect(copied).not.toContain('missing-number');
         assertClean(copied);
         expect(screen.getByTestId('copy-weekly-summary-btn').textContent).toBe('הועתק!');
+    });
+
+    it('shows a selectable fallback when the clipboard write fails', async () => {
+        mockProfiles = [profile('נועה')];
+        const user = await openGoalsTab();
+        const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        expect(screen.queryByTestId('weekly-summary-fallback')).toBeNull();
+        await user.click(screen.getByTestId('copy-weekly-summary-btn'));
+        const fallback = screen.getByTestId('weekly-summary-fallback') as HTMLTextAreaElement;
+        expect(fallback.readOnly).toBe(true);
+        expect(fallback.value).toContain('נועה');
+        expect(fallback.value).toContain('כל הכבוד');
+        expect(screen.getByText('לא הצלחנו להעתיק אוטומטית — אפשר לסמן ולהעתיק:')).toBeTruthy();
+        expect(screen.getByTestId('copy-weekly-summary-btn').textContent).toBe('העתק סיכום שבועי');
     });
 });

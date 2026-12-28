@@ -336,6 +336,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onExit, onPrac
     const { t: prepT } = usePrepT();
     const [analyticsTrack, setAnalyticsTrack] = useState<'math' | 'prep'>('math');
     const [copiedSummary, setCopiedSummary] = useState(false);
+    const [copyFallback, setCopyFallback] = useState<{ readonly profileId: string; readonly text: string } | null>(null);
     const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => () => {
@@ -354,14 +355,18 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onExit, onPrac
     const handleCopyWeeklySummary = async () => {
         if (!selectedProfile) return;
         const summary = buildWeeklyParentSummary(selectedProfile, prepProgress, {
+            // Plain-text output (WhatsApp): never HTML-escape interpolated names.
+            t: (key, params) => t(key, { ...params, interpolation: { escapeValue: false } }),
             prepSkillLabel: skill => prepT($ => $.prep.skills[skill]),
         });
         try {
-            if (!navigator.clipboard) return;
+            if (!navigator.clipboard) throw new Error('clipboard unavailable');
             await navigator.clipboard.writeText(summary);
         } catch {
+            setCopyFallback({ profileId: selectedProfile.id, text: summary });
             return;
         }
+        setCopyFallback(null);
         setCopiedSummary(true);
         if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
         copyTimerRef.current = setTimeout(() => setCopiedSummary(false), 2000);
@@ -436,6 +441,20 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onExit, onPrac
                                 >
                                     {copiedSummary ? t('parent.analytics.copied') : t('parent.analytics.copyWeekly')}
                                 </button>
+                            )}
+                            {copyFallback !== null && copyFallback.profileId === selectedProfile?.id && (
+                                <div className="space-y-2">
+                                    <p className="text-xs font-medium text-amber-800">{t('parent.analytics.copyFailed')}</p>
+                                    <textarea
+                                        readOnly
+                                        dir={i18n.dir ? i18n.dir() : 'rtl'}
+                                        value={copyFallback.text}
+                                        data-testid="weekly-summary-fallback"
+                                        rows={5}
+                                        onFocus={e => e.currentTarget.select()}
+                                        className="w-full rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-800"
+                                    />
+                                </div>
                             )}
                             {showPrepTrack && (
                                 <div

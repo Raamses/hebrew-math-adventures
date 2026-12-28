@@ -225,7 +225,19 @@
       "mathTrack": "חשבון",
       "prepTrack": "אקדמיית החשיבה",
       "copyWeekly": "העתק סיכום שבועי",
-      "copied": "הועתק!"
+      "copied": "הועתק!",
+      "copyFailed": "לא הצלחנו להעתיק אוטומטית — אפשר לסמן ולהעתיק:"
+    },
+    "weeklySummary": {
+      "header": "📊 סיכום שבועי של {{name}}",
+      "mathEmpty": "🧮 חשבון: השבוע עוד לא תרגלנו — מזמינים אתכם להתחיל עם כמה דקות כיף 💛",
+      "mathLine": "🧮 חשבון: {{count}} תרגולים, {{minutes}} דקות, {{correct}}/{{attempts}} תשובות נכונות ({{accuracy}}%)",
+      "mathStrongest": "⭐ חוזק כללי: {{skill}}",
+      "mathWeakest": "🌱 כדאי לחזק: {{skill}}",
+      "prepHeader": "🧠 אקדמיית החשיבה:",
+      "prepLatestMock": "• סימולציה אחרונה: {{correct}}/{{total}} ({{accuracy}}%)",
+      "prepWeak": "• כדאי לתרגל עוד: {{skills}}",
+      "closing": "כל הכבוד על ההתמדה! כל תרגול קטן מקדם אותנו 🌟"
     },
     "gateTitle": "בקרת הורים",
     "gateDesc": "פתרו את התרגיל כדי להמשיך:",

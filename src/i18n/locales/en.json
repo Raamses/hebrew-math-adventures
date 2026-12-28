@@ -225,7 +225,19 @@
       "mathTrack": "Math",
       "prepTrack": "Thinking Academy",
       "copyWeekly": "Copy weekly summary",
-      "copied": "Copied!"
+      "copied": "Copied!",
+      "copyFailed": "Could not copy automatically — select and copy below:"
+    },
+    "weeklySummary": {
+      "header": "📊 Weekly summary for {{name}}",
+      "mathEmpty": "🧮 Math: no sessions yet this week — try a few fun minutes together 💛",
+      "mathLine": "🧮 Math: {{count}} sessions, {{minutes}} min, {{correct}}/{{attempts}} correct ({{accuracy}}%)",
+      "mathStrongest": "⭐ Overall strength: {{skill}}",
+      "mathWeakest": "🌱 Worth practicing: {{skill}}",
+      "prepHeader": "🧠 Thinking Academy:",
+      "prepLatestMock": "• Latest mock: {{correct}}/{{total}} ({{accuracy}}%)",
+      "prepWeak": "• Worth practicing more: {{skills}}",
+      "closing": "Great job keeping it up! Every small practice helps 🌟"
     },
     "gateTitle": "Parent Gate",
     "gateDesc": "Solve to continue:",
