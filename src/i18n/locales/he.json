@@ -1128,7 +1128,15 @@
       "noMistakes": "אין טעויות עד עכשיו",
       "correctAnswer": "התשובה הנכונה:",
       "chosen": "נבחר:",
-      "noDetails": "מתרגול מלפני העדכון: פרטי השאלה לא נשמרו"
+      "noDetails": "מתרגול מלפני העדכון: פרטי השאלה לא נשמרו",
+      "mocksTitle": "מבחני ניסיון",
+      "noMocks": "עדיין לא הושלם מבחן ניסיון.",
+      "stageAMock": "שלב א׳",
+      "stageBMock": "שלב ב׳",
+      "skippedCount": "דולגו: {{n}}",
+      "sessionsTitle": "אימונים אחרונים",
+      "noSessions": "עדיין אין אימונים.",
+      "scoreFraction": "{{correct}}/{{total}}"
     },
     "skills": {
       "add": "חיבור",
