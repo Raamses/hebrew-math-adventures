@@ -70,12 +70,15 @@ export function PrepHistorySection({ mocks, sessions }: PrepHistorySectionProps)
                                     {m.sections.map(s => (
                                         <li
                                             key={s.section}
-                                            data-testid="prep-mock-section"
+                                            data-testid="prep-mock-section-stat"
                                             data-section={s.section}
                                             className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
                                         >
                                             {t($ => $.prep.sections[s.section])}:{' '}
-                                            <bdi dir="ltr">{s.correct}/{s.total}</bdi> (<bdi dir="ltr">{s.accuracy}%</bdi>)
+                                            <bdi dir="ltr">
+                                                {t($ => $.prep.parent.scoreFraction, { correct: s.correct, total: s.total })}
+                                            </bdi>{' '}
+                                            (<bdi dir="ltr">{t($ => $.prep.parent.percent, { n: s.accuracy })}</bdi>)
                                         </li>
                                     ))}
                                 </ul>
@@ -101,8 +104,10 @@ export function PrepHistorySection({ mocks, sessions }: PrepHistorySectionProps)
                                 <span className="text-xs text-slate-500">{date(s.at)}</span>
                                 <span className="font-medium">{t($ => $.prep.sections[s.section])}</span>
                                 <span className="ms-auto flex items-center gap-3">
-                                    <bdi dir="ltr">{s.correct}/{s.attempts}</bdi>
-                                    <bdi dir="ltr">{s.accuracy}%</bdi>
+                                    <bdi dir="ltr">
+                                        {t($ => $.prep.parent.scoreFraction, { correct: s.correct, total: s.attempts })}
+                                    </bdi>
+                                    <bdi dir="ltr">{t($ => $.prep.parent.percent, { n: s.accuracy })}</bdi>
                                     <span className="text-slate-500">
                                         {t($ => $.prep.parent.seconds, { s: (s.medianMs / 1000).toFixed(1) })}
                                     </span>

@@ -145,7 +145,6 @@ export interface PrepTrainingSession {
     readonly id: string;
     readonly at: number;
     readonly section: PrepSection;
-    readonly track: 'stageA' | 'stageB';
     readonly attempts: number;
     readonly correct: number;
     /** 0..100 integer */
@@ -157,7 +156,10 @@ const pct100 = (correct: number, total: number): number => (total > 0 ? Math.rou
 const isStageBSection = (section: PrepSection): boolean =>
     (STAGE_B_SECTIONS as readonly PrepSection[]).includes(section);
 
-/** PA-1: every completed mock, NEWEST first; sections in ALL_SECTIONS order, empty/zero-total sections left out. */
+/**
+ * PA-1: every completed mock, NEWEST first; sections in ALL_SECTIONS order, empty/zero-total sections left out.
+ * A mock with no section of total > 0 is dropped entirely, so it never renders a "0/0 — 0%" card.
+ */
 export function derivePrepMockSummaries(state: PrepProgressState): readonly PrepMockSummary[] {
     return [...state.mocks]
         .sort((a, b) => b.at - a.at)
@@ -187,24 +189,61 @@ export function derivePrepMockSummaries(state: PrepProgressState): readonly Prep
                 skipped: Math.max(0, total - answered),
                 accuracy: pct100(correct, total),
             };
-        });
+        })
+        .filter(m => m.total > 0);
 }
 
 const DEFAULT_SESSION_GAP_MS = 15 * 60 * 1000;
 const DEFAULT_SESSIONS_CAP = 20;
+/** Longest span before `mock.at` that a mock's answers can sit in (full Stage-A / Stage-B mock plus short pauses). */
+const MOCK_ATTEMPT_WINDOW_MS = 90 * 60 * 1000;
+/** Tolerance for an answer stamped just after `mock.at` (minor clock skew between the two `Date.now()` calls). */
+const MOCK_CLOCK_SLACK_MS = 60 * 1000;
+
+/**
+ * F1.1: chronological attempts with every mock-exam answer removed. `PrepAttempt` carries no mock marker
+ * (schemaVersion 1), but each `PrepMockResult` is saved when its mock ends and stores, per section, exactly
+ * how many questions were answered. Mock answers are recorded with `recordAttempt` during the mock, so they are
+ * the newest attempts of that section in the window [mock.at - MOCK_ATTEMPT_WINDOW_MS, mock.at + MOCK_CLOCK_SLACK_MS].
+ * Walking mocks oldest first and, per section, consuming exactly `answered` unconsumed attempts NEWEST first
+ * from that window removes the mock answers and leaves earlier Learn/practice attempts in place. It only reads
+ * data already stored, so it works on every saved log without a schema bump or any change to the exam screens.
+ */
+function nonMockAttempts(state: PrepProgressState): readonly PrepAttempt[] {
+    const attempts = [...state.attempts].sort((a, b) => a.at - b.at);
+    const mocks = [...state.mocks].sort((a, b) => a.at - b.at);
+    const consumed = new Set<number>();
+    for (const m of mocks) {
+        for (const sec of ALL_SECTIONS) {
+            const entry = m.sections[sec];
+            if (!entry || entry.answered <= 0) continue;
+            let left = entry.answered;
+            for (let i = attempts.length - 1; i >= 0 && left > 0; i--) {
+                const a = attempts[i];
+                if (consumed.has(i) || a.section !== sec) continue;
+                if (a.at > m.at + MOCK_CLOCK_SLACK_MS || a.at < m.at - MOCK_ATTEMPT_WINDOW_MS) continue;
+                consumed.add(i);
+                left--;
+            }
+        }
+    }
+    return attempts.filter((_, i) => !consumed.has(i));
+}
 
 /**
  * PA-1: attempts grouped into training sessions: consecutive (chronological) attempts of the same section,
  * each within `gapMs` of the previous one. NEWEST first, capped at `cap`.
+ * Mock-exam answers are left out (see `nonMockAttempts`), so a mock appears once, as its mock card, and is never
+ * duplicated under "Recent Training Sessions". That match uses only `state.mocks[].sections[].answered` and the
+ * attempt timestamps, so it also cleans existing `schemaVersion: 1` logs saved before this fix.
  */
 export function derivePrepTrainingSessions(
     state: PrepProgressState,
     gapMs: number = DEFAULT_SESSION_GAP_MS,
     cap: number = DEFAULT_SESSIONS_CAP,
 ): readonly PrepTrainingSession[] {
-    const sorted = [...state.attempts].sort((a, b) => a.at - b.at);
     const groups: PrepAttempt[][] = [];
-    for (const attempt of sorted) {
+    for (const attempt of nonMockAttempts(state)) {
         const current = groups.at(-1);
         const last = current?.at(-1);
         if (current !== undefined && last !== undefined
@@ -222,7 +261,6 @@ export function derivePrepTrainingSessions(
             id: `${first.section}-${first.at}`,
             at: lastAttemptAt,
             section: first.section,
-            track: SECTION_GROUP[first.section] === 'stageA' ? 'stageA' : 'stageB',
             attempts: group.length,
             correct,
             accuracy: pct100(correct, group.length),
