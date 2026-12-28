@@ -385,7 +385,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onExit, onPrac
                                 profile={selectedProfile}
                                 onPracticeSkill={onPracticeSkill}
                             />
-                            <SkillBreakdown onPracticeSkill={onPracticeSkill} />
+                            <SkillBreakdown profile={selectedProfile} onPracticeSkill={onPracticeSkill} />
                         </div>
                     )}
                     {activeTab === 'games' && (
