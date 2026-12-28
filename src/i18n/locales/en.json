@@ -193,6 +193,26 @@
       "disabled": "Off",
       "toggleLabel": "Share anonymous usage analytics"
     },
+    "history": {
+      "title": "Session History",
+      "empty": "No sessions recorded yet — play to see history!",
+      "emptyFiltered": "No sessions for this mode yet.",
+      "allModes": "All",
+      "modes": {
+        "practice": "Practice",
+        "bubble": "Bubbles",
+        "memory": "Memory",
+        "invaders": "Invaders",
+        "story": "Story"
+      },
+      "sessionsCount": "Sessions",
+      "totalMinutes": "Minutes",
+      "avgAccuracy": "Avg Accuracy",
+      "scoreFraction": "{{correct}}/{{attempts}}",
+      "percent": "{{pct}}%",
+      "durationMin": "{{min}}m",
+      "durationSec": "{{sec}}s"
+    },
     "gateTitle": "Parent Gate",
     "gateDesc": "Solve to continue:",
     "enter": "Enter",

@@ -193,6 +193,26 @@
       "disabled": "כבוי",
       "toggleLabel": "שיתוף נתוני שימוש אנונימיים"
     },
+    "history": {
+      "title": "היסטוריית תרגולים",
+      "empty": "עוד לא נרשמו תרגולים — שחקו כדי לראות היסטוריה!",
+      "emptyFiltered": "אין תרגולים במצב הזה עדיין.",
+      "allModes": "הכל",
+      "modes": {
+        "practice": "תרגול",
+        "bubble": "בועות",
+        "memory": "זיכרון",
+        "invaders": "חייזרים",
+        "story": "סיפור"
+      },
+      "sessionsCount": "תרגולים",
+      "totalMinutes": "דקות",
+      "avgAccuracy": "דיוק ממוצע",
+      "scoreFraction": "{{correct}}/{{attempts}}",
+      "percent": "{{pct}}%",
+      "durationMin": "{{min}} דק׳",
+      "durationSec": "{{sec}} שנ׳"
+    },
     "gateTitle": "בקרת הורים",
     "gateDesc": "פתרו את התרגיל כדי להמשיך:",
     "enter": "כניסה",

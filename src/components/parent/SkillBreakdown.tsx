@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useProfile } from '../../context/ProfileContext';
 import { deriveSkillInsights } from '../../lib/skillAnalysis';
 import type { BaseProblemConfig } from '../../engines/ProblemFactory';
+import type { UserProfile } from '../../types/user';
+import { SessionHistoryList } from './SessionHistoryList';
 import {
     SKILL_CONFIGS,
     getSkillPracticeConfig,
@@ -13,16 +15,17 @@ export { SKILL_CONFIGS, getSkillPracticeConfig, selectPracticeTarget };
 
 interface SkillBreakdownProps {
     onPracticeSkill?: (config: BaseProblemConfig) => void;
+    profile?: UserProfile | null;
 }
 
-export const SkillBreakdown: React.FC<SkillBreakdownProps> = ({ onPracticeSkill }) => {
+export const SkillBreakdown: React.FC<SkillBreakdownProps> = ({ onPracticeSkill, profile }) => {
     const { t } = useTranslation();
     const { allProfiles } = useProfile();
     const [selectedProfileId, setSelectedProfileId] = useState(allProfiles[0]?.id || '');
 
     const selectedProfile = useMemo(
-        () => allProfiles.find(p => p.id === selectedProfileId) || allProfiles[0],
-        [allProfiles, selectedProfileId],
+        () => (profile !== undefined ? profile : (allProfiles.find(p => p.id === selectedProfileId) || allProfiles[0])),
+        [profile, allProfiles, selectedProfileId],
     );
 
     const analysis = useMemo(
@@ -49,21 +52,23 @@ export const SkillBreakdown: React.FC<SkillBreakdownProps> = ({ onPracticeSkill 
 
     return (
         <div className="space-y-6">
-            {/* Profile Selector */}
-            <div className="flex items-center gap-3">
-                <label className="text-sm font-bold text-slate-500">{t('analytics.selectProfile')}</label>
-                <select
-                    value={selectedProfileId}
-                    onChange={(e) => setSelectedProfileId(e.target.value)}
-                    className="flex-1 max-w-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:border-blue-400 min-h-[44px]"
-                >
-                    {allProfiles.map(p => (
-                        <option key={p.id} value={p.id}>
-                            {p.avatarId} {p.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
+            {/* Profile Selector (hidden when the parent supplies a profile) */}
+            {profile === undefined && (
+                <div className="flex items-center gap-3">
+                    <label className="text-sm font-bold text-slate-500">{t('analytics.selectProfile')}</label>
+                    <select
+                        value={selectedProfileId}
+                        onChange={(e) => setSelectedProfileId(e.target.value)}
+                        className="flex-1 max-w-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:border-blue-400 min-h-[44px]"
+                    >
+                        {allProfiles.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.avatarId} {p.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
 
             {/* Strongest & Weakest highlight cards — stacked on mobile */}
             {(analysis.strongest || analysis.weakest) && (
@@ -167,6 +172,8 @@ export const SkillBreakdown: React.FC<SkillBreakdownProps> = ({ onPracticeSkill 
                     </div>
                 )}
             </section>
+
+            <SessionHistoryList sessions={selectedProfile.sessionHistory ?? []} />
         </div>
     );
 };
