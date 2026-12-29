@@ -1,7 +1,7 @@
 ---
 type: roadmap
 project: hebrew-math-adventures
-updated: 2026-12-27
+updated: 2026-12-29
 status: live
 tags: [roadmap, current, work]
 ---
@@ -9,8 +9,7 @@ tags: [roadmap, current, work]
 # Current Work
 
 ## Branch
-- `main` @ `85910432` is **LIVE** at https://hebrew-math-adventures-2025.web.app (Firebase deploy-go by Ram, 2026-12-21; Stage B included).
-- `docs/hma-sb-roadmap-sync` — this roadmap sync (docs only, based on `main` @ `85910432`).
+- `main` @ `6781008` is **LIVE** at https://hebrew-math-adventures-2025.web.app (includes Stage B, Wave 1 `W1.1`–`W1.10`, and Unified Parent Analytics `PA-0`–`PA-3`).
 - `fix/saga-node-star-tier` — merged earlier (commit `0aeaddf`, Aug 24).
 
 ## Recently landed (on main)
@@ -50,10 +49,27 @@ tags: [roadmap, current, work]
 - Monetization parked → see [[backlog/monetization-and-growth]]
 
 ## In flight / next
-- **Stage-B 3-night burn-in (card `1e0615a9`):** **`1/3`** consecutive green scheduled `e2e-nightly.yml` runs on `main` after `6c719c63` (`2026-12-27` `52073513041` green; awaiting `2026-12-28` and `2026-12-29`). Once `3/3`, append the final Stage-B DONE WHEN table here and archive `1e0615a9`.
+- **Stage-B 3-night burn-in (card `1e0615a9`):** ✅ **3/3 COMPLETE** — see DONE WHEN evidence table below.
 - **Wave 1 follow-ups (optional before Wave 2):** `W1.1b` (day-streak displays), `W1.2b` (`game.levelShort` + `e2e/bubble-bugfixes.spec.ts:202`), `W1.5c` (`MathInvadersGame` pause/audio + two-step exit), `W1.7b` (shared mute state in `useSoundManager`), `W1.8b` (`PrepScreen <= 300 kB` + async `reading.json`).
 - **Challenge clutter reduction** (`CHALLENGE_CLUTTER_PLAN.md`).
 - **PracticeMode design review follow-ups** (`DESIGN_REVIEW_PRACTICEMODE.md`).
+
+## Stage-B Close-Out — DONE WHEN Evidence Table (2026-12-29)
+Three consecutive green scheduled `e2e-nightly.yml` runs on `main` after `6c719c63` (card `1e0615a9` closed):
+
+| # | Date (UTC) | Run ID | `headSha` | Result | URL |
+|---|---|---|---|---|---|
+| 1 | 2026-12-27 | `52073513041` | `6c719c63` | `success` (`07:12:39Z` → `07:23:02Z`) | https://github.com/Raamses/hebrew-math-adventures/actions/runs/52073513041 |
+| 2 | 2026-12-28 | `52253300654` | `5dec974f` | `success` (`08:05:06Z` → `08:33:54Z`) | https://github.com/Raamses/hebrew-math-adventures/actions/runs/52253300654 |
+| 3 | 2026-12-29 | `52480442194` | `67810084` | `success` (`08:19:24Z` → `08:30:33Z`) | https://github.com/Raamses/hebrew-math-adventures/actions/runs/52480442194 |
+
+Note: Dec 25–26 scheduled runs (`51748963422`, `51914243000`) failed on `d0aa611c` prior to the `6c719c63` fix; the 3-night streak ran cleanly across Dec 27, Dec 28, and Dec 29.
+
+## Unified Parent Analytics (`PA-0`–`PA-3` / `W2.7`) — ✅ ALL MERGED & LIVE (2026-12-28, `main` @ `6781008`)
+- `PA-0` — Optional `mode?: 'learn' | 'mock'` on `PrepAttempt` keeping `PREP_SCHEMA_VERSION = 1` (PR #383 `80aa940`)
+- `PA-1` — Mock exam cards + mode-filtered training sessions in `PrepHistorySection` (PR #384 `23875a9`, deploy `52287984217`)
+- `PA-2` — Math Adventures `SessionHistoryList` under `SkillBreakdown`, wired to `selectedProfile` in Tab 2, with `SKILL_KEY_MAP` + `parent.history.focuses.*` labels and `?? 0` guards (PR #385 `b34b5e4`, deploy `52294826875`)
+- `PA-3` / `W2.7` — Unified Tab 2 switcher (`חשבון` / `אקדמיית החשיבה`) + localized WhatsApp-ready weekly summary copy (`src/lib/weeklySummary.ts`) with selectable `<textarea>` clipboard fallback (PR #386 `6781008`, deploy `52303589532`)
 
 ## Wave 1 Continuous Improvement — ✅ ALL MERGED (2026-12-27, `main` @ `1e3aad9`)
 - `W1.1` — Kind streaks & real coins (PR #369 `4060320`)
@@ -87,7 +103,7 @@ tags: [roadmap, current, work]
 - ✅ Update known-issues.md and backlog.md to reflect current state
 
 ## Next steps
-- **Stage-B burn-in**: close card `1e0615a9` after 3 consecutive green scheduled nightlies (`2026-12-27` `52073513041` is **1/3**; awaiting `2026-12-28` and `2026-12-29`)
-- **Wave 2** (after burn-in close-out, see [[plans/2026-12-27-hma-evolution-goal]])
+- **Stage-B burn-in:** ✅ complete (`3/3`, card `1e0615a9` closed 2026-12-29).
+- **Wave 2** (see [[plans/2026-12-27-hma-evolution-goal]])
 - **Re-run full e2e suite** to verify fix cards resolved historical Aug/Sep failures
 - **Register GA4 custom dimensions** in GA4 Admin and test via Data API (note: GA4 is opt-in / off by default since `W1.10` #379)
