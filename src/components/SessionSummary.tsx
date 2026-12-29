@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Home, Star } from 'lucide-react';
+import { RotateCcw, Home, Star, ChevronLeft } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Mascot, type MascotCharacter } from './mascot/Mascot';
 import { Confetti } from './Confetti';
@@ -14,6 +14,7 @@ interface SessionSummaryProps {
     coinsEarned?: number;
     mascotCharacter?: MascotCharacter;
     onPlayAgain: () => void;
+    onNextNode?: () => void;
     onExit: () => void;
 }
 
@@ -26,6 +27,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
     coinsEarned = 0,
     mascotCharacter,
     onPlayAgain,
+    onNextNode,
     onExit
 }) => {
     const { t } = useTranslation();
@@ -125,6 +127,18 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
 
                         {/* Actions */}
                         <div className="flex flex-col gap-2 pt-1">
+                            {onNextNode && starsGained > 0 && (
+                                <motion.button
+                                    data-testid="summary-next-node"
+                                    onClick={onNextNode}
+                                    whileHover={{ scale: 1.02 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    className="w-full min-h-[44px] py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-lg font-bold rounded-2xl shadow-lg shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
+                                >
+                                    <span>{t('summary.nextNode')}</span>
+                                    <ChevronLeft size={20} aria-hidden="true" className="rtl:rotate-0 ltr:rotate-180" />
+                                </motion.button>
+                            )}
                             <motion.button
                                 data-testid="summary-play-again"
                                 onClick={onPlayAgain}

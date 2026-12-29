@@ -15,6 +15,7 @@ import { computeStarsByTier } from '../lib/stars';
 import { MemoryDuelGame } from './games/MemoryDuelGame';
 import { MathInvadersGame } from './games/MathInvadersGame';
 import type { ArcadeMode } from '../engines/bubble/types';
+import { CURRICULUM } from '../data/learningPath';
 
 interface GameOrchestratorProps {
     targetLevel: number;
@@ -81,23 +82,36 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
 
     const [internalMode, setInternalMode] = useState<GameMode | null>(null);
 
+    // "Next node" override: derived (no effect+setState). Valid only while the `node` prop
+    // it was launched from is still current; a new `node` prop invalidates it automatically.
+    const [override, setOverride] = useState<{ fromId: string | undefined; node: LearningNode } | null>(null);
+    const currentNode = override && override.fromId === node?.id ? override.node : node;
+    const effectiveTargetLevel = currentNode?.targetLevel ?? targetLevel;
+
+    const allNodes = useMemo(() => CURRICULUM.flatMap(u => u.nodes), []);
+    const nextNode = useMemo(() => {
+        if (!currentNode) return null;
+        const idx = allNodes.findIndex(n => n.id === currentNode.id);
+        return idx >= 0 && idx + 1 < allNodes.length ? allNodes[idx + 1] : null;
+    }, [allNodes, currentNode]);
+
     // Determine effective mode
     // arcadeMode: 'zen' | 'classic' | 'blitz' | 'survival' → route to SENSORY (bubble game)
-    const effectiveMode: GameMode = internalMode || (arcadeMode ? 'SENSORY' : node?.type === 'SENSORY' ? 'SENSORY' : node?.type === 'LESSON' ? 'LESSON' : 'PRACTICE');
+    const effectiveMode: GameMode = internalMode || (arcadeMode ? 'SENSORY' : currentNode?.type === 'SENSORY' ? 'SENSORY' : currentNode?.type === 'LESSON' ? 'LESSON' : 'PRACTICE');
 
     const [isLessonOpen, setIsLessonOpen] = useState(false);
     const { completeNode } = useProgress();
 
     // Log node start
     useEffect(() => {
-        if (node) {
+        if (currentNode) {
             logEvent('node_start', {
-                node_id: node.id,
-                node_type: node.type,
-                target_level: targetLevel
+                node_id: currentNode.id,
+                node_type: currentNode.type,
+                target_level: effectiveTargetLevel
             });
         }
-    }, [node, targetLevel, logEvent]);
+    }, [currentNode, effectiveTargetLevel, logEvent]);
 
     // Reset internal mode when node changes
     useEffect(() => {
@@ -113,13 +127,13 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
 
     const handleLessonComplete = (performance: { correct: number; attempts: number }) => {
         setIsLessonOpen(false);
-        if (node) {
+        if (currentNode) {
             // Award stars dynamically by the lesson's Pass/Good/Perfect tier
             // instead of hardcoding a full 3-star completion.
             const stars = computeStars(performance.correct, performance.attempts);
-            completeNode(node.id, stars);
+            completeNode(currentNode.id, stars);
             logEvent('node_complete', {
-                node_id: node.id,
+                node_id: currentNode.id,
                 success: true,
                 stars_earned: stars,
                 node_type: 'LESSON',
@@ -141,16 +155,16 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
     const sensoryData = useMemo(() => {
         if (effectiveMode !== 'SENSORY') return null;
 
-        const config = node?.config || {};
+        const config = currentNode?.config || {};
         let problem: SensoryProblem;
         let equation: string | undefined;
 
-        if (arcadeMode && !node) {
+        if (arcadeMode && !currentNode) {
             const mathModule = new MathModule();
             const realCapabilities = profile?.capabilities || INITIAL_CAPABILITY_PROFILE;
-            const adaptedProfile = { ...realCapabilities, estimatedLevel: Math.min(targetLevel || 1, 10) };
+            const adaptedProfile = { ...realCapabilities, estimatedLevel: Math.min(effectiveTargetLevel || 1, 10) };
             const mathProblem = mathModule.generateProblem(adaptedProfile, {
-                difficulty: Math.min(targetLevel || 1, 10),
+                difficulty: Math.min(effectiveTargetLevel || 1, 10),
                 supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
             });
             if (mathProblem.type === 'arithmetic') {
@@ -165,9 +179,9 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
         } else if (config.isMathSensory) {
             const mathModule = new MathModule();
             const realCapabilities = profile?.capabilities || INITIAL_CAPABILITY_PROFILE;
-            const adaptedProfile = { ...realCapabilities, estimatedLevel: targetLevel };
+            const adaptedProfile = { ...realCapabilities, estimatedLevel: effectiveTargetLevel };
             const mathProblem = mathModule.generateProblem(adaptedProfile, {
-                difficulty: targetLevel,
+                difficulty: effectiveTargetLevel,
                 ...config,
                 supportedTypes: MathModule.BUBBLE_SUPPORTED_TYPES,
             });
@@ -181,11 +195,11 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
             }
             problem = SensoryFactory.generateFromProblem(mathProblem);
         } else {
-            problem = SensoryFactory.generate(node?.id || 'sensory-demo', config);
+            problem = SensoryFactory.generate(currentNode?.id || 'sensory-demo', config);
         }
 
         return { problem, equation, config };
-    }, [effectiveMode, node, arcadeMode, targetLevel]);  // FIX(a): removed profile?.capabilities — prevents problem clobber on updateProfile
+    }, [effectiveMode, currentNode, arcadeMode, effectiveTargetLevel]);  // FIX(a): removed profile?.capabilities — prevents problem clobber on updateProfile
 
     if (effectiveMode === 'SENSORY' && sensoryData) {
         const { problem, equation, config } = sensoryData;
@@ -197,22 +211,22 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
         return (
             <BubbleGame
                 problem={problem}
-                title={node ? t(`saga.${node.id}_title`) : arcadeTitle}
-                instruction={equation || (node ? t('saga.pop_instruction', { number: config.target || 5 }) : undefined)}
+                title={currentNode ? t(`saga.${currentNode.id}_title`) : arcadeTitle}
+                instruction={equation || (currentNode ? t('saga.pop_instruction', { number: config.target || 5 }) : undefined)}
                 arcadeMode={arcadeMode as ArcadeMode | undefined}
                 profile={profile?.capabilities || undefined}
                 onComplete={(success, correct, attempts) => {
                     // Track daily challenge progress for arcade modes
-                    if (arcadeMode && !node) {
+                    if (arcadeMode && !currentNode) {
                         checkArcadeDailyChallenge(correct || 0);
                     }
-                    if (node) {
+                    if (currentNode) {
                         if (success) {
                             const stars = computeStars(correct || 1, attempts || 1);
-                            completeNode(node.id, stars);
+                            completeNode(currentNode.id, stars);
                         }
                         logEvent('node_complete', {
-                            node_id: node.id,
+                            node_id: currentNode.id,
                             success,
                             stars_earned: success ? computeStars(correct || 1, attempts || 1) : 0,
                             node_type: 'SENSORY'
@@ -230,14 +244,14 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
         // multiplication/division). Unregistered nodes fall back to the default
         // lesson rather than rendering nothing. The `key` forces a fresh
         // LessonEngine when the child moves between lesson nodes.
-        const lesson = getLessonForNode(node?.id);
+        const lesson = getLessonForNode(currentNode?.id);
 
         return (
             <LessonModal
                 key={lesson.id}
                 isOpen={isLessonOpen}
                 lesson={lesson}
-                nodeId={node?.id}
+                nodeId={currentNode?.id}
                 onClose={onExit}
                 onComplete={handleLessonComplete}
             />
@@ -247,15 +261,15 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
     if (effectiveMode === 'MEMORY') {
         return (
             <MemoryDuelGame
-                level={targetLevel}
+                level={effectiveTargetLevel}
                 onExit={onExit}
                 onComplete={(stats) => {
                     console.log('Memory Duel Complete:', stats);
-                    if (node) {
+                    if (currentNode) {
                         const stars = stats.moves <= 8 ? 3 : stats.moves <= 12 ? 2 : 1;
-                        completeNode(node.id, stars);
+                        completeNode(currentNode.id, stars);
                         logEvent('node_complete', {
-                            node_id: node.id,
+                            node_id: currentNode.id,
                             success: true,
                             stars_earned: stars,
                             node_type: 'MEMORY',
@@ -271,18 +285,18 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
     if (effectiveMode === 'INVADERS') {
         return (
             <MathInvadersGame
-                level={targetLevel}
+                level={effectiveTargetLevel}
                 onExit={onExit}
                 onComplete={(stats) => {
-                    if (node) {
+                    if (currentNode) {
                         const stars = stats.victory
                             ? (stats.lives >= 2 ? 3 : stats.lives === 1 ? 2 : 1)
                             : 0;
                         if (stats.victory) {
-                            completeNode(node.id, stars);
+                            completeNode(currentNode.id, stars);
                         }
                         logEvent('node_complete', {
-                            node_id: node.id,
+                            node_id: currentNode.id,
                             success: stats.victory,
                             stars_earned: stars,
                             node_type: 'INVADERS',
@@ -297,21 +311,23 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
 
     return (
         <PracticeMode
-            targetLevel={targetLevel}
+            key={currentNode?.id ?? 'free'}
+            targetLevel={effectiveTargetLevel}
             onExit={onExit}
-            problemConfig={node?.config}
+            problemConfig={currentNode?.config}
             dailyChallengeMode={dailyChallengeMode}
             dailyChallengeTarget={dailyChallengeTarget}
             onMemoryMode={() => setInternalMode('MEMORY')}
             onInvadersMode={() => setInternalMode('INVADERS')}
+            onNextNode={nextNode ? () => { setInternalMode(null); setOverride({ fromId: node?.id, node: nextNode }); } : undefined}
             onComplete={(success, correct, attempts) => {
-                if (node) {
+                if (currentNode) {
                     if (success) {
                         const stars = computeStars(correct || 1, attempts || 1);
-                        completeNode(node.id, stars);
+                        completeNode(currentNode.id, stars);
                     }
                     logEvent('node_complete', {
-                        node_id: node.id,
+                        node_id: currentNode.id,
                         success,
                         stars_earned: success ? computeStars(correct || 1, attempts || 1) : 0,
                         node_type: 'PRACTICE'
