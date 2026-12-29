@@ -82,7 +82,8 @@ describe('computeStreak on Israel days', () => {
         const now = at('2026-11-16T22:30:00Z'); // 00:30 Israel on the 17th
         expect(computeStreak(['2026-11-15', '2026-11-16'], now)).toBe(2);
         expect(computeStreak(['2026-11-15', '2026-11-16', '2026-11-17'], now)).toBe(3);
-        expect(computeStreak(['2026-11-14', '2026-11-15'], now)).toBe(0);
+        expect(computeStreak(['2026-11-14', '2026-11-15'], now)).toBe(2); // 1 skipped day (11-16) is forgiven
+        expect(computeStreak(['2026-11-13', '2026-11-14'], now)).toBe(0); // 2 missed days (11-15, 11-16)
     });
 
     it('counts consecutive days across both DST switches', () => {

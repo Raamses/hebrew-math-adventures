@@ -99,6 +99,38 @@ describe('migrateUtcDayKeys outside the window, and only once', () => {
     });
 });
 
+// Israel weeks run Sunday to Saturday: 2026-11-15 is a Sunday, 2026-11-21 a Saturday.
+describe('computeStreak forgives at most 1 skipped day per Israel calendar week', () => {
+    it('1 skipped day in a week keeps the streak (Mon and Wed)', () => {
+        expect(computeStreak(['2026-11-16', '2026-11-18'], noon('2026-11-18'))).toBe(2);
+    });
+
+    it('2 skipped days in the same week break the streak at the older skip (Sun, Tue, Thu)', () => {
+        expect(computeStreak(['2026-11-15', '2026-11-17', '2026-11-19'], noon('2026-11-19'))).toBe(2);
+    });
+
+    it('1 skip in each of two weeks is allowed across the Saturday/Sunday boundary', () => {
+        // Fri 11-20 skipped (week of 11-15), Sun 11-22 skipped (week of 11-22)
+        expect(computeStreak(['2026-11-19', '2026-11-21', '2026-11-23'], noon('2026-11-23'))).toBe(3);
+    });
+
+    it('2 consecutive missed days inside a streak break it', () => {
+        expect(computeStreak(['2026-11-15', '2026-11-16', '2026-11-19'], noon('2026-11-19'))).toBe(1);
+    });
+
+    it('a last stamp 2 days ago is alive, 3 days ago is not', () => {
+        expect(computeStreak(['2026-11-16'], noon('2026-11-18'))).toBe(1);
+        expect(computeStreak(['2026-11-16'], noon('2026-11-19'))).toBe(0);
+    });
+
+    it('the skipped day after a last stamp 2 days ago uses that week\'s skip quota', () => {
+        // Tue 11-17 is skipped now (week of 11-15), so the earlier skip of Sun 11-15 in the same week breaks it
+        expect(computeStreak(['2026-11-14', '2026-11-16'], noon('2026-11-18'))).toBe(1);
+        // the same gap one week earlier-skip-free stays alive
+        expect(computeStreak(['2026-11-15', '2026-11-16'], noon('2026-11-18'))).toBe(2);
+    });
+});
+
 describe('QuestProvider loads legacy progress through the migration', () => {
     const PID = 'legacy-kid';
     beforeEach(() => {
