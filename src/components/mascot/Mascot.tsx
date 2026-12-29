@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, type Variants } from 'framer-motion';
+import { motion, type Variant, type Variants } from 'framer-motion';
 
 export type MascotCharacter = 'owl' | 'bear' | 'ant' | 'lion';
 export type MascotEmotion = 'idle' | 'happy' | 'sad' | 'thinking' | 'excited' | 'encourage';
@@ -275,7 +275,7 @@ const BearMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean; uniqueId
 
 const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ emotion, blinking }) => {
     // Ant Animation: Bounce and Antennae Wiggle
-    const bodyVariants: Variants = {
+    const bodyVariants: Record<MascotEmotion, Variant> = {
         idle: { y: [0, -2, 0], scale: 1, rotate: 0, transition: { repeat: Infinity, duration: 3, type: "tween", ease: "easeInOut" } },
         happy: { y: [0, -10, 0], scale: 1, rotate: 0, transition: { repeat: Infinity, duration: 0.5, type: "tween", ease: "easeInOut" } },
         excited: {
@@ -311,7 +311,7 @@ const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ em
                 <circle cx="100" cy="150" r="40" fill="#EF4444" stroke="#B91C1C" strokeWidth="4" />
                 <circle cx="100" cy="100" r="25" fill="#EF4444" stroke="#B91C1C" strokeWidth="4" />
 
-                <g transform={emotion === 'thinking' ? 'rotate(-6, 100, 100)' : undefined}>
+                <g data-testid="mascot-head" transform={emotion === 'thinking' ? 'rotate(-6, 100, 100)' : undefined}>
                 {/* Head */}
                 <circle cx="100" cy="50" r="30" fill="#EF4444" stroke="#B91C1C" strokeWidth="4" />
 
@@ -355,7 +355,7 @@ const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ em
                 <path
                     data-testid="mascot-mouth"
                     data-mouth-emotion={emotion}
-                    d={emotion === 'happy' || emotion === 'excited'
+                    d={emotion === 'happy' || emotion === 'excited' || emotion === 'encourage'
                         ? 'M 85 65 Q 100 75 115 65'
                         : emotion === 'sad'
                             ? 'M 85 70 Q 100 60 115 70'
@@ -370,7 +370,7 @@ const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ em
 
 const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ emotion, blinking }) => {
     // Lion Animation
-    const bodyVariants: Variants = {
+    const bodyVariants: Record<MascotEmotion, Variant> = {
         idle: { y: [0, -3, 0], scale: 1, rotate: 0, transition: { repeat: Infinity, duration: 4, type: "tween", ease: "easeInOut" } },
         happy: { y: [0, -8, 0], scale: [1, 1.04, 1], rotate: 0, transition: { repeat: Infinity, duration: 0.8, type: "tween", ease: "easeInOut" } },
         excited: {
@@ -399,7 +399,7 @@ const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ e
                     transition={{ repeat: Infinity, duration: 2 }}
                 />
 
-                <g transform={emotion === 'thinking' ? 'rotate(-6, 100, 100)' : undefined}>
+                <g data-testid="mascot-head" transform={emotion === 'thinking' ? 'rotate(-6, 100, 100)' : undefined}>
                 {/* Face */}
                 <circle cx="100" cy="100" r="50" fill="#FCD34D" />
 
@@ -418,7 +418,7 @@ const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ e
                 <path
                     data-testid="mascot-mouth"
                     data-mouth-emotion={emotion}
-                    d={emotion === 'happy' || emotion === 'excited'
+                    d={emotion === 'happy' || emotion === 'excited' || emotion === 'encourage'
                         ? 'M 90 145 Q 100 155 110 145'
                         : emotion === 'sad'
                             ? 'M 90 150 Q 100 141 110 150'

@@ -32,7 +32,18 @@ describe('Mascot', () => {
         const happy = mouthFor('happy');
         const sad = mouthFor('sad');
         const idle = mouthFor('idle');
+        const encourage = mouthFor('encourage');
         expect(new Set([happy, sad, idle]).size).toBe(3);
+        expect(encourage).toBe(happy);
+    });
+
+    it.each(['ant', 'lion'] as const)('%s applies thinking head tilt only for thinking', (character) => {
+        const { unmount } = render(<Mascot character={character} emotion="thinking" />);
+        expect(screen.getByTestId('mascot-head').getAttribute('transform')).toBe('rotate(-6, 100, 100)');
+        unmount();
+
+        render(<Mascot character={character} emotion="idle" />);
+        expect(screen.getByTestId('mascot-head').getAttribute('transform')).toBeNull();
     });
 
     it('useBlink clears its timers on unmount', () => {
