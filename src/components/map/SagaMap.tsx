@@ -15,6 +15,8 @@ import { useProfile } from '../../context/ProfileContext';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import { useQuest } from '../../context/QuestContext';
 import { PrepTile } from '../../features/giftedPrep/components/PrepTile';
+import { SagaTrailSvg, NODE_STEP_PX } from './SagaTrailSvg';
+import { Mascot } from '../mascot/Mascot';
 
 interface SagaMapProps {
     onNodeSelect: (node: LearningNode) => void;
@@ -97,6 +99,10 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
             shakeTimerRef.current = null;
         }, 450);
     };
+
+    // "You are here": first unlocked node without stars; otherwise the last unlocked node.
+    const unlockedNodes = CURRICULUM.flatMap(u => u.nodes).filter(n => !isNodeLocked(n.id));
+    const currentNodeId = (unlockedNodes.find(n => getStars(n.id) === 0) ?? unlockedNodes.at(-1))?.id ?? null;
 
     return (
         <div className="w-full min-h-screen bg-slate-100 pb-[calc(5rem+env(safe-area-inset-bottom))] overflow-y-auto" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -423,7 +429,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                         </div>
 
                         {/* Render Nodes */}
-                        <div className="relative" style={{ height: `${unit.nodes.length * 150 + 100}px` }}>
+                        <div className="relative" style={{ height: `${unit.nodes.length * NODE_STEP_PX + 100}px` }}>
 
                             {/* Decorative Background Elements */}
                             <div className="absolute inset-0 opacity-10 pointer-events-none">
@@ -431,13 +437,8 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                 <div className="absolute bottom-20 right-10 w-32 h-32 rounded-full bg-black/5 blur-xl" />
                             </div>
 
-                            {/* Connector Lines (Simple SVG for now) */}
-                            <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30">
-                                {/* Ideally we draw bezier curves between nodes here. 
-                                    For MVP, we just rely on the eye following the buttons. 
-                                    Enhancement: Add curved path <path /> 
-                                */}
-                            </svg>
+                            {/* Curved trail + world scenery */}
+                            <SagaTrailSvg unitId={unit.id} nodes={unit.nodes} />
 
                             {unit.nodes.map((node, index) => {
                                 const locked = isNodeLocked(node.id);
@@ -449,7 +450,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                         key={node.id}
                                         data-testid={`saga-node-${node.id}`}
                                         className="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:ring-offset-2 rounded-2xl"
-                                        style={{ left: `${node.position.x}%`, top: `${150 * (index + 0.5)}px` }}
+                                        style={{ left: `${node.position.x}%`, top: `${NODE_STEP_PX * (index + 0.5)}px` }}
                                         role="button"
                                         tabIndex={0}
                                         aria-disabled={locked}
@@ -466,6 +467,20 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                         whileHover={{ scale: locked ? 1 : 1.1 }}
                                         whileTap={{ scale: locked ? 1 : 0.95 }}
                                     >
+                                        {/* "You are here" mascot marker (flips to the end side near the right edge to avoid clipping) */}
+                                        {node.id === currentNodeId && (
+                                            <div
+                                                data-testid="saga-you-are-here"
+                                                aria-label={t('saga.youAreHere')}
+                                                className={`pointer-events-none absolute -top-2 flex flex-col items-center ${node.position.x >= 70 ? 'end-full me-2' : 'start-full ms-2'}`}
+                                            >
+                                                <Mascot character={profile?.mascotId ?? 'owl'} emotion="happy" size="sm" className="!w-12 !h-12 md:!w-14 md:!h-14" />
+                                                <span className="mt-0.5 rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-slate-700 shadow-xs whitespace-nowrap">
+                                                    {t('saga.youAreHere')}
+                                                </span>
+                                            </div>
+                                        )}
+
                                         {/* The Button (inner wrapper carries the locked-node shake so nodeVariants stay untouched) */}
                                         <motion.div
                                             animate={{ x: shakingNodeId === node.id ? [0, -8, 8, -6, 6, 0] : 0 }}
