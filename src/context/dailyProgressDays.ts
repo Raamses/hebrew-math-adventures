@@ -1,5 +1,5 @@
 import { getDailyChallenge } from '../data/dailyChallenges';
-import { israelDay, shiftDay, utcDay } from '../lib/israelDate';
+import { israelDay, shiftDay, utcDay, weekdayOf } from '../lib/israelDate';
 
 export interface DailyProgress {
   dailyStamps: string[]; // dates completed (YYYY-MM-DD, Israel day)
@@ -61,20 +61,45 @@ export function migrateUtcDayKeys(p: DailyProgress, now: Date | number = Date.no
 }
 
 /**
- * Consecutive-day streak of daily-challenge stamps, alive if the last stamp is today or yesterday (Israel days).
- * Duplicate stamps count once (the old version let a repeated stamp break the chain).
+ * Forgiving daily streak of daily-challenge stamps (Israel days): at most 1 skipped day per Israel calendar week
+ * (Sunday to Saturday) keeps the streak going. A skipped day adds nothing to the count, but does not break it.
+ * Two missed days in a row always break it, and so does a second skip in the same calendar week.
+ * The streak is alive if the last stamp is today, yesterday, or 2 days ago (the single missed day yesterday uses
+ * that week's skip). Duplicate stamps count once (the old version let a repeated stamp break the chain).
  */
 export function computeStreak(stamps: string[], now: Date | number = Date.now()): number {
   if (stamps.length === 0) return 0;
   const sorted = [...new Set(stamps)].sort();
+  const weekStart = (day: string) => shiftDay(day, -weekdayOf(day));
+  const usedSkipWeeks = new Set<string>();
+
   const today = israelDay(now);
   const last = sorted[sorted.length - 1];
-  if (last !== today && last !== shiftDay(today, -1)) return 0;
+  if (last === today || last === shiftDay(today, -1)) {
+    // alive, no skip used yet
+  } else if (last === shiftDay(today, -2)) {
+    usedSkipWeeks.add(weekStart(shiftDay(today, -1)));
+  } else {
+    return 0;
+  }
 
   let streak = 1;
   for (let i = sorted.length - 2; i >= 0; i--) {
-    if (shiftDay(sorted[i], 1) !== sorted[i + 1]) break;
-    streak++;
+    const prev = sorted[i];
+    const next = sorted[i + 1];
+    if (shiftDay(prev, 1) === next) {
+      streak++;
+    } else if (shiftDay(prev, 2) === next) {
+      const wk = weekStart(shiftDay(prev, 1));
+      if (!usedSkipWeeks.has(wk)) {
+        usedSkipWeeks.add(wk);
+        streak++;
+      } else {
+        break;
+      }
+    } else {
+      break;
+    }
   }
   return streak;
 }
