@@ -2,7 +2,7 @@
 type: decision
 status: accepted
 date: 2026-12-05
-updated: 2026-12-14
+updated: 2026-12-29
 project: hebrew-math-adventures
 decision: "Gifted-prep Stage B: verbal / quant / figural sections, Stage-B mock, RTL series order, figural v2 oracles, read-aloud, strategy lessons, content targets"
 related: [decisions/2026-11-gifted-prep-stage-a, decisions/2026-11-creative-math-part-4, rules/rtl-hebrew, rules/math-curriculum, rules/architecture, rules/quality-gates, rules/game-flow]
@@ -115,6 +115,10 @@ Total 28 items, 22 min timed (within 20–25 min for age 7–8); example screens
 - **Q1:** `e2e/gifted-prep-stageb-mock.spec.ts`, Playwright clock API (no real waits): expiry advances the section, no back navigation, blanks counted; 7/7 green and listed in `e2e/pr-smoke.list`.
 - **Q2:** screenshots at 375 and 768 of a matrix, a series, a verbal odd-one-out and an analogy; RTL checked by eye; Mac WebKit (`mobile-safari`) + `mobile-chrome` E2E green on `main` @ `8b94285f` (`4 passed` in `16.4s`, card `71200105` closed 2026-12-19).
 - **Q3:** prep stays a lazy chunk; main bundle within ± 2 kB of main @ 503827a; golden-seed review page (~20 seeds per new figural rule) for Ram's one-time visual check. **2026-12-19 outcome:** `PrepScreen` stays lazy (`1,247.60 kB`, gzip `286.37 kB`); main bundle `index-*.js` grew from `980.36 kB` (gzip `285.41 kB`) to `988.53 kB` (gzip `288.76 kB`) = `+8.17 kB` raw / `+3.35 kB` gzip (`he.json` `+4,811 B` + `en.json` `+3,937 B`; zero banks/screens leaked) — **Ram waived the ± 2 kB cap on 2026-12-19 (Option 1)**; golden-seed visual check page (30 screenshots: 375px/768px views + 10 golden matrices + 10 golden series) published for Ram's review.
+- **Q4 (3-night burn-in, card `1e0615a9`):** **✅ 3/3 consecutive green scheduled `e2e-nightly.yml` runs on `main`** (after `6c719c63`):
+  1. `2026-12-27` — `6c719c63` — `success` — https://github.com/Raamses/hebrew-math-adventures/actions/runs/52073513041
+  2. `2026-12-28` — `5dec974f` — `success` — https://github.com/Raamses/hebrew-math-adventures/actions/runs/52253300654
+  3. `2026-12-29` — `67810084` — `success` — https://github.com/Raamses/hebrew-math-adventures/actions/runs/52480442194
 - Every PR: lint, `tsc -b`, `verify.sh`, `raamses-claude-reviewer` APPROVE; Opus review on B2, B3, B5a, B5b; no `any`; files < 200 lines; he.json / en.json parity; ≤ 6 files, ≤ ~400 lines; this ADR updated in the PR that changes behaviour.
 
 ## Consequences
