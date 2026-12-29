@@ -38,6 +38,7 @@ interface PracticeModeProps {
     onComplete?: (success: boolean, correct: number, attempts: number) => void;
     onMemoryMode?: () => void;
     onInvadersMode?: () => void;
+    onNextNode?: () => void;
     dailyChallengeMode?: string;
     dailyChallengeTarget?: number;
 }
@@ -51,7 +52,7 @@ export function awardSessionCoins(correct: number, addCoins: (amount: number) =>
     return coins;
 }
 
-export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit, problemConfig, onComplete, onMemoryMode, onInvadersMode, dailyChallengeMode, dailyChallengeTarget }) => {
+export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit, problemConfig, onComplete, onMemoryMode, onInvadersMode, onNextNode, dailyChallengeMode, dailyChallengeTarget }) => {
     const { t, i18n } = useTranslation();
     const { profile, incrementStreak, resetStreak, addCoins, updateArcadeBestScore, recordSession } = useProfile();
     const soundManager = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
@@ -457,6 +458,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 coinsEarned={lastEarnedCoins}
                 mascotCharacter={profile?.mascotId}
                 onPlayAgain={handlePlayAgain}
+                onNextNode={onNextNode}
                 onExit={onExit}
             />
 

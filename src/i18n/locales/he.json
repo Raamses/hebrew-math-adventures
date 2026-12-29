@@ -604,6 +604,7 @@
     "totalScore": "ניקוד כולל",
     "result": "ענית נכון על <c>{{correct}}</c> מתוך <t>{{total}}</t> שאלות",
     "playAgain": "סיבוב נוסף",
+    "nextNode": "לשלב הבא",
     "exit": "יציאה",
     "practiceComplete": "האימון הושלם!",
     "levelProgress": "התקדמות לרמה {{level}}",
