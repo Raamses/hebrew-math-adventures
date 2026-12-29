@@ -455,6 +455,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({ targetLevel, onExit,
                 totalCount={session.attempts}
                 totalScore={session.score}
                 coinsEarned={lastEarnedCoins}
+                mascotCharacter={profile?.mascotId}
                 onPlayAgain={handlePlayAgain}
                 onExit={onExit}
             />
