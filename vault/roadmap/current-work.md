@@ -30,7 +30,7 @@ tags: [roadmap, current, work]
 
 ## Gifted-prep Stage-B track (2026-12-05 → target 2027-02-28) — ✅ LIVE
 - ADR [[decisions/2026-12-gifted-prep-stage-b]], accepted by Ram 2026-12-14 (§5 amended: balanced 2×2 option set key / A′ / B′ / A′B′).
-- **Status: LIVE**, ~10 weeks ahead of `2027-02-28`. URL: https://hebrew-math-adventures-2025.web.app on release commit `85910432` (deploy-go by Ram, 2026-12-21).
+- **Status: LIVE**, ~10 weeks ahead of `2027-02-28`. URL: https://hebrew-math-adventures-2025.web.app (Stage B first shipped on release commit `85910432`, deploy-go by Ram, 2026-12-21; `main` has since advanced to `6781008`).
 - Merged code and polish PRs: B0–B8 (#335, #337–#339, #341–#345, #347–#350), nightly E2E fix (#340), polish and a11y (#351, #355), Q2/Q3 records and Q3 bundle waiver (#357 `052d6332`), figural visual polish (#358 `e1632838`: period-2 series, uniform marks base, bright yellow outlines, RTL arrows; #359 `85910432`: r=4.2 frame dots in a 40×40 overflow-visible viewBox).
 - Merged content PRs (all original, Dicta-checked, Ram-approved, promoted in C8 #356 `8b94285f`): 154 reading passages / 646 Qs (incl. R6 #346), 120 language items (R3 #354), 60 verbal analogies (R1 #336, R2 #353, Fix-R1 `9fea4d3b` #357), 30 verbal odd-one-out items (C4 #352).
 - Verification on `85910432`:

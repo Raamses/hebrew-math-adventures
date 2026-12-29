@@ -2,7 +2,7 @@
 type: plan
 project: hebrew-math-adventures
 status: active
-updated: 2026-12-27
+updated: 2026-12-29
 tags: [plan, goal, roadmap, evolution, cloud]
 ---
 
@@ -24,8 +24,8 @@ Every Stage-B code, content, polish, and P0 stability fix (`PR #335`–`#363`) i
 - [x] P0 `addition_carry` infinite loop fixed (`#363` `6c719c63`; fixes `n1_9`/`n1_10`/`n2_9`/`n2_10` tab freezes and all 5 Dec 22–26 nightly E2E failures).
 - [x] Full deployed-site E2E regression green (`50840095363`) and 6/6 scheduled deployed-site checks green (Dec 21–26).
 - [x] Full 2-engine E2E green on `6c719c63`: `workflow_dispatch` `52020750689` + scheduled nightly `52073513041` (`2026-12-27`, **1/3** consecutive).
-- [ ] **3 consecutive green scheduled `e2e-nightly.yml` runs** on `main` after `6c719c63` (**2 more** needed: `2026-12-28`, `2026-12-29`).
-- [ ] Final DONE WHEN evidence table appended to `vault/roadmap/current-work.md` and Stage-B close-out complete.
+- [x] **3 consecutive green scheduled `e2e-nightly.yml` runs** on `main` after `6c719c63` (**3/3** complete: `2026-12-27` `52073513041`, `2026-12-28` `52253300654`, `2026-12-29` `52480442194`).
+- [x] Final DONE WHEN evidence table appended to `vault/roadmap/current-work.md` (and ADR §10 Q4) and Stage-B close-out complete (card `1e0615a9`).
 
 ---
 
@@ -58,7 +58,7 @@ Every PR must stay `<= 6` files, `< 200` lines per modified source file, LF endi
 - **W2.4 Prep Learn warmth & retry:** allow 1 retry before reveal in Learn mode only (Mock unchanged), finish on medium difficulty, add mascot + correct/wrong sounds + auto read-aloud (`t1`).
 - **W2.5 "Today's 5" daily mixed loop:** 3 core + 2 prep, forgiving streak (1 skip day/week) (`t1`).
 - **W2.6 Shared coins/stars across core + prep:** move exam phrasing out of child-facing copy to parent view (`t2`).
-- **W2.7 Weekly parent summary:** "3 things to practise together" + WhatsApp-copyable text (`t1`).
+- **W2.7 Weekly parent summary:** ✅ **Shipped early in `PA-3` (PR #386 `6781008`, 2026-12-28)** — localized WhatsApp-copyable 7-day summary with selectable fallback textarea (currently surfaces **1 Math focus + up to 2 Prep weak types**; expanding Math-only summaries to 3 items is an optional follow-up).
 - **W2.8 6 lessons for weakest map nodes + age ≤ 6 number pad / still bubbles** (`t1`).
 
 ### Wave 3 — Future Bets & Expansion (Weeks 8–12)
