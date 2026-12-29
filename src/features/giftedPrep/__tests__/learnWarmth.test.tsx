@@ -8,12 +8,12 @@ import type { UseSoundManagerOptions, UseSoundManagerReturn } from '@/hooks/useS
 import { PrepProgressProvider } from '../context/PrepProgressContext';
 import { emptyPrepProgress, savePrepProgress } from '../engine/storage';
 import { LearnSession } from '../components/LearnSession';
-import { finishOnMedium } from '../components/LearnRoute';
-import { buildQuant } from '../engine/sections';
+import { LearnRoute, LEARN_COUNT } from '../components/LearnRoute';
+import { buildQuant, finishOnMedium, itemNumbers } from '../engine/sections';
 import { mulberry32 } from '../engine/prng';
-import type { Difficulty, PrepItem } from '../types';
+import type { PrepItem } from '../types';
 
-const { logEvent, playCorrect, playWrong, useSoundManager, mockProfile } = vi.hoisted(() => {
+const { logEvent, playCorrect, playWrong, useSoundManager, mockProfile, forced } = vi.hoisted(() => {
     const playCorrect = vi.fn();
     const playWrong = vi.fn();
     const mockSound = { playCorrect, playWrong } satisfies Pick<UseSoundManagerReturn, 'playCorrect' | 'playWrong'>;
@@ -24,8 +24,13 @@ const { logEvent, playCorrect, playWrong, useSoundManager, mockProfile } = vi.ho
         playWrong,
         useSoundManager: vi.fn<(opts?: UseSoundManagerOptions) => typeof mockSound>(() => mockSound),
         mockProfile,
+        forced: { items: [] as PrepItem[] },
     };
 });
+vi.mock('../engine/adaptiveB', async importOriginal => ({
+    ...await importOriginal<typeof import('../engine/adaptiveB')>(),
+    buildAdaptiveB: () => forced.items,
+}));
 vi.mock('@/hooks/useAnalytics', () => ({ useAnalytics: () => ({ logEvent }) }));
 vi.mock('@/hooks/useSoundManager', () => ({ useSoundManager }));
 vi.mock('@/context/ProfileContext', () => ({ useProfile: () => ({ profile: mockProfile }) }));
@@ -43,8 +48,20 @@ const setProfile = (soundGarden: boolean) => {
     mockProfile.mascotId = 'lion';
     mockProfile.settings = { musicVolume: 0.8, sfxVolume: 0.8, isMuted: false, soundGarden };
 };
-const withDifficulty = (ds: readonly Difficulty[]): PrepItem[] => ds.map((difficulty, i) => ({ ...item, id: `fom-${i}`, difficulty }));
-const diffs = (list: readonly PrepItem[]) => list.map(x => x.difficulty);
+const GUARD = 3;   // mirrors engine/sections.ts (not exported)
+const SEEDS = Array.from({ length: 50 }, (_, i) => i + 1);
+const rawFor = (seed: number): PrepItem[] => buildQuant(mulberry32(seed), LEARN_COUNT, new Set());
+const optionsKey = (it: PrepItem) => it.options.join('|');
+/** True when `it`, placed at `idx` of `list`, shares a number with a neighbour within GUARD (ignoring the `skip` slots). */
+const clashesAt = (list: readonly PrepItem[], idx: number, skip: readonly number[]) => {
+    const nums = new Set(itemNumbers(list[idx]));
+    return list.some((other, j) => j !== idx && !skip.includes(j) && Math.abs(j - idx) <= GUARD && itemNumbers(other).some(n => nums.has(n)));
+};
+const swappedSeed = SEEDS.find(seed => {
+    const raw = rawFor(seed);
+    const out = finishOnMedium(raw);
+    return out !== raw && optionsKey(out[out.length - 1]) !== optionsKey(raw[raw.length - 1]);
+});
 
 function installSpeech() {
     const synth = { speak: vi.fn(), cancel: vi.fn(), getVoices: () => [{ lang: 'he-IL', name: 'Carmit' }], addEventListener: vi.fn(), removeEventListener: vi.fn() };
@@ -125,26 +142,58 @@ describe('LearnSession warmth', () => {
     });
 });
 
-describe('finishOnMedium', () => {
-    it('swaps a trailing d3 with the last d2, without mutating the input', () => {
-        const input = withDifficulty([2, 1, 2, 1, 3]);
-        const out = finishOnMedium(input);
-        expect(diffs(out)).toEqual([2, 1, 3, 1, 2]);
-        expect(out.map(x => x.id)).toEqual(['fom-0', 'fom-1', 'fom-4', 'fom-3', 'fom-2']);
-        expect(out).not.toBe(input);
-        expect(input.map(x => x.id)).toEqual(['fom-0', 'fom-1', 'fom-2', 'fom-3', 'fom-4']);
-        expect(diffs(input)).toEqual([2, 1, 2, 1, 3]);
+describe('finishOnMedium (real buildQuant sessions)', () => {
+    it('finds a seed whose d3 tail gets swapped', () => {
+        expect(swappedSeed).toBeDefined();
     });
 
-    it('leaves a list ending on d1 or d2 unchanged', () => {
-        for (const ds of [[3, 2, 1], [1, 3, 2]] as Difficulty[][]) {
-            const input = withDifficulty(ds);
-            expect(finishOnMedium(input)).toBe(input);
+    it('swaps a d3 tail with a d2 item without mutating the input', () => {
+        const raw = rawFor(swappedSeed ?? 1);
+        const ids = raw.map(x => x.id);
+        const out = finishOnMedium(raw);
+        expect(out).not.toBe(raw);
+        expect(out[out.length - 1].difficulty).toBe(2);
+        expect(raw.map(x => x.id)).toEqual(ids);
+        expect(raw[raw.length - 1].difficulty).toBe(3);
+        expect(out.map(x => x.id).sort()).toEqual([...ids].sort());
+    });
+
+    it('never introduces a new repetition-guard clash (seeds 1..50)', () => {
+        let swaps = 0;
+        for (const seed of SEEDS) {
+            const raw = rawFor(seed);
+            const out = finishOnMedium(raw);
+            if (out === raw) continue;
+            swaps++;
+            const moved = out.map((_, i) => i).filter(i => out[i] !== raw[i]);
+            expect(moved).toHaveLength(2);
+            for (const idx of moved) {
+                if (!clashesAt(raw, idx, moved)) expect(clashesAt(out, idx, moved), `seed ${seed} idx ${idx}`).toBe(false);
+            }
+        }
+        expect(swaps).toBeGreaterThan(0);
+    });
+
+    it('leaves a list ending on d1 or d2, and an all-d3 list, unchanged', () => {
+        const raw = rawFor(1);
+        for (const list of [raw.slice(0, 4), raw.slice(0, 6), raw.slice(9)]) {
+            expect(finishOnMedium(list)).toBe(list);
         }
     });
+});
 
-    it('leaves an all-d3 list unchanged', () => {
-        const input = withDifficulty([3, 3, 3]);
-        expect(finishOnMedium(input)).toBe(input);
+describe('LearnRoute applies finishOnMedium', () => {
+    it('ends the session on the swapped (medium) item, not the raw d3 tail', () => {
+        const raw = rawFor(swappedSeed ?? 1);
+        const expected = finishOnMedium(raw);
+        forced.items = raw;
+        render(<LearnRoute section="quant" onAgain={vi.fn()} onExit={vi.fn()} />, { wrapper });
+        for (const it of expected.slice(0, -1)) {
+            choose(it.answerIndex);
+            fireEvent.click(screen.getByTestId('prep-next'));
+        }
+        const lastItem = expected[expected.length - 1];
+        lastItem.options.forEach((opt, i) => expect(screen.getByTestId(`prep-option-${i}`).textContent).toContain(opt));
+        expect(optionsKey(lastItem)).not.toBe(optionsKey(raw[raw.length - 1]));
     });
 });
