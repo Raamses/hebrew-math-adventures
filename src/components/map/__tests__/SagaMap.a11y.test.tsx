@@ -228,6 +228,23 @@ describe('SagaMap trail, scenery and "you are here" marker (W2.2)', () => {
         expect(screen.getByTestId('saga-node-n1_2').contains(markers[0])).toBe(true);
         expect(screen.getByTestId('saga-node-n1_1').contains(markers[0])).toBe(false);
     });
+
+    it('places the marker on the physical left (start-full) in RTL for right-edge nodes', () => {
+        // n1_3b sits at physical x=80% (near right edge) -> in RTL start-full pushes physically left
+        progressState.unlocked = ['n1_3b'];
+        renderMap();
+        const rightMarker = screen.getByTestId('saga-you-are-here');
+        expect(rightMarker.className).toContain('start-full ms-2');
+        expect(rightMarker.getAttribute('aria-label')).toBeNull();
+    });
+
+    it('places the marker on the physical right (end-full) in RTL for left-edge nodes', () => {
+        // n1_3a sits at physical x=25% (near left edge) -> in RTL end-full pushes physically right
+        progressState.unlocked = ['n1_3a'];
+        renderMap();
+        const leftMarker = screen.getByTestId('saga-you-are-here');
+        expect(leftMarker.className).toContain('end-full me-2');
+    });
 });
 
 describe('TreasureShop touch targets (W1.4)', () => {

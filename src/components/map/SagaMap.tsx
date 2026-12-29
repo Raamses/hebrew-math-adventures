@@ -51,6 +51,9 @@ const nodeVariants: Variants = {
     }
 };
 
+// Nodes placed past this physical left-origin % flip the "you are here" marker left toward center.
+const MARKER_EDGE_THRESHOLD_PCT = 70;
+
 export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArcadeMode, onOpenPet, onOpenPrep, onParentAccess }) => {
     const { isNodeLocked, getStars } = useProgress();
     const { t, i18n } = useTranslation();
@@ -467,12 +470,11 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                         whileHover={{ scale: locked ? 1 : 1.1 }}
                                         whileTap={{ scale: locked ? 1 : 0.95 }}
                                     >
-                                        {/* "You are here" mascot marker (flips to the end side near the right edge to avoid clipping) */}
+                                        {/* "You are here" mascot marker: physical left when near right edge, physical right otherwise */}
                                         {node.id === currentNodeId && (
                                             <div
                                                 data-testid="saga-you-are-here"
-                                                aria-label={t('saga.youAreHere')}
-                                                className={`pointer-events-none absolute -top-2 flex flex-col items-center ${node.position.x >= 70 ? 'end-full me-2' : 'start-full ms-2'}`}
+                                                className={`pointer-events-none absolute -top-2 flex flex-col items-center ${(node.position.x >= MARKER_EDGE_THRESHOLD_PCT) !== isRtl ? 'end-full me-2' : 'start-full ms-2'}`}
                                             >
                                                 <Mascot character={profile?.mascotId ?? 'owl'} emotion="happy" size="sm" className="!w-12 !h-12 md:!w-14 md:!h-14" />
                                                 <span className="mt-0.5 rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-slate-700 shadow-xs whitespace-nowrap">
