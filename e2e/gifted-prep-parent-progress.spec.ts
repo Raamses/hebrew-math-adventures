@@ -45,8 +45,11 @@ test.describe('Gifted prep parent progress', () => {
         let wrong = 0;
         for (let i = 0; i < 12 && wrong === 0; i++) {
             await page.getByTestId('prep-option-0').click();
+            if (await page.getByTestId('prep-retry-hint').isVisible()) {
+                await page.getByTestId('prep-option-1').click();
+            }
             await expect(page.getByTestId('prep-feedback')).toBeVisible();
-            if ((await page.getByTestId('prep-option-0').getAttribute('data-correct')) === 'false') wrong++;
+            if (await page.locator('[aria-checked="true"][data-correct="false"]').count() > 0) wrong++;
             await page.getByTestId('prep-next').click();
         }
         expect(wrong).toBe(1);

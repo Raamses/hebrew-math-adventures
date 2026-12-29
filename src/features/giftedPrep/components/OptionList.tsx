@@ -14,13 +14,15 @@ interface OptionListProps {
     readonly onChoose: (index: number) => void;
     /** Shape puzzles: draw these instead of the text (the text stays as the accessible name). */
     readonly figures?: readonly Figure[];
+    /** Options already tried and ruled out (Learn 1-retry): shown muted and not tappable. */
+    readonly disabledIndices?: readonly number[];
 }
 
 /** Numbers and short exercises ("23 + 15") render LTR-isolated, or RTL bidi would flip them to "15 + 23". */
 const isMath = (s: string) => /^\d+( [+\-−] \d+)*$/.test(s);
 
 /** Four answer buttons, RTL-ordered with Hebrew labels א–ד; numbers are LTR-isolated. */
-export function OptionList({ options, chosen, reveal, answerIndex, onChoose, figures }: OptionListProps) {
+export function OptionList({ options, chosen, reveal, answerIndex, onChoose, figures, disabledIndices }: OptionListProps) {
     // Learning mode locks after the first tap (feedback shown); in the mock a choice can change until Next
     const locked = reveal && chosen !== undefined && chosen !== null;
     return (
@@ -29,19 +31,23 @@ export function OptionList({ options, chosen, reveal, answerIndex, onChoose, fig
                 const isChosen = chosen === i;
                 const isRight = reveal && locked && i === answerIndex;
                 const isWrong = reveal && isChosen && i !== answerIndex;
+                const isEliminated = disabledIndices?.includes(i) ?? false;
+                const isDisabled = locked || isEliminated;
                 return (
                     <button
                         key={i}
                         type="button"
                         role="radio"
                         aria-checked={isChosen}
-                        disabled={locked}
+                        disabled={isDisabled}
                         onClick={() => onChoose(i)}
                         data-testid={`prep-option-${i}`}
+                        data-eliminated={isEliminated ? 'true' : undefined}
                         data-correct={reveal && locked ? String(i === answerIndex) : undefined}
                         className={cn(
                             'flex items-center gap-3 rounded-2xl border-2 bg-white px-4 py-3 text-start min-h-[56px] transition-colors',
-                            !locked && 'border-slate-200 active:bg-slate-50',
+                            !locked && !isEliminated && 'border-slate-200 active:bg-slate-50',
+                            isEliminated && !locked && 'border-rose-200 bg-rose-50/50 opacity-60',
                             locked && !isRight && !isWrong && !isChosen && 'border-slate-100 opacity-70',
                             isChosen && !reveal && 'border-indigo-500 bg-indigo-50',
                             isRight && 'border-emerald-500 bg-emerald-50',

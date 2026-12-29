@@ -40,6 +40,9 @@ test.describe('Gifted prep section', () => {
         await expect(page.getByTestId('prep-learn-session')).toBeVisible();
         for (let i = 0; i < 3; i++) {
             await page.getByTestId('prep-option-0').click();
+            if (await page.getByTestId('prep-retry-hint').isVisible()) {
+                await page.getByTestId('prep-option-1').click();
+            }
             await expect(page.getByTestId('prep-feedback')).toBeVisible();
             await expect(page.getByTestId('prep-explanation')).not.toBeEmpty();
             await expect(page.locator('[data-correct="true"]')).toHaveCount(1);

@@ -6,7 +6,7 @@ import i18n from '../../../i18n';
 import type { UserProfile } from '@/types/user';
 import type { UseSoundManagerOptions, UseSoundManagerReturn } from '@/hooks/useSoundManager';
 import { PrepProgressProvider } from '../context/PrepProgressContext';
-import { emptyPrepProgress, savePrepProgress } from '../engine/storage';
+import { emptyPrepProgress, loadPrepProgress, savePrepProgress } from '../engine/storage';
 import { LearnSession } from '../components/LearnSession';
 import { LearnRoute, LEARN_COUNT } from '../components/LearnRoute';
 import { buildQuant, finishOnMedium, itemNumbers } from '../engine/sections';
@@ -122,11 +122,48 @@ describe('LearnSession warmth', () => {
         expect([playCorrect.mock.calls.length, playWrong.mock.calls.length]).toEqual([1, 0]);
     });
 
-    it('wrong answer: encouraging (never sad) mascot, one wrong sound', () => {
+    it('wrong answer: first tap is a retry (hint, eliminated, encourage); second wrong tap reveals', () => {
         mount();
         choose(wrongIndex);
+        const opt = screen.getByTestId(`prep-option-${wrongIndex}`);
+        expect(screen.getByTestId('prep-retry-hint')).toBeTruthy();
+        expect(opt.getAttribute('data-eliminated')).toBe('true');
+        expect((opt as HTMLButtonElement).disabled).toBe(true);
         expect(mascot().getAttribute('data-emotion')).toBe('encourage');
+        expect(screen.queryByTestId('prep-feedback')).toBeNull();
         expect([playCorrect.mock.calls.length, playWrong.mock.calls.length]).toEqual([0, 1]);
+
+        const other = [0, 1, 2, 3].find(i => i !== item.answerIndex && i !== wrongIndex && i < item.options.length) ?? wrongIndex;
+        choose(other);
+        expect(screen.getByTestId('prep-feedback')).toBeTruthy();
+        expect(screen.getByTestId('prep-explanation')).toBeTruthy();
+        expect(screen.queryByTestId('prep-retry-hint')).toBeNull();
+        expect(mascot().getAttribute('data-emotion')).toBe('encourage');
+        expect([playCorrect.mock.calls.length, playWrong.mock.calls.length]).toEqual([0, 2]);
+    });
+
+    it('retry then right: no attempt recorded on the first tap, one correct attempt after the second', () => {
+        mount();
+        choose(wrongIndex);
+        expect(loadPrepProgress(KID).attempts).toHaveLength(0);
+        choose(item.answerIndex);
+        expect(playCorrect).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId('prep-retry-hint')).toBeNull();
+        expect(screen.getByTestId('prep-feedback')).toBeTruthy();
+        const { attempts } = loadPrepProgress(KID);
+        expect(attempts).toHaveLength(1);
+        expect(attempts[0].correct).toBe(true);
+    });
+
+    it('advancing clears the retry hint and elimination on the next item', () => {
+        mount();
+        choose(wrongIndex);
+        choose(item.answerIndex);
+        fireEvent.click(screen.getByTestId('prep-next'));
+        expect(screen.queryByTestId('prep-retry-hint')).toBeNull();
+        for (let i = 0; i < items[1].options.length; i++) {
+            expect(screen.getByTestId(`prep-option-${i}`).getAttribute('data-eliminated')).toBeNull();
+        }
     });
 
     it('autoRead: speaks once on mount when the flag is on, never when off', () => {
