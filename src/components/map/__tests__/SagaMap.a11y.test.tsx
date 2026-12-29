@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import type { LearningNode } from '../../../types/learningPath';
 import type { UserProfile } from '../../../types/user';
+import { CURRICULUM } from '../../../data/learningPath';
 import { SagaMap } from '../SagaMap';
+import { buildUnitTrailPath, NODE_STEP_PX } from '../SagaTrailSvg';
 import { TreasureShop } from '../../shop/TreasureShop';
 
 const UNLOCKED_NODE_ID = 'n1_1';
@@ -42,10 +44,15 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 
+const progressState: { unlocked: string[]; stars: Record<string, number> } = {
+    unlocked: [UNLOCKED_NODE_ID],
+    stars: {},
+};
+
 vi.mock('../../../context/ProgressContext', () => ({
     useProgress: () => ({
-        isNodeLocked: (nodeId: string) => nodeId !== UNLOCKED_NODE_ID,
-        getStars: () => 0,
+        isNodeLocked: (nodeId: string) => !progressState.unlocked.includes(nodeId),
+        getStars: (nodeId: string) => progressState.stars[nodeId] ?? 0,
     }),
 }));
 
@@ -148,6 +155,95 @@ describe('SagaMap keyboard accessibility (W1.4)', () => {
         });
         expect(node.getAttribute('data-shaking')).toBeNull();
         expect(onNodeSelect).not.toHaveBeenCalled();
+    });
+});
+
+const makeNode = (id: string, x: number): LearningNode => ({
+    id,
+    unitId: 'unit_1',
+    title: id,
+    description: '',
+    type: 'LESSON',
+    position: { x, y: 0 },
+});
+
+describe('buildUnitTrailPath (W2.2)', () => {
+    it('returns an empty path for fewer than two nodes', () => {
+        expect(buildUnitTrailPath([])).toBe('');
+        expect(buildUnitTrailPath([makeNode('a', 50)])).toBe('');
+    });
+
+    it('builds a cubic Bezier path through every node centre', () => {
+        const d = buildUnitTrailPath([makeNode('a', 50), makeNode('b', 30), makeNode('c', 70)]);
+        const y0 = NODE_STEP_PX * 0.5;
+        const y1 = NODE_STEP_PX * 1.5;
+        const y2 = NODE_STEP_PX * 2.5;
+        expect(d).toBe(
+            `M 50 ${y0} C 50 ${(y0 + y1) / 2} 30 ${(y0 + y1) / 2} 30 ${y1}` +
+            ` C 30 ${(y1 + y2) / 2} 70 ${(y1 + y2) / 2} 70 ${y2}`
+        );
+        expect(d).toMatch(/^M [\d.]+ [\d.]+( C [\d.]+ [\d.]+ [\d.]+ [\d.]+ [\d.]+ [\d.]+){2}$/);
+    });
+});
+
+describe('SagaMap trail, scenery and "you are here" marker (W2.2)', () => {
+    beforeEach(() => {
+        vi.stubGlobal('IntersectionObserver', IntersectionObserverStub);
+        progressState.unlocked = [UNLOCKED_NODE_ID];
+        progressState.stars = {};
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        progressState.unlocked = [UNLOCKED_NODE_ID];
+        progressState.stars = {};
+    });
+
+    it('renders a trail svg, path and scenery for every curriculum unit', () => {
+        renderMap();
+        expect(screen.getAllByTestId('saga-trail-svg')).toHaveLength(CURRICULUM.length);
+        expect(screen.getAllByTestId('saga-trail-path')).toHaveLength(CURRICULUM.length);
+        const scenery = screen.getAllByTestId('saga-world-scenery');
+        expect(scenery).toHaveLength(CURRICULUM.length);
+        for (const el of scenery) {
+            expect(el.getAttribute('aria-hidden')).toBe('true');
+        }
+    });
+
+    it('anchors the mascot marker inside the first unlocked, uncompleted node', () => {
+        renderMap();
+        const marker = screen.getByTestId('saga-you-are-here');
+        expect(screen.getByTestId(`saga-node-${UNLOCKED_NODE_ID}`).contains(marker)).toBe(true);
+        const mascot = within(marker).getByTestId('mascot-container');
+        expect(mascot.getAttribute('data-character')).toBe('owl');
+        expect(mascot.getAttribute('data-emotion')).toBe('happy');
+    });
+
+    it('moves the marker to the next node once the current one has stars', () => {
+        progressState.unlocked = ['n1_1', 'n1_2'];
+        progressState.stars = { n1_1: 1 };
+        renderMap();
+        const markers = screen.getAllByTestId('saga-you-are-here');
+        expect(markers).toHaveLength(1);
+        expect(screen.getByTestId('saga-node-n1_2').contains(markers[0])).toBe(true);
+        expect(screen.getByTestId('saga-node-n1_1').contains(markers[0])).toBe(false);
+    });
+
+    it('places the marker on the physical left (start-full) in RTL for right-edge nodes', () => {
+        // n1_3b sits at physical x=80% (near right edge) -> in RTL start-full pushes physically left
+        progressState.unlocked = ['n1_3b'];
+        renderMap();
+        const rightMarker = screen.getByTestId('saga-you-are-here');
+        expect(rightMarker.className).toContain('start-full ms-2');
+        expect(rightMarker.getAttribute('aria-label')).toBeNull();
+    });
+
+    it('places the marker on the physical right (end-full) in RTL for left-edge nodes', () => {
+        // n1_3a sits at physical x=25% (near left edge) -> in RTL end-full pushes physically right
+        progressState.unlocked = ['n1_3a'];
+        renderMap();
+        const leftMarker = screen.getByTestId('saga-you-are-here');
+        expect(leftMarker.className).toContain('end-full me-2');
     });
 });
 
