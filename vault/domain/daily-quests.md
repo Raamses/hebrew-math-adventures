@@ -1,7 +1,7 @@
 ---
 type: domain
 project: hebrew-math-adventures
-updated: 2026-11-17
+updated: 2026-12-29
 status: active
 tags: [domain, quests, daily, engagement, retention, gamification]
 ---
@@ -11,7 +11,7 @@ tags: [domain, quests, daily, engagement, retention, gamification]
 **This is the canonical documentation for the daily engagement loop** — the daily challenge, daily quests, streak bonuses, and the stamp album. All logic lives in `src/context/QuestContext.tsx` with data in `src/data/dailyChallenges.ts` and `src/data/dailyQuests.ts`.
 
 ## Purpose
-Drive daily habit formation (retention) for kids. Every day the game offers a **deterministic daily challenge** plus **3 rotating daily quests**, with streak bonuses that reward consecutive-day play. No backend needed — everything is seeded from the calendar date.
+Drive daily habit formation (retention) for kids. Every day the game offers a **deterministic daily challenge** plus **3 rotating daily quests**, with streak bonuses that reward regular play (forgiving: up to 1 skipped day per Sun–Sat Israel calendar week since **W2.5a**). No backend needed — everything is seeded from the calendar date.
 
 ## Daily Challenge
 
@@ -26,7 +26,7 @@ Source: `src/data/dailyChallenges.ts` → `getDailyChallenge()`
 
 Source: `getStreakMultiplier(streak)` in `dailyChallenges.ts`
 
-| Consecutive days | Multiplier |
+| Streak days (1 skip/week allowed) | Multiplier |
 |---|---|
 | 0–2 | 1× |
 | 3–6 | 1.5× |
@@ -84,7 +84,7 @@ Source: `src/data/dailyQuests.ts` → `getDailyQuests()`
 ### Key behaviors
 - **Day keys are Israel days** (`israelDay()`). Progress saved before 2026-11-16 has no `dayKey` and is migrated once on load by `migrateUtcDayKeys` (`src/context/dailyProgressDays.ts`). Progress built by hand (tests, fixtures) must set `dayKey: 'il'`, or it is treated as UTC-keyed. See [[decisions/2026-11-israel-midnight-day]].
 - **Daily reset**: on load, if `dailyChallengeDate`/`questDate` ≠ today, progress is zeroed and the date is updated.
-- **Streak computation** (`computeStreak`): counts consecutive days ending today or yesterday; a gap breaks the streak.
+- **Streak computation** (`computeStreak`, **W2.5a**): counts distinct stamped days backwards from the latest stamp, kept alive when the latest stamp is `today`, `today − 1`, or `today − 2` (charging the skipped `today − 1` to its calendar week's quota). Allows at most **1 skipped day per Sun–Sat Israel calendar week** (`shiftDay(day, -weekdayOf(day))`); a second skip in the same week or 2+ consecutive missed days breaks the streak. Recomputed from the full stored `dailyStamps` history on every load, so existing profiles may retroactively recover a streak interrupted by a single missed day (feeding `getStreakMultiplier` and `dedicated`/`streak_star` badges on the next completion).
 - **Stamp album**: `stampAlbumProgress` counts stamps in the last 7 days (capped at 7).
 - **`addDailyChallengeCorrect(count)`**: accumulates correct answers for today's challenge using a **ref** (not state) to avoid stale closures — multiple calls within one render cycle accumulate correctly.
 - **`completeDailyChallenge()`**: stamps today, computes streak + multiplier, awards coins (updates profile `coins`), and unlocks badges: `dedicated` at streak ≥ 3, `streak_star` at streak ≥ 7.
