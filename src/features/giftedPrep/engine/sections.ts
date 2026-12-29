@@ -79,6 +79,35 @@ export function buildGuarded(
 }
 
 /**
+ * Swap a trailing hardest (d3) item with the last medium (d2) item whose swap introduces no new
+ * repetition-guard clash (within GUARD slots of either destination), so Learn ends on a confident note.
+ */
+export function finishOnMedium(items: readonly PrepItem[]): readonly PrepItem[] {
+    const lastIdx = items.length - 1;
+    if (items.length < 2 || items[lastIdx].difficulty !== 3) return items;
+    const tailNums = new Set(itemNumbers(items[lastIdx]));
+    const hasClash = (nums: ReadonlySet<number>, destIdx: number, otherIdx: number): boolean => {
+        const start = Math.max(0, destIdx - GUARD);
+        const end = Math.min(lastIdx, destIdx + GUARD);
+        for (let j = start; j <= end; j++) {
+            if (j === destIdx || j === otherIdx) continue;
+            if (itemNumbers(items[j]).some(n => nums.has(n))) return true;
+        }
+        return false;
+    };
+    for (let i = lastIdx - 1; i >= 0; i--) {
+        if (items[i].difficulty !== 2) continue;
+        const candNums = new Set(itemNumbers(items[i]));
+        if (!hasClash(tailNums, i, lastIdx) && !hasClash(candNums, lastIdx, i)) {
+            const next = [...items];
+            [next[i], next[lastIdx]] = [next[lastIdx], next[i]];
+            return next;
+        }
+    }
+    return items;
+}
+
+/**
  * Procedural math with the repetition guard: `seen` holds bank ids, which procedural items do not
  * have, so it is not used here.
  */

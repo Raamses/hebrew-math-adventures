@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Mascot, type MascotCharacter } from '@/components/mascot/Mascot';
+import { Mascot } from '@/components/mascot/Mascot';
 import { useProfile } from '@/context/ProfileContext';
 import { useSoundManager } from '@/hooks/useSoundManager';
+import type { UserProfile } from '@/types/user';
 import type { PrepItem, PrepSection } from '../types';
 import { usePrepSession } from '../hooks/usePrepSession';
 import { usePrepAnalytics } from '../hooks/usePrepAnalytics';
@@ -24,12 +25,12 @@ interface LearnSessionProps {
     readonly onExit: () => void;
 }
 
-function useOptionalMascot(): MascotCharacter {
+function useOptionalProfile(): UserProfile | null {
     try {
-        return useProfile().profile?.mascotId ?? 'owl';
+        return useProfile().profile;
     } catch {
         // Tests like readAloudWiring.test.tsx mount LearnSession without ProfileProvider
-        return 'owl';
+        return null;
     }
 }
 
@@ -39,8 +40,9 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
     const analytics = usePrepAnalytics();
     const s = usePrepSession(items, 'learn');
     const { niqqud } = usePrepProgress();
-    const mascot = useOptionalMascot();
-    const sound = useSoundManager();
+    const profile = useOptionalProfile();
+    const mascot = profile?.mascotId ?? 'owl';
+    const sound = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
     const [startedAt] = useState(() => Date.now());
     const ended = useRef(false);
 
@@ -65,12 +67,14 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
         <div className="max-w-xl mx-auto px-4 py-4 space-y-4" data-testid="prep-learn-session">
             <header className="flex items-center gap-3">
                 <QuitControl onQuit={onExit} />
-                <Mascot
-                    character={mascot}
-                    emotion={answered ? (s.currentAnswer?.correct ? 'happy' : 'encourage') : 'idle'}
-                    size="sm"
-                    className="!w-12 !h-12 shrink-0"
-                />
+                <div aria-hidden="true" className="pointer-events-none shrink-0">
+                    <Mascot
+                        character={mascot}
+                        emotion={answered ? (s.currentAnswer?.correct ? 'happy' : 'encourage') : 'idle'}
+                        size="sm"
+                        className="w-12! h-12!"
+                    />
+                </div>
                 <div className="flex-1">
                     <div className="text-sm font-bold text-slate-500">{t($ => $.prep.player.question, { n: s.index + 1, total: s.total })}</div>
                     <div className="h-2 rounded-full bg-slate-200 overflow-hidden mt-1">
@@ -88,7 +92,6 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
                 reveal
                 answerIndex={item.answerIndex}
                 onChoose={i => {
-                    if (answered) return;
                     s.answer(i);
                     if (i === item.answerIndex) sound.playCorrect();
                     else sound.playWrong();
