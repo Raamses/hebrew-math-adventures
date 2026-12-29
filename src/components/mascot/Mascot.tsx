@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion, type Variants } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, type Variant, type Variants } from 'framer-motion';
 
 export type MascotCharacter = 'owl' | 'bear' | 'ant' | 'lion';
 export type MascotEmotion = 'idle' | 'happy' | 'sad' | 'thinking' | 'excited' | 'encourage';
@@ -15,19 +15,30 @@ interface MascotProps {
 const useBlink = () => {
     const [isBlinking, setIsBlinking] = useState(false);
 
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
     useEffect(() => {
+        let cancelled = false;
         const blinkLoop = () => {
             const nextBlink = Math.random() * 3000 + 2000; // 2-5s
-            setTimeout(() => {
+            timerRef.current = setTimeout(() => {
+                if (cancelled) return;
                 setIsBlinking(true);
-                setTimeout(() => {
+                timerRef.current = setTimeout(() => {
+                    if (cancelled) return;
                     setIsBlinking(false);
                     blinkLoop();
                 }, 150);
             }, nextBlink);
         };
         blinkLoop();
-        return () => setIsBlinking(false); // Cleanup
+        return () => {
+            cancelled = true;
+            if (timerRef.current !== null) {
+                clearTimeout(timerRef.current);
+                timerRef.current = null;
+            }
+        };
     }, []);
 
     return isBlinking;
@@ -264,12 +275,22 @@ const BearMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean; uniqueId
 
 const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ emotion, blinking }) => {
     // Ant Animation: Bounce and Antennae Wiggle
+    const bodyVariants: Record<MascotEmotion, Variant> = {
+        idle: { y: [0, -2, 0], scale: 1, rotate: 0, transition: { repeat: Infinity, duration: 3, type: "tween", ease: "easeInOut" } },
+        happy: { y: [0, -10, 0], scale: 1, rotate: 0, transition: { repeat: Infinity, duration: 0.5, type: "tween", ease: "easeInOut" } },
+        excited: {
+            y: [0, -12, 0],
+            rotate: [0, -6, 6, -3, 3, 0],
+            scale: [1, 1.12, 1],
+            transition: { repeat: Infinity, duration: 0.9 }
+        },
+        thinking: { y: 0, scale: 1, rotate: [0, 4, 0], transition: { repeat: Infinity, duration: 2.5 } },
+        sad: { y: 8, scale: 0.95, rotate: -4 },
+        encourage: { y: 0, rotate: 0, scale: [1, 1.08, 1], transition: { repeat: Infinity, duration: 1.5 } }
+    };
+
     return (
-        <motion.div
-            animate={emotion === 'happy' ? { y: [0, -10, 0] } : {}}
-            transition={{ repeat: Infinity, duration: 0.5 }}
-            className="w-full h-full"
-        >
+        <motion.div variants={bodyVariants} animate={emotion} className="w-full h-full">
             <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-2xl">
                 {/* Legs (Behind Body) */}
                 <g stroke="#B91C1C" strokeWidth="4" fill="none" strokeLinecap="round">
@@ -290,6 +311,7 @@ const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ em
                 <circle cx="100" cy="150" r="40" fill="#EF4444" stroke="#B91C1C" strokeWidth="4" />
                 <circle cx="100" cy="100" r="25" fill="#EF4444" stroke="#B91C1C" strokeWidth="4" />
 
+                <g data-testid="mascot-head" transform={emotion === 'thinking' ? 'rotate(-6, 100, 100)' : undefined}>
                 {/* Head */}
                 <circle cx="100" cy="50" r="30" fill="#EF4444" stroke="#B91C1C" strokeWidth="4" />
 
@@ -330,11 +352,17 @@ const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ em
                 </g>
 
                 {/* Mouth */}
-                {emotion === 'happy' || emotion === 'excited' ? (
-                    <path d="M 85 65 Q 100 75 115 65" stroke="white" strokeWidth="3" fill="none" />
-                ) : (
-                    <path d="M 90 65 Q 100 68 110 65" stroke="white" strokeWidth="3" fill="none" />
-                )}
+                <path
+                    data-testid="mascot-mouth"
+                    data-mouth-emotion={emotion}
+                    d={emotion === 'happy' || emotion === 'excited' || emotion === 'encourage'
+                        ? 'M 85 65 Q 100 75 115 65'
+                        : emotion === 'sad'
+                            ? 'M 85 70 Q 100 60 115 70'
+                            : 'M 90 65 Q 100 68 110 65'}
+                    stroke="white" strokeWidth="3" fill="none"
+                />
+                </g>
             </svg>
         </motion.div>
     );
@@ -342,8 +370,22 @@ const AntMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ em
 
 const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ emotion, blinking }) => {
     // Lion Animation
+    const bodyVariants: Record<MascotEmotion, Variant> = {
+        idle: { y: [0, -3, 0], scale: 1, rotate: 0, transition: { repeat: Infinity, duration: 4, type: "tween", ease: "easeInOut" } },
+        happy: { y: [0, -8, 0], scale: [1, 1.04, 1], rotate: 0, transition: { repeat: Infinity, duration: 0.8, type: "tween", ease: "easeInOut" } },
+        excited: {
+            y: [0, -10, 0],
+            rotate: [0, -8, 8, -4, 4, 0],
+            scale: [1, 1.15, 1],
+            transition: { repeat: Infinity, duration: 1.2 }
+        },
+        thinking: { y: 0, scale: 1, rotate: [0, 4, 0], transition: { repeat: Infinity, duration: 2.5 } },
+        sad: { y: 10, scale: 0.95, rotate: -4 },
+        encourage: { y: 0, rotate: 0, scale: [1, 1.08, 1], transition: { repeat: Infinity, duration: 1.5 } }
+    };
+
     return (
-        <motion.div animate={emotion} className="w-full h-full">
+        <motion.div variants={bodyVariants} animate={emotion} className="w-full h-full">
             <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-2xl">
                 {/* Mane */}
                 <motion.path
@@ -357,6 +399,7 @@ const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ e
                     transition={{ repeat: Infinity, duration: 2 }}
                 />
 
+                <g data-testid="mascot-head" transform={emotion === 'thinking' ? 'rotate(-6, 100, 100)' : undefined}>
                 {/* Face */}
                 <circle cx="100" cy="100" r="50" fill="#FCD34D" />
 
@@ -372,11 +415,16 @@ const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ e
                 <path d="M 100 130 L 100 145" stroke="#78350F" strokeWidth="2" />
 
                 {/* Mouth */}
-                {emotion === 'happy' || emotion === 'excited' ? (
-                    <path d="M 90 145 Q 100 155 110 145" stroke="#78350F" strokeWidth="2" fill="none" />
-                ) : (
-                    <path d="M 90 145 Q 100 148 110 145" stroke="#78350F" strokeWidth="2" fill="none" />
-                )}
+                <path
+                    data-testid="mascot-mouth"
+                    data-mouth-emotion={emotion}
+                    d={emotion === 'happy' || emotion === 'excited' || emotion === 'encourage'
+                        ? 'M 90 145 Q 100 155 110 145'
+                        : emotion === 'sad'
+                            ? 'M 90 150 Q 100 141 110 150'
+                            : 'M 90 145 Q 100 148 110 145'}
+                    stroke="#78350F" strokeWidth="2" fill="none"
+                />
 
                 {/* Eyes */}
                 <g>
@@ -398,7 +446,7 @@ const LionMascot: React.FC<{ emotion: MascotEmotion; blinking: boolean }> = ({ e
                 <path d="M 80 125 L 60 128" stroke="#92400E" strokeWidth="1" />
                 <path d="M 120 120 L 140 115" stroke="#92400E" strokeWidth="1" />
                 <path d="M 120 125 L 140 128" stroke="#92400E" strokeWidth="1" />
-
+                </g>
             </svg>
         </motion.div>
     );
@@ -417,7 +465,12 @@ export const Mascot: React.FC<MascotProps> = ({ character, emotion, className = 
     };
 
     return (
-        <div className={`${sizeClasses[size]} ${className}`}>
+        <div
+            data-testid="mascot-container"
+            data-character={character}
+            data-emotion={emotion}
+            className={`${sizeClasses[size]} ${className}`}
+        >
             {character === 'owl' && <OwlMascot emotion={emotion} blinking={isBlinking} uniqueId={uniqueId} />}
             {character === 'bear' && <BearMascot emotion={emotion} blinking={isBlinking} uniqueId={uniqueId} />}
             {character === 'ant' && <AntMascot emotion={emotion} blinking={isBlinking} />}
