@@ -2,6 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RotateCcw, Home, Star } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
+import { Mascot, type MascotCharacter } from './mascot/Mascot';
+import { Confetti } from './Confetti';
 
 interface SessionSummaryProps {
     isOpen: boolean;
@@ -10,6 +12,7 @@ interface SessionSummaryProps {
     totalCount: number;
     totalScore: number;
     coinsEarned?: number;
+    mascotCharacter?: MascotCharacter;
     onPlayAgain: () => void;
     onExit: () => void;
 }
@@ -21,6 +24,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
     totalCount,
     totalScore,
     coinsEarned = 0,
+    mascotCharacter,
     onPlayAgain,
     onExit
 }) => {
@@ -29,10 +33,16 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
     if (!isOpen) return null;
 
     const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    const earnedStars = Math.min(3, Math.max(0, starsGained));
+    const mascotEmotion = accuracy >= 80 ? 'excited' : accuracy >= 50 ? 'happy' : 'encourage';
 
     return (
-        <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/40 backdrop-blur-sm">
+        <>
+            {accuracy >= 80 && (
+                <div data-testid="summary-confetti"><Confetti /></div>
+            )}
+            <AnimatePresence>
+                <div key="summary-modal" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/40 backdrop-blur-sm">
                 <motion.div
                     data-testid="session-summary"
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -50,6 +60,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                         />
 
                         <div className="relative z-10">
+                            <Mascot character={mascotCharacter ?? 'owl'} emotion={mascotEmotion} size="sm" className="mx-auto mb-1" />
                             <h2 className="text-2xl font-bold text-white">{t('summary.title')}</h2>
                             <p className="text-white/80 text-sm">{t('summary.subtitle')}</p>
                         </div>
@@ -57,15 +68,33 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
 
                     {/* Stats */}
                     <div className="p-4 space-y-3 overflow-y-auto">
+                        <div data-testid="summary-star-reveal" className="flex justify-center gap-2" dir="ltr">
+                            {[0, 1, 2].map((i) => (
+                                <motion.div
+                                    key={i}
+                                    data-testid="summary-reveal-star"
+                                    data-earned={i < earnedStars ? 'true' : 'false'}
+                                    initial={{ scale: 0, opacity: 0, rotate: -20 }}
+                                    animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                                    transition={{ type: 'spring', stiffness: 360, damping: 18, delay: i * 0.15 }}
+                                >
+                                    <Star
+                                        size={32}
+                                        className={i < earnedStars ? 'text-yellow-400' : 'text-slate-300'}
+                                        fill={i < earnedStars ? 'currentColor' : 'none'}
+                                    />
+                                </motion.div>
+                            ))}
+                        </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div data-testid="summary-stars" className="bg-yellow-50 p-3 rounded-2xl border-2 border-yellow-100 flex flex-col items-center">
                                 <Star className="text-yellow-500 mb-1" size={24} fill="currentColor" />
-                                <span className="text-2xl font-bold text-slate-700">+{starsGained}</span>
+                                <span className="text-2xl font-bold text-slate-700"><bdi dir="ltr">+{starsGained}</bdi></span>
                                 <span className="text-xs text-slate-500">{t('summary.stars')}</span>
                             </div>
                             <div data-testid="summary-accuracy" className="bg-blue-50 p-3 rounded-2xl border-2 border-blue-100 flex flex-col items-center">
                                 <div className="text-2xl mb-1">🎯</div>
-                                <span className="text-2xl font-bold text-slate-700">{accuracy}%</span>
+                                <span className="text-2xl font-bold text-slate-700"><bdi dir="ltr">{accuracy}%</bdi></span>
                                 <span className="text-xs text-slate-500">{t('summary.accuracy')}</span>
                             </div>
                             <div className="bg-purple-50 p-3 rounded-2xl border-2 border-purple-100 flex flex-col items-center col-span-2">
@@ -101,7 +130,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                                 onClick={onPlayAgain}
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.95 }}
-                                className="w-full py-3 bg-primary hover:bg-orange-600 text-white text-lg font-bold rounded-2xl shadow-lg shadow-orange-500/30 transition-all flex items-center justify-center gap-2"
+                                className="w-full min-h-[44px] py-3 bg-primary hover:bg-orange-600 text-white text-lg font-bold rounded-2xl shadow-lg shadow-orange-500/30 transition-all flex items-center justify-center gap-2"
                             >
                                 <RotateCcw size={20} />
                                 <span>{t('summary.playAgain')}</span>
@@ -112,7 +141,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                                 onClick={onExit}
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.95 }}
-                                className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg font-bold rounded-2xl transition-all flex items-center justify-center gap-2"
+                                className="w-full min-h-[44px] py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg font-bold rounded-2xl transition-all flex items-center justify-center gap-2"
                             >
                                 <Home size={20} />
                                 <span>{t('summary.exit')}</span>
@@ -122,5 +151,6 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                 </motion.div>
             </div>
         </AnimatePresence>
+        </>
     );
 };
