@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { usePrepT } from '../hooks/usePrepT';
+import { PrepCoinsReward } from './PrepCoinsReward';
 
 interface PrepSummaryProps {
     readonly correct: number;
@@ -21,6 +22,7 @@ export function PrepSummary({ correct, total, onAgain, onHome, children }: PrepS
             <h1 className="text-3xl font-black text-slate-800">{t($ => $.prep.summary.title)}</h1>
             <p className="text-xl text-slate-700">{t($ => $.prep.summary.score, { correct, total })}</p>
             <p className="text-lg text-teal-700 font-bold">{cheer}</p>
+            <PrepCoinsReward correct={correct} />
             {children}
             <div className="grid grid-cols-2 gap-3 pt-2">
                 <button

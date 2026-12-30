@@ -5,6 +5,7 @@ import { SECTION_EMOJI } from '../engine/sections';
 import { mmss } from '../hooks/useCountdown';
 import { usePrepT } from '../hooks/usePrepT';
 import { BidiText } from './BidiText';
+import { PrepCoinsReward } from './PrepCoinsReward';
 
 const LRI = '\u{2066}';
 const PDI = '\u{2069}';
@@ -66,6 +67,7 @@ export function MockResultsB({ results, onAgain, onHome }: MockResultsBProps) {
                 <div className="text-6xl" aria-hidden="true">🌟</div>
                 <h1 className="text-3xl font-black text-slate-800">{t($ => $.prep.mockB.resultsTitle)}</h1>
                 <p className="text-xl text-slate-700" data-testid="prep-mockb-total">{t($ => $.prep.summary.score, { correct, total })}</p>
+                <PrepCoinsReward correct={correct} />
             </div>
             <ul className="space-y-2 text-start">
                 {results.map(r => {
