@@ -29,7 +29,6 @@ import { MathBehaviorStrategy } from '../../engines/bubble/strategies/MathStrate
 import { SESSION_CONFIG, SESSION_THEMES, BOSS_LEVELS, MAX_LEVEL } from '../../lib/worldConfig';
 import { RollingWindow, ROLLING_WINDOW_CONFIG } from '../../lib/rollingWindow';
 import { israelDay } from '../../lib/israelDate';
-import { getYoungLearnerBubbleConfig, isYoungLearner, YOUNG_LEARNER_SPEED_FACTOR } from '../../lib/progression';
 
 // --- Power-Up Toast Labels (Frenzy Star) ---
 const POWER_UP_LABELS: Record<PowerUpType, string> = {
@@ -74,7 +73,6 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     const { logEvent } = useAnalytics();
     const { recordQuestEvent } = useQuest();
     const { t, i18n } = useTranslation();
-    const youngLearner = isYoungLearner(profile);
 
     // --- Session-Internal Leveling State ---
     const [sessionLevel, setSessionLevel] = useState(() => {
@@ -120,10 +118,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     // Hook into Engine
     // B1 Fix: Merge adaptive config into base config so configRef in useGameEngine
     // picks up changes to spawnIntervalMs, maxOnScreen, and distractorRatio.
-    const baseEffectiveConfig = adaptiveConfig ?? config;
-    const effectiveConfig = youngLearner
-        ? getYoungLearnerBubbleConfig(baseEffectiveConfig)
-        : baseEffectiveConfig;
+    const effectiveConfig = adaptiveConfig ?? config;
     const onPowerUpSpawn = useCallback((type: PowerUpType, comboAtSpawn: number) => {
         logEvent('powerup_spawned', {
             powerup_type: type,
@@ -747,7 +742,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         isPopped={e.isPopped}
                         isPaused={isPaused}
                         variant={e.variant}
-                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1) * (youngLearner ? YOUNG_LEARNER_SPEED_FACTOR : 1)}
+                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1)}
                         isPowerUp={e.isPowerUp}
                         isBoss={e.isBoss}
                         bossHealth={e.bossHealth}

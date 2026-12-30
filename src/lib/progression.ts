@@ -1,22 +1,11 @@
 import { CURRICULUM } from '../data/learningPath';
 import type { SagaProgress } from '../types/learningPath';
-import type { GameConfig } from '../engines/bubble/types';
 
 export const YOUNG_LEARNER_MAX_AGE = 6;
-export const YOUNG_LEARNER_SPEED_FACTOR = 0.55;
 
 /** Single source of truth for the young-learner age band (default 8 when unknown). */
 export const isYoungLearner = (profile?: { age?: number } | null): boolean =>
     (profile?.age ?? 8) <= YOUNG_LEARNER_MAX_AGE;
-
-/**
- * Scales bubble capacity with the gentle speed factor so slower residency
- * (1 / factor) does not cap-bind useGameEngine and cut target throughput.
- */
-export const getYoungLearnerBubbleConfig = (config: GameConfig): GameConfig => ({
-    ...config,
-    maxOnScreen: Math.ceil(config.maxOnScreen / YOUNG_LEARNER_SPEED_FACTOR),
-});
 
 /**
  * Determines the recommended starting unit ID based on the child's age.

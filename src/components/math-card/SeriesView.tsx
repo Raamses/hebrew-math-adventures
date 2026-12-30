@@ -47,7 +47,12 @@ export const SeriesView = React.memo(function SeriesView({
                                 )}
                             />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-lg sm:text-4xl font-bold text-slate-700 bg-white rounded-lg sm:rounded-2xl border-2 sm:border-4 border-slate-200 shadow-sm">
+                            <div
+                                className={cn(
+                                    "w-full h-full flex items-center justify-center font-bold text-slate-700 bg-white rounded-lg sm:rounded-2xl border-2 sm:border-4 border-slate-200 shadow-sm",
+                                    young ? "text-2xl sm:text-5xl" : "text-lg sm:text-4xl"
+                                )}
+                            >
                                 {num ?? '?'}
                             </div>
                         )}
