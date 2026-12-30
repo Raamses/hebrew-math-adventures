@@ -156,7 +156,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                     pet={profile.pet}
                                     level={profile.capabilities?.estimatedLevel ?? 1}
                                     variant="badge"
-                                    className="!text-lg"
+                                    className="text-lg!"
                                 />
                             </button>
                         )}

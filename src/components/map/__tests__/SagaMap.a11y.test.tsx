@@ -76,7 +76,9 @@ vi.mock('../../../hooks/useAnalytics', () => ({
 
 vi.mock('../../quests/QuestPanel', () => ({ QuestPanel: () => null }));
 vi.mock('../../badges/BadgeCollection', () => ({ BadgeCollection: () => null }));
-vi.mock('../../pet/PetAvatar', () => ({ PetAvatar: () => null }));
+vi.mock('../../pet/PetAvatar', () => ({
+    PetAvatar: ({ className }: { className?: string }) => <span data-testid="pet-avatar-spy" className={className} />,
+}));
 vi.mock('../../../features/giftedPrep/components/PrepTile', () => ({ PrepTile: () => null }));
 
 class IntersectionObserverStub {
@@ -217,6 +219,25 @@ describe('SagaMap trail, scenery and "you are here" marker (W2.2)', () => {
         const mascot = within(marker).getByTestId('mascot-container');
         expect(mascot.getAttribute('data-character')).toBe('owl');
         expect(mascot.getAttribute('data-emotion')).toBe('happy');
+        for (const cls of ['w-12!', 'h-12!', 'md:w-14!', 'md:h-14!']) {
+            expect(mascot.classList.contains(cls)).toBe(true);
+        }
+    });
+
+    it('passes Tailwind v4 text-lg! suffix to the pet badge inside pet-button', () => {
+        const previousProfile = profileState.profile;
+        profileState.profile = {
+            ...previousProfile,
+            pet: { species: 'owl', name: 'Buddy', happiness: 60, unlockedTricks: [], lastFedDate: null },
+        };
+        try {
+            renderMap();
+            const petAvatar = within(screen.getByTestId('pet-button')).getByTestId('pet-avatar-spy');
+            expect(petAvatar.classList.contains('text-lg!')).toBe(true);
+            expect(petAvatar.classList.contains('!text-lg')).toBe(false);
+        } finally {
+            profileState.profile = previousProfile;
+        }
     });
 
     it('moves the marker to the next node once the current one has stars', () => {
