@@ -1,6 +1,6 @@
 import type { BaseProblemConfig } from '../engines/ProblemFactory';
 import { deriveSkillInsights, type SkillAnalysisResult } from './skillAnalysis';
-import type { UserCapabilityProfile } from '../types/progress';
+import { SKILL_KEY_MAP, type UserCapabilityProfile } from '../types/progress';
 
 export interface SkillConfigEntry {
     i18nKey: string;
@@ -76,6 +76,30 @@ export const SKILL_PRACTICE_CONFIGS: Record<string, { label: string; config: Bas
     Object.fromEntries(
         Object.entries(SKILL_CONFIGS).map(([k, v]) => [k, { label: v.defaultLabelHe, config: v.config }])
     );
+
+export const FOCUS_FALLBACK_KEYS = new Set(['mixed', 'sensory', 'memory', 'addition_missing', 'series_geometric']);
+
+/**
+ * Resolves a localized label for a session/skill focus key.
+ * When `mapRawKey` is true, legacy raw keys are first canonicalized via SKILL_KEY_MAP.
+ */
+export function resolveFocusLabel(
+    t: (key: string) => string,
+    raw: string | undefined,
+    mapRawKey = false,
+): string {
+    const key = raw ?? '';
+    const canonical = mapRawKey && Object.prototype.hasOwnProperty.call(SKILL_KEY_MAP, key)
+        ? SKILL_KEY_MAP[key]
+        : key;
+    if (Object.prototype.hasOwnProperty.call(SKILL_CONFIGS, canonical)) {
+        return t(SKILL_CONFIGS[canonical].i18nKey);
+    }
+    if (FOCUS_FALLBACK_KEYS.has(canonical)) {
+        return t(`parent.history.focuses.${canonical}`);
+    }
+    return t('parent.history.focuses.general');
+}
 
 export interface PracticeFocusTarget {
     skillKey: string;

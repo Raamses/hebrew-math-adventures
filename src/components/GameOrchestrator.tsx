@@ -15,7 +15,7 @@ import { computeStarsByTier } from '../lib/stars';
 import { MemoryDuelGame } from './games/MemoryDuelGame';
 import { MathInvadersGame } from './games/MathInvadersGame';
 import type { ArcadeMode } from '../engines/bubble/types';
-import { CURRICULUM } from '../data/learningPath';
+import { getNextCurriculumNode } from '../data/learningPath';
 
 interface GameOrchestratorProps {
     targetLevel: number;
@@ -88,12 +88,7 @@ export const GameOrchestrator: React.FC<GameOrchestratorProps> = ({ targetLevel,
     const currentNode = override && override.fromId === node?.id ? override.node : node;
     const effectiveTargetLevel = currentNode?.targetLevel ?? targetLevel;
 
-    const allNodes = useMemo(() => CURRICULUM.flatMap(u => u.nodes), []);
-    const nextNode = useMemo(() => {
-        if (!currentNode) return null;
-        const idx = allNodes.findIndex(n => n.id === currentNode.id);
-        return idx >= 0 && idx + 1 < allNodes.length ? allNodes[idx + 1] : null;
-    }, [allNodes, currentNode]);
+    const nextNode = useMemo(() => getNextCurriculumNode(currentNode?.id), [currentNode?.id]);
 
     // Determine effective mode
     // arcadeMode: 'zen' | 'classic' | 'blitz' | 'survival' → route to SENSORY (bubble game)

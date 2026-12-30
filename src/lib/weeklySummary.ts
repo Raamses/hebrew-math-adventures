@@ -1,6 +1,6 @@
 import { israelDay, shiftDay } from './israelDate';
 import { deriveSkillInsights } from './skillAnalysis';
-import { SKILL_CONFIGS } from './skillFocus';
+import { resolveFocusLabel } from './skillFocus';
 import {
     derivePrepMockSummaries, derivePrepTypeProgress, weakestPrepTypes,
 } from '../features/giftedPrep/engine/progress';
@@ -14,8 +14,6 @@ export interface WeeklySummaryOptions {
     readonly t: SummaryTranslate;
     readonly prepSkillLabel?: (skill: SkillTag) => string;
 }
-
-const FOCUS_FALLBACK_KEYS = new Set(['mixed', 'sensory', 'memory', 'addition_missing', 'series_geometric']);
 
 /** WhatsApp-ready plain-text summary of the last 7 days (Math sessions + optional Thinking Academy prep). All copy comes from `opts.t`. */
 export function buildWeeklyParentSummary(
@@ -31,11 +29,6 @@ export function buildWeeklyParentSummary(
     const correct = week.reduce((sum, s) => sum + (s.correct ?? 0), 0);
     const attempts = week.reduce((sum, s) => sum + (s.attempts ?? 0), 0);
     const minutes = Math.round(totalSec / 60);
-    const mathLabel = (key: string): string => {
-        if (Object.prototype.hasOwnProperty.call(SKILL_CONFIGS, key)) return t(SKILL_CONFIGS[key].i18nKey);
-        if (FOCUS_FALLBACK_KEYS.has(key)) return t(`parent.history.focuses.${key}`);
-        return t('parent.history.focuses.general');
-    };
     const lines: string[] = [t('parent.weeklySummary.header', { name: profile.name }), ''];
 
     if (week.length === 0) {
@@ -44,9 +37,9 @@ export function buildWeeklyParentSummary(
         const accuracy = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
         lines.push(t('parent.weeklySummary.mathLine', { count: week.length, minutes, correct, attempts, accuracy }));
         const { strongest, weakest } = deriveSkillInsights(profile.capabilities);
-        if (strongest) lines.push(t('parent.weeklySummary.mathStrongest', { skill: mathLabel(strongest.skillKey) }));
+        if (strongest) lines.push(t('parent.weeklySummary.mathStrongest', { skill: resolveFocusLabel(t, strongest.skillKey, false) }));
         if (weakest && weakest.skillKey !== strongest?.skillKey) {
-            lines.push(t('parent.weeklySummary.mathWeakest', { skill: mathLabel(weakest.skillKey) }));
+            lines.push(t('parent.weeklySummary.mathWeakest', { skill: resolveFocusLabel(t, weakest.skillKey, false) }));
         }
     }
 

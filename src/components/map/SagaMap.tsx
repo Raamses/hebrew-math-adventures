@@ -156,7 +156,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                     pet={profile.pet}
                                     level={profile.capabilities?.estimatedLevel ?? 1}
                                     variant="badge"
-                                    className="!text-lg"
+                                    className="text-lg!"
                                 />
                             </button>
                         )}
@@ -476,7 +476,7 @@ export const SagaMap: React.FC<SagaMapProps> = ({ onNodeSelect, onLogout, onArca
                                                 data-testid="saga-you-are-here"
                                                 className={`pointer-events-none absolute -top-2 flex flex-col items-center ${(node.position.x >= MARKER_EDGE_THRESHOLD_PCT) !== isRtl ? 'end-full me-2' : 'start-full ms-2'}`}
                                             >
-                                                <Mascot character={profile?.mascotId ?? 'owl'} emotion="happy" size="sm" className="!w-12 !h-12 md:!w-14 md:!h-14" />
+                                                <Mascot character={profile?.mascotId ?? 'owl'} emotion="happy" size="sm" className="w-12! h-12! md:w-14! md:h-14!" />
                                                 <span className="mt-0.5 rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-slate-700 shadow-xs whitespace-nowrap">
                                                     {t('saga.youAreHere')}
                                                 </span>
