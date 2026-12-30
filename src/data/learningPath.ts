@@ -1,4 +1,4 @@
-import type { LearningUnit } from '../types/learningPath';
+import type { LearningNode, LearningUnit } from '../types/learningPath';
 
 export const CURRICULUM: LearningUnit[] = [
     {
@@ -122,3 +122,11 @@ export const CURRICULUM: LearningUnit[] = [
         ]
     }
 ];
+
+const ALL_CURRICULUM_NODES: readonly LearningNode[] = CURRICULUM.flatMap(u => u.nodes);
+
+export function getNextCurriculumNode(nodeId: string | undefined): LearningNode | null {
+    if (!nodeId) return null;
+    const idx = ALL_CURRICULUM_NODES.findIndex(n => n.id === nodeId);
+    return idx >= 0 && idx + 1 < ALL_CURRICULUM_NODES.length ? ALL_CURRICULUM_NODES[idx + 1] : null;
+}

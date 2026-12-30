@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { SKILL_CONFIGS } from '../../lib/skillFocus';
-import { SKILL_KEY_MAP } from '../../types/progress';
+import { resolveFocusLabel } from '../../lib/skillFocus';
 import type { SessionRecord } from '../../types/analytics';
 
 const MODES = ['all', 'practice', 'bubble', 'memory', 'invaders', 'story'] as const;
 type ModeFilter = (typeof MODES)[number];
-const FOCUS_FALLBACK_KEYS = new Set(['mixed', 'sensory', 'memory', 'addition_missing', 'series_geometric']);
 const MAX_ROWS = 20;
 
 interface SessionHistoryListProps {
@@ -26,17 +24,6 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({ sessions
     const [activeMode, setActiveMode] = useState<ModeFilter>('all');
 
     const modeLabel = (mode: string): string => t(`parent.history.modes.${mode}`, { defaultValue: mode });
-    const focusLabel = (raw: string | undefined): string => {
-        const key = raw ?? '';
-        const canonical = SKILL_KEY_MAP[key] ?? key;
-        if (Object.prototype.hasOwnProperty.call(SKILL_CONFIGS, canonical)) {
-            return t(SKILL_CONFIGS[canonical].i18nKey);
-        }
-        if (FOCUS_FALLBACK_KEYS.has(canonical)) {
-            return t(`parent.history.focuses.${canonical}`);
-        }
-        return t('parent.history.focuses.general');
-    };
     const pctText = (pct: number): string => t('parent.history.percent', { pct });
 
     const newestFirst = [...sessions].reverse();
@@ -116,7 +103,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({ sessions
                                         >
                                             <bdi dir="ltr" className="text-xs text-slate-400">{s.date}</bdi>
                                             <span className="font-bold text-slate-700">{modeLabel(s.gameMode)}</span>
-                                            <bdi className="text-slate-500">{focusLabel(s.skillFocus)}</bdi>
+                                            <bdi className="text-slate-500">{resolveFocusLabel(t, s.skillFocus, true)}</bdi>
                                             <bdi dir="ltr" className="ms-auto text-slate-600">
                                                 {t('parent.history.scoreFraction', { correct, attempts })}
                                             </bdi>
