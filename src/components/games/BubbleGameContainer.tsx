@@ -73,6 +73,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     const { logEvent } = useAnalytics();
     const { recordQuestEvent } = useQuest();
     const { t, i18n } = useTranslation();
+    const isYoungLearner = (profile?.age ?? 8) <= 6;
 
     // --- Session-Internal Leveling State ---
     const [sessionLevel, setSessionLevel] = useState(() => {
@@ -500,7 +501,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     const effectiveSpeedMultiplier = getEffectiveSpeedMultiplier();
 
     return (
-        <div className={`w-full min-h-screen ${theme.bg} flex flex-col items-center relative overflow-hidden transition-colors duration-700`}>
+        <div data-gentle-mode={isYoungLearner ? 'true' : undefined} className={`w-full min-h-screen ${theme.bg} flex flex-col items-center relative overflow-hidden transition-colors duration-700`}>
             {/* BOSS! Banner */}
             {showBossBanner && (
                 <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none">
@@ -742,7 +743,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         isPopped={e.isPopped}
                         isPaused={isPaused}
                         variant={e.variant}
-                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1)}
+                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1) * (isYoungLearner ? 0.55 : 1)}
                         isPowerUp={e.isPowerUp}
                         isBoss={e.isBoss}
                         bossHealth={e.bossHealth}
