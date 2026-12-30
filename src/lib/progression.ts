@@ -1,6 +1,12 @@
 import { CURRICULUM } from '../data/learningPath';
 import type { SagaProgress } from '../types/learningPath';
 
+export const YOUNG_LEARNER_MAX_AGE = 6;
+
+/** Single source of truth for the young-learner age band (default 8 when unknown). */
+export const isYoungLearner = (profile?: { age?: number } | null): boolean =>
+    (profile?.age ?? 8) <= YOUNG_LEARNER_MAX_AGE;
+
 /**
  * Determines the recommended starting unit ID based on the child's age.
  * Mapped to Common Core / International standards.
