@@ -1031,15 +1031,15 @@
       "subtitle": "What shall we practice today?",
       "back": "Back to map",
       "learn": "Practice",
-      "mock": "Practice test",
-      "mockHint": "Like test day: a timer for each part",
+      "mock": "Full challenge",
+      "mockHint": "Three calm timed parts in a row",
       "comingSoon": "Soon",
-      "hebrewOnly": "This area is in Hebrew, like the test",
+      "hebrewOnly": "This section is in Hebrew",
       "niqqudOn": "Reading with niqqud",
       "niqqudOff": "Reading without niqqud",
       "readAloudOn": "Read-aloud on",
       "readAloudOff": "Read-aloud off",
-      "stageB": "Stage B practice"
+      "stageB": "Advanced thinking challenges"
     },
     "sections": {
       "reading": "Reading",
