@@ -1,15 +1,6 @@
 import React, { useRef, useEffect } from "react";
 import { cn } from "../../lib/utils";
-import { useProfile } from "../../context/ProfileContext";
-
-/** W2.8b: age <= 6 gets a larger touch target. Safe outside ProfileProvider (returns false). */
-function useOptionalYoungLearner(): boolean {
-    try {
-        return (useProfile().profile?.age ?? 8) <= 6;
-    } catch {
-        return false;
-    }
-}
+import { useOptionalYoungLearner } from "../../hooks/useOptionalYoungLearner";
 
 interface NumberInputProps {
     /** Force large touch sizing on/off; defaults to the active profile's age (<= 6). */
@@ -41,8 +32,8 @@ export const NumberInput = React.memo(function NumberInput({
     onKeyDown,
     largeTouch
 }: NumberInputProps) {
-    const isYoungLearner = useOptionalYoungLearner();
-    const isLarge = largeTouch ?? isYoungLearner;
+    const young = useOptionalYoungLearner();
+    const isLarge = largeTouch ?? young;
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -74,7 +65,7 @@ export const NumberInput = React.memo(function NumberInput({
             placeholder={placeholder}
             aria-label={ariaLabel}
             className={cn(
-                isLarge ? "w-24 h-24 sm:w-28 sm:h-28 text-3xl" : "w-16 h-16 sm:w-24 sm:h-24",
+                isLarge ? "w-24 h-24 sm:w-28 sm:h-28 text-4xl sm:text-6xl" : "w-16 h-16 sm:w-24 sm:h-24",
                 "text-center font-bold text-indigo-600 bg-indigo-50",
                 "rounded-2xl border-4 border-indigo-300",
                 "focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all",

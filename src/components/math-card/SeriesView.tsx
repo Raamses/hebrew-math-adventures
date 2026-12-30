@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import React from "react";
 import { NumberInput } from "./NumberInput";
+import { useOptionalYoungLearner } from "../../hooks/useOptionalYoungLearner";
+import { cn } from "../../lib/utils";
 import type { Problem } from "../../lib/gameLogic";
 
 interface SeriesViewProps {
@@ -18,6 +20,7 @@ export const SeriesView = React.memo(function SeriesView({
     isProcessing,
     onKeyDown,
 }: SeriesViewProps) {
+    const young = useOptionalYoungLearner();
     if (problem.type !== "series") return null;
 
     return (
@@ -30,7 +33,7 @@ export const SeriesView = React.memo(function SeriesView({
                     {idx > 0 && (
                         <ArrowRight className="text-slate-300 w-4 h-4 sm:w-8 sm:h-8 flex-shrink-0" />
                     )}
-                    <div className="flex-1 aspect-square min-w-0 max-w-[6rem] flex items-center justify-center">
+                    <div className={cn("flex-1 aspect-square min-w-0 flex items-center justify-center", young ? "max-w-[7.5rem]" : "max-w-[6rem]")}>
                         {idx === problem.missingIndex ? (
                             <NumberInput
                                 value={answer}
@@ -38,7 +41,10 @@ export const SeriesView = React.memo(function SeriesView({
                                 disabled={isProcessing}
                                 autoFocus
                                 onKeyDown={onKeyDown}
-                                className="w-full h-full text-lg sm:text-4xl rounded-lg sm:rounded-2xl border-2 sm:border-4 focus:ring-2 sm:focus:ring-4 p-0 shadow-sm"
+                                className={cn(
+                                    "w-full h-full rounded-lg sm:rounded-2xl border-2 sm:border-4 focus:ring-2 sm:focus:ring-4 p-0 shadow-sm",
+                                    young ? "text-2xl sm:text-5xl" : "text-lg sm:text-4xl"
+                                )}
                             />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-lg sm:text-4xl font-bold text-slate-700 bg-white rounded-lg sm:rounded-2xl border-2 sm:border-4 border-slate-200 shadow-sm">
