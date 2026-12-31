@@ -13,6 +13,7 @@ interface ProfileSelectorProps {
 export const ProfileSelector: React.FC<ProfileSelectorProps> = ({ onParentAccess }) => {
     const { allProfiles, switchProfile } = useProfile();
     const [isCreating, setIsCreating] = useState(false);
+    const [showParentGuide, setShowParentGuide] = useState(() => allProfiles.length === 0);
     const { t, i18n } = useTranslation();
 
     const toggleLanguage = () => {
@@ -142,6 +143,43 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({ onParentAccess
                         </div>
                         <span className="text-lg font-bold text-slate-500">{t('onboarding.newPlayer')}</span>
                     </button>
+                </div>
+
+                <div className="mt-6 pt-5 border-t border-slate-100">
+                    <button
+                        type="button"
+                        data-testid="parent-welcome-toggle"
+                        aria-expanded={showParentGuide}
+                        onClick={() => setShowParentGuide(prev => !prev)}
+                        className="w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 min-h-[44px] text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+                    >
+                        <span className="flex items-center gap-2">
+                            <Users size={16} aria-hidden="true" className="text-indigo-500 shrink-0" />
+                            {t('onboarding.parentWelcome.toggle')}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-400">{showParentGuide ? '−' : '+'}</span>
+                    </button>
+
+                    {showParentGuide && (
+                        <div
+                            data-testid="parent-welcome-card"
+                            className="mt-3 rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 space-y-3 text-start text-sm text-slate-700"
+                        >
+                            <ul className="space-y-2 list-disc ps-5 leading-relaxed">
+                                <li>{t('onboarding.parentWelcome.private')}</li>
+                                <li>{t('onboarding.parentWelcome.thinkingAcademy')}</li>
+                                <li>{t('onboarding.parentWelcome.weeklySummary')}</li>
+                            </ul>
+                            <button
+                                type="button"
+                                data-testid="parent-welcome-open-zone"
+                                onClick={onParentAccess}
+                                className="inline-flex items-center justify-center rounded-xl bg-white border border-indigo-200 px-4 py-2.5 min-h-[44px] text-sm font-bold text-indigo-700 hover:bg-indigo-50 transition-colors"
+                            >
+                                {t('onboarding.parentWelcome.openParentZone')}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
