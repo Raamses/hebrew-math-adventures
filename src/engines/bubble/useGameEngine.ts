@@ -441,7 +441,9 @@ export const useGameEngine = (
         const getTtlForEntity = (e: BubbleEntity): number => {
             if (e.isBoss) return Infinity; // Boss never despawns via TTL — must be defeated
             if (e.isPopped || e.isPowerUp) return 30000;
-            return isTargetEntity(e) ? BUBBLE_ENGINE_CONFIG.TARGET_LIFESPAN_MS : BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS;
+            const targetTtl = configRef.current.targetLifespanMs ?? BUBBLE_ENGINE_CONFIG.TARGET_LIFESPAN_MS;
+            const distractorTtl = configRef.current.distractorLifespanMs ?? BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS;
+            return isTargetEntity(e) ? targetTtl : distractorTtl;
         };
 
         // Performance Optimization: Pre-check before enqueueing a React state update at 60fps

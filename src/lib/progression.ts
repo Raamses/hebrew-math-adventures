@@ -1,11 +1,43 @@
 import { CURRICULUM } from '../data/learningPath';
 import type { SagaProgress } from '../types/learningPath';
+import type { GameConfig } from '../engines/bubble/types';
+import { BUBBLE_ENGINE_CONFIG } from './worldConfig';
 
 export const YOUNG_LEARNER_MAX_AGE = 6;
 
 /** Single source of truth for the young-learner age band (default 8 when unknown). */
 export const isYoungLearner = (profile?: { age?: number } | null): boolean =>
     (profile?.age ?? 8) <= YOUNG_LEARNER_MAX_AGE;
+
+export const YOUNG_LEARNER_SPEED_FACTOR = 0.65;
+export const YOUNG_LEARNER_MAX_ON_SCREEN_CAP = 14;
+export const YOUNG_LEARNER_MIN_DISTRACTOR_RATIO = 0.4;
+
+/**
+ * Derives a calmer bubble config from one residency model so slower bubbles
+ * keep steady-state target throughput without crowding lanes or expiring mid-flight.
+ */
+export const getYoungLearnerBubbleConfig = (config: GameConfig): GameConfig => {
+    const residencyScale = 1 / YOUNG_LEARNER_SPEED_FACTOR;
+    const maxOnScreen = Math.min(config.maxOnScreen + 2, YOUNG_LEARNER_MAX_ON_SCREEN_CAP);
+    const targetRatio =
+        ((maxOnScreen / config.maxOnScreen) * YOUNG_LEARNER_SPEED_FACTOR * (1 + config.distractorRatio)) - 1;
+    const distractorRatio = Math.max(
+        YOUNG_LEARNER_MIN_DISTRACTOR_RATIO,
+        Math.floor(targetRatio * 100) / 100
+    );
+    return {
+        ...config,
+        maxOnScreen,
+        distractorRatio,
+        targetLifespanMs: Math.ceil(
+            (config.targetLifespanMs ?? BUBBLE_ENGINE_CONFIG.TARGET_LIFESPAN_MS) * residencyScale
+        ),
+        distractorLifespanMs: Math.ceil(
+            (config.distractorLifespanMs ?? BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS) * residencyScale
+        ),
+    };
+};
 
 /**
  * Determines the recommended starting unit ID based on the child's age.

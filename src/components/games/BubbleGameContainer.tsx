@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import type { GameConfig, IGameBehavior, PowerUpType } from '../../engines/bubble/types';
 import { useGameEngine } from '../../engines/bubble/useGameEngine';
 import type { BossDefeatResult } from '../../engines/bubble/useGameEngine';
@@ -29,6 +29,7 @@ import { MathBehaviorStrategy } from '../../engines/bubble/strategies/MathStrate
 import { SESSION_CONFIG, SESSION_THEMES, BOSS_LEVELS, MAX_LEVEL } from '../../lib/worldConfig';
 import { RollingWindow, ROLLING_WINDOW_CONFIG } from '../../lib/rollingWindow';
 import { israelDay } from '../../lib/israelDate';
+import { getYoungLearnerBubbleConfig, isYoungLearner, YOUNG_LEARNER_SPEED_FACTOR } from '../../lib/progression';
 
 // --- Power-Up Toast Labels (Frenzy Star) ---
 const POWER_UP_LABELS: Record<PowerUpType, string> = {
@@ -118,7 +119,13 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     // Hook into Engine
     // B1 Fix: Merge adaptive config into base config so configRef in useGameEngine
     // picks up changes to spawnIntervalMs, maxOnScreen, and distractorRatio.
-    const effectiveConfig = adaptiveConfig ?? config;
+    // W2.8c: young learners (age <= 6) get a calmer, residency-calibrated config.
+    // Memoized so useGameEngine receives a stable object identity across renders.
+    const youngLearner = isYoungLearner(profile);
+    const effectiveConfig = useMemo(() => {
+        const base = adaptiveConfig ?? config;
+        return youngLearner ? getYoungLearnerBubbleConfig(base) : base;
+    }, [adaptiveConfig, config, youngLearner]);
     const onPowerUpSpawn = useCallback((type: PowerUpType, comboAtSpawn: number) => {
         logEvent('powerup_spawned', {
             powerup_type: type,
@@ -742,7 +749,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         isPopped={e.isPopped}
                         isPaused={isPaused}
                         variant={e.variant}
-                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1)}
+                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1) * (youngLearner ? YOUNG_LEARNER_SPEED_FACTOR : 1)}
                         isPowerUp={e.isPowerUp}
                         isBoss={e.isBoss}
                         bossHealth={e.bossHealth}

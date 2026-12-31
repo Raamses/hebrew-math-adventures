@@ -69,6 +69,12 @@ export interface GameConfig {
     /** Time in ms between power-up bubble spawns (default 15000 = 15s) */
     powerUpSpawnIntervalMs?: number;
 
+    // -- Residency (Despawn TTL) --
+    /** Optional target bubble despawn TTL override (ms); defaults to BUBBLE_ENGINE_CONFIG.TARGET_LIFESPAN_MS. */
+    targetLifespanMs?: number;
+    /** Optional distractor bubble despawn TTL override (ms); defaults to BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS. */
+    distractorLifespanMs?: number;
+
     // -- Custom Flags --
     [key: string]: any; // Allow extensibility for specific strategies (e.g. isMathSensory)
 }
