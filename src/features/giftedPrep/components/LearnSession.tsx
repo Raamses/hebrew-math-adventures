@@ -23,6 +23,9 @@ interface LearnSessionProps {
     readonly items: readonly PrepItem[];
     readonly onAgain: () => void;
     readonly onExit: () => void;
+    readonly onReviewMistakes?: (missed: readonly PrepItem[]) => void;
+    /** True during a same-sitting missed-items review pass: skips duplicate session analytics and progress rows. */
+    readonly isReview?: boolean;
 }
 
 function useOptionalProfile(): UserProfile | null {
@@ -35,10 +38,10 @@ function useOptionalProfile(): UserProfile | null {
 }
 
 /** Learning mode: untimed, instant feedback, kid-language explanation after every answer. */
-export function LearnSession({ section, items, onAgain, onExit }: LearnSessionProps) {
+export function LearnSession({ section, items, onAgain, onExit, onReviewMistakes, isReview = false }: LearnSessionProps) {
     const { t } = usePrepT();
     const analytics = usePrepAnalytics();
-    const s = usePrepSession(items, 'learn');
+    const s = usePrepSession(items, 'learn', { record: !isReview });
     const { niqqud } = usePrepProgress();
     const profile = useOptionalProfile();
     const mascot = profile?.mascotId ?? 'owl';
@@ -48,16 +51,33 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
     // 1 retry before reveal: the first wrong tap on an item is eliminated, not recorded
     const [retryWrong, setRetryWrong] = useState<{ readonly itemId: string; readonly index: number } | null>(null);
 
-    useEffect(() => { analytics.sessionStart('learn', section, items.length); }, [analytics, section, items.length]);
     useEffect(() => {
-        if (s.done && !ended.current) {
+        if (!isReview) analytics.sessionStart('learn', section, items.length);
+    }, [analytics, section, items.length, isReview]);
+    useEffect(() => {
+        if (s.done && !ended.current && !isReview) {
             ended.current = true;
             analytics.sessionEnd('learn', section, s.correctCount, s.total, Math.round((Date.now() - startedAt) / 1000));
         }
-    }, [s.done, s.correctCount, s.total, analytics, section, startedAt]);
+    }, [s.done, s.correctCount, s.total, analytics, section, startedAt, isReview]);
 
     if (s.done || !s.current) {
-        return <PrepSummary correct={s.correctCount} total={s.total} onAgain={onAgain} onHome={onExit} />;
+        const missedItems = items.filter((_, i) => s.answers[i] !== undefined && !s.answers[i].correct);
+        return (
+            <PrepSummary correct={s.correctCount} total={s.total} onAgain={onAgain} onHome={onExit}>
+                {missedItems.length > 0 && onReviewMistakes && (
+                    <button
+                        type="button"
+                        onClick={() => onReviewMistakes(missedItems)}
+                        data-testid="prep-review-mistakes"
+                        className="w-full rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-bold py-3 px-4 min-h-[52px]"
+                    >
+                        <span aria-hidden="true">🔁</span>{' '}
+                        {t($ => $.prep.summary.reviewMistakes, { count: missedItems.length })}
+                    </button>
+                )}
+            </PrepSummary>
+        );
     }
 
     const item = s.current;

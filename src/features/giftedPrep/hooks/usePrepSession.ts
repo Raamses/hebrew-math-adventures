@@ -16,7 +16,8 @@ export interface SessionAnswer {
  * One pass through a fixed list of items. Records every answer in PrepProgress and analytics.
  * `answer()` locks the item (no changing an answer once given, like the paper test).
  */
-export function usePrepSession(items: readonly PrepItem[], mode: PrepMode) {
+export function usePrepSession(items: readonly PrepItem[], mode: PrepMode, opts?: { readonly record?: boolean }) {
+    const record = opts?.record ?? true;
     const { addAttempt } = usePrepProgress();
     const analytics = usePrepAnalytics();
     const [index, setIndex] = useState(0);
@@ -35,12 +36,14 @@ export function usePrepSession(items: readonly PrepItem[], mode: PrepMode) {
         const correct = choice === current.answerIndex;
         const ms = Date.now() - shownAt.current;
         setAnswers(prev => [...prev, { itemId: current.id, chosen: choice, correct }]);
-        addAttempt({
-            itemId: current.id, section: current.section, skill: current.skill, correct, ms, at: Date.now(), mode,
-            ...(correct ? {} : mistakeDetails(current, choice)),
-        });
-        analytics.itemAnswered(current, correct, ms, mode);
-    }, [current, answers.length, index, addAttempt, analytics, mode]);
+        if (record) {
+            addAttempt({
+                itemId: current.id, section: current.section, skill: current.skill, correct, ms, at: Date.now(), mode,
+                ...(correct ? {} : mistakeDetails(current, choice)),
+            });
+            analytics.itemAnswered(current, correct, ms, mode);
+        }
+    }, [current, answers.length, index, addAttempt, analytics, mode, record]);
 
     const next = useCallback(() => setIndex(i => i + 1), []);
 
