@@ -28,6 +28,19 @@ export interface GameEngineCallbacks {
     onPowerUpSpawn?: (type: PowerUpType, comboAtSpawn: number) => void;
 }
 
+/** Pure TTL decision for a bubble entity (boss never expires; config overrides win over defaults). */
+export function resolveEntityTtlMs(
+    entity: Pick<BubbleEntity, 'isBoss' | 'isPopped' | 'isPowerUp'>,
+    isTarget: boolean,
+    config?: Pick<GameConfig, 'targetLifespanMs' | 'distractorLifespanMs'>,
+): number {
+    if (entity.isBoss) return Infinity;
+    if (entity.isPopped || entity.isPowerUp) return 30000;
+    return isTarget
+        ? (config?.targetLifespanMs ?? BUBBLE_ENGINE_CONFIG.TARGET_LIFESPAN_MS)
+        : (config?.distractorLifespanMs ?? BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS);
+}
+
 export const useGameEngine = (
     config: GameConfig,
     behavior: IGameBehavior,
@@ -439,9 +452,7 @@ export const useGameEngine = (
         // Infinity is safe here: the only consumer is `(now - createdAt) > ttl`, which is
         // always false when ttl is Infinity. No division or serialization of TTL occurs.
         const getTtlForEntity = (e: BubbleEntity): number => {
-            if (e.isBoss) return Infinity; // Boss never despawns via TTL — must be defeated
-            if (e.isPopped || e.isPowerUp) return 30000;
-            return isTargetEntity(e) ? BUBBLE_ENGINE_CONFIG.TARGET_LIFESPAN_MS : BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS;
+            return resolveEntityTtlMs(e, isTargetEntity(e), configRef.current);
         };
 
         // Performance Optimization: Pre-check before enqueueing a React state update at 60fps

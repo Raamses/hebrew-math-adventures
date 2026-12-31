@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import type { GameConfig, IGameBehavior, PowerUpType } from '../../engines/bubble/types';
 import { useGameEngine } from '../../engines/bubble/useGameEngine';
 import type { BossDefeatResult } from '../../engines/bubble/useGameEngine';
@@ -29,6 +29,7 @@ import { MathBehaviorStrategy } from '../../engines/bubble/strategies/MathStrate
 import { SESSION_CONFIG, SESSION_THEMES, BOSS_LEVELS, MAX_LEVEL } from '../../lib/worldConfig';
 import { RollingWindow, ROLLING_WINDOW_CONFIG } from '../../lib/rollingWindow';
 import { israelDay } from '../../lib/israelDate';
+import { getYoungLearnerBubbleConfig, isYoungLearner, YOUNG_LEARNER_SPEED_FACTOR } from '../../lib/progression';
 
 // --- Power-Up Toast Labels (Frenzy Star) ---
 const POWER_UP_LABELS: Record<PowerUpType, string> = {
@@ -110,15 +111,31 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
     // Keep ref in sync with state
     useEffect(() => { sessionLevelRef.current = sessionLevel; }, [sessionLevel]);
 
+    // W2.8c: young learners (age <= 6) get a calmer, residency-calibrated config.
+    // The SAME calibration feeds MathStrategy (init + every regenerate) and useGameEngine,
+    // so the spawn bag and the engine always agree on the distractor ratio.
+    // adaptiveConfig stores the UNcalibrated harder/simpler config, so calibration
+    // is applied exactly once (never double-scaled).
+    const youngLearner = isYoungLearner(profile);
+    const calibrateConfig = useCallback(
+        (cfg: GameConfig): GameConfig => (youngLearner ? getYoungLearnerBubbleConfig(cfg) : cfg),
+        [youngLearner]
+    );
+    const calibratedBaseConfig = useMemo(() => calibrateConfig(config), [calibrateConfig, config]);
+
     // Initialize Behavior (Level Setup)
     useEffect(() => {
-        behavior.initializeLevel(1, config);
-    }, [behavior, config]);
+        behavior.initializeLevel(1, calibratedBaseConfig);
+    }, [behavior, calibratedBaseConfig]);
 
     // Hook into Engine
     // B1 Fix: Merge adaptive config into base config so configRef in useGameEngine
     // picks up changes to spawnIntervalMs, maxOnScreen, and distractorRatio.
-    const effectiveConfig = adaptiveConfig ?? config;
+    // Memoized so useGameEngine receives a stable object identity across renders.
+    const effectiveConfig = useMemo(
+        () => calibrateConfig(adaptiveConfig ?? config),
+        [adaptiveConfig, config, calibrateConfig]
+    );
     const onPowerUpSpawn = useCallback((type: PowerUpType, comboAtSpawn: number) => {
         logEvent('powerup_spawned', {
             powerup_type: type,
@@ -222,8 +239,10 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
         if (behavior instanceof MathBehaviorStrategy && (behavior as MathBehaviorStrategy).isBossGateActive()) {
             return; // Boss gate active — strategy owns the problem
         }
-        behavior.regenerateProblem(level, cfg, correctCount);
-    }, [behavior]);
+        // Every rotation / harder / simpler / level change gets the same calibrated
+        // ratio the engine uses (cfg itself stays uncalibrated in adaptiveConfig).
+        behavior.regenerateProblem(level, calibrateConfig(cfg), correctCount);
+    }, [behavior, calibrateConfig]);
 
     // --- Session Leveling Logic ---
     const handleSessionLeveling = useCallback((isCorrect: boolean) => {
@@ -344,7 +363,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                 setShowLevelUp(true);
                 setTimeout(() => setShowLevelUp(false), 2000);
                 // Now safe to regenerate — gate is cleared
-                behavior.regenerateProblem(newLevel, config, gameState.targetsPopped + 1);
+                behavior.regenerateProblem(newLevel, calibratedBaseConfig, gameState.targetsPopped + 1);
                 logEvent('boss_defeated', { level: bossResult.level, bonus: bossResult.bonusPoints, newLevel });
                 recordQuestEvent('boss_defeated', 1);
             }
@@ -453,7 +472,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
             soundManager.playWrong();
             soundManager.vibrate([30, 50, 30]);
         }
-    }, [enginePop, playFrenzy, playLevelUp, playMilestone, logEvent, profile, updateProfile, handleSessionLeveling, entities, showPowerUpToast, soundManager, recordQuestEvent, gameState.combo, updateBossTarget, behavior, arcadeMode, isPaused]);
+    }, [enginePop, playFrenzy, playLevelUp, playMilestone, logEvent, profile, updateProfile, handleSessionLeveling, entities, showPowerUpToast, soundManager, recordQuestEvent, gameState.combo, updateBossTarget, behavior, arcadeMode, isPaused, calibratedBaseConfig]);
 
     // Monitor Game Over / Victory
     useEffect(() => {
@@ -742,7 +761,7 @@ export const BubbleGameContainer: React.FC<BubbleGameContainerProps> = ({
                         isPopped={e.isPopped}
                         isPaused={isPaused}
                         variant={e.variant}
-                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1)}
+                        speedMultiplier={effectiveSpeedMultiplier * (e.speedMultiplier ?? 1) * (youngLearner ? YOUNG_LEARNER_SPEED_FACTOR : 1)}
                         isPowerUp={e.isPowerUp}
                         isBoss={e.isBoss}
                         bossHealth={e.bossHealth}
