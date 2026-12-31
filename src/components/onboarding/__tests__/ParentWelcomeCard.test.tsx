@@ -3,22 +3,35 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import i18n from '../../../i18n';
 import he from '../../../i18n/locales/he.json';
 import en from '../../../i18n/locales/en.json';
-import type { useProfile } from '../../../context/ProfileContext';
+import { ProfileProvider } from '../../../context/ProfileContext';
+import { STORAGE_KEYS } from '../../../lib/worldConfig';
+import type { UserProfile } from '../../../types/user';
 import { ProfileSelector } from '../ProfileSelector';
 
-type Profiles = ReturnType<typeof useProfile>['allProfiles'];
-
-const holder = vi.hoisted(() => ({ profiles: [] as unknown[] }));
-
-vi.mock('../../../context/ProfileContext', () => ({
-    useProfile: () => ({ allProfiles: holder.profiles, switchProfile: vi.fn() }),
-}));
 vi.mock('../../mascot/Mascot', () => ({ Mascot: () => null }));
 vi.mock('../../mascot/SpeechBubble', () => ({ SpeechBubble: () => null }));
 vi.mock('../../ProfileSetup', () => ({ ProfileSetup: () => null }));
 
-const setProfiles = (profiles: unknown[]) => {
-    holder.profiles = profiles as Profiles;
+const SAMPLE_CHILD = {
+    id: 'p1',
+    name: 'Dana',
+    age: 7,
+    avatarId: '🦊',
+    mascotId: 'owl',
+    themeId: 'default',
+    createdAt: 1000,
+    lastPlayedAt: 2000,
+    streak: 0,
+    settings: { musicVolume: 0.5, sfxVolume: 0.5, isMuted: false },
+} satisfies UserProfile;
+
+const renderWithProfiles = (profiles: readonly UserProfile[], onParentAccess = vi.fn()) => {
+    localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
+    return render(
+        <ProfileProvider>
+            <ProfileSelector onParentAccess={onParentAccess} />
+        </ProfileProvider>
+    );
 };
 
 describe('ParentWelcomeCard (ProfileSelector)', () => {
@@ -34,13 +47,16 @@ describe('ParentWelcomeCard (ProfileSelector)', () => {
     });
 
     beforeEach(() => {
-        setProfiles([]);
+        localStorage.clear();
     });
 
-    it('is expanded with all 3 Hebrew bullets when there are no profiles', () => {
-        render(<ProfileSelector onParentAccess={vi.fn()} />);
-        expect(screen.getByTestId('parent-welcome-toggle')).toHaveAttribute('aria-expanded', 'true');
+    it('is expanded with aria-controls and all 3 Hebrew bullets when there are no profiles', () => {
+        renderWithProfiles([]);
+        const toggle = screen.getByTestId('parent-welcome-toggle');
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(toggle).toHaveAttribute('aria-controls', 'parent-welcome-panel');
         const card = screen.getByTestId('parent-welcome-card');
+        expect(card).toHaveAttribute('id', 'parent-welcome-panel');
         expect(card).toBeVisible();
         expect(card.querySelectorAll('li')).toHaveLength(3);
         expect(card).toHaveTextContent(he.onboarding.parentWelcome.private);
@@ -49,15 +65,13 @@ describe('ParentWelcomeCard (ProfileSelector)', () => {
     });
 
     it('is collapsed when a profile already exists', () => {
-        setProfiles([{ id: 'p1', name: 'Dana', avatarId: '🦊', streak: 0 }]);
-        render(<ProfileSelector onParentAccess={vi.fn()} />);
+        renderWithProfiles([SAMPLE_CHILD]);
         expect(screen.getByTestId('parent-welcome-toggle')).toHaveAttribute('aria-expanded', 'false');
         expect(screen.queryByTestId('parent-welcome-card')).not.toBeInTheDocument();
     });
 
     it('toggles the card open and closed on click', () => {
-        setProfiles([{ id: 'p1', name: 'Dana', avatarId: '🦊', streak: 0 }]);
-        render(<ProfileSelector onParentAccess={vi.fn()} />);
+        renderWithProfiles([SAMPLE_CHILD]);
         const toggle = screen.getByTestId('parent-welcome-toggle');
         fireEvent.click(toggle);
         expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -69,7 +83,7 @@ describe('ParentWelcomeCard (ProfileSelector)', () => {
 
     it('calls onParentAccess once when "open parent zone" is clicked', () => {
         const onParentAccess = vi.fn();
-        render(<ProfileSelector onParentAccess={onParentAccess} />);
+        renderWithProfiles([], onParentAccess);
         fireEvent.click(screen.getByTestId('parent-welcome-open-zone'));
         expect(onParentAccess).toHaveBeenCalledTimes(1);
     });

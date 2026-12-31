@@ -150,6 +150,7 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({ onParentAccess
                         type="button"
                         data-testid="parent-welcome-toggle"
                         aria-expanded={showParentGuide}
+                        aria-controls="parent-welcome-panel"
                         onClick={() => setShowParentGuide(prev => !prev)}
                         className="w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 min-h-[44px] text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors"
                     >
@@ -162,6 +163,7 @@ export const ProfileSelector: React.FC<ProfileSelectorProps> = ({ onParentAccess
 
                     {showParentGuide && (
                         <div
+                            id="parent-welcome-panel"
                             data-testid="parent-welcome-card"
                             className="mt-3 rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 space-y-3 text-start text-sm text-slate-700"
                         >
