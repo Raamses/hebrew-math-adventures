@@ -11,17 +11,24 @@ export const isYoungLearner = (profile?: { age?: number } | null): boolean =>
 
 export const YOUNG_LEARNER_SPEED_FACTOR = 0.65;
 export const YOUNG_LEARNER_MAX_ON_SCREEN_CAP = 14;
-export const YOUNG_LEARNER_MIN_DISTRACTOR_RATIO = 0.4;
+const YOUNG_LEARNER_MIN_DISTRACTOR_RATIO = 0.4;
 
 /**
  * Derives a calmer bubble config from one residency model so slower bubbles
  * keep steady-state target throughput without crowding lanes or expiring mid-flight.
  */
 export const getYoungLearnerBubbleConfig = (config: GameConfig): GameConfig => {
+    if (!Number.isFinite(config.maxOnScreen) || config.maxOnScreen <= 0) {
+        return config;
+    }
+    const baseRatio =
+        Number.isFinite(config.distractorRatio) && config.distractorRatio >= 0
+            ? config.distractorRatio
+            : 1;
     const residencyScale = 1 / YOUNG_LEARNER_SPEED_FACTOR;
     const maxOnScreen = Math.min(config.maxOnScreen + 2, YOUNG_LEARNER_MAX_ON_SCREEN_CAP);
     const targetRatio =
-        ((maxOnScreen / config.maxOnScreen) * YOUNG_LEARNER_SPEED_FACTOR * (1 + config.distractorRatio)) - 1;
+        ((maxOnScreen / config.maxOnScreen) * YOUNG_LEARNER_SPEED_FACTOR * (1 + baseRatio)) - 1;
     const distractorRatio = Math.max(
         YOUNG_LEARNER_MIN_DISTRACTOR_RATIO,
         Math.floor(targetRatio * 100) / 100

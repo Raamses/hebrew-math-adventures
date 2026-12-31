@@ -8,7 +8,9 @@ import {
     YOUNG_LEARNER_SPEED_FACTOR,
     YOUNG_LEARNER_MAX_ON_SCREEN_CAP,
 } from '../../lib/progression';
-import { BUBBLE_ENGINE_CONFIG } from '../../lib/worldConfig';
+import { ARCADE_CONFIGS, BUBBLE_ENGINE_CONFIG } from '../../lib/worldConfig';
+import { MathBehaviorStrategy } from '../../engines/bubble/strategies/MathStrategy';
+import { SENSORY_DISTRACTOR_RATIO, SENSORY_MAX_ON_SCREEN_BY_VIEWPORT } from '../sensory/BubbleGame';
 
 // W2.8c: gentle bubbles for age <= 6 (slower fall, calibrated residency + density).
 type EngineReturn = ReturnType<typeof useGameEngine>;
@@ -80,11 +82,25 @@ const lastConfig = (): GameConfig => {
     return holder.lastConfig;
 };
 
-describe('getYoungLearnerBubbleConfig (6 production configs)', () => {
-    const cases: Array<[string, number, number]> = [
-        ['sensory', 14, 2.0], ['zen', 8, 0.8], ['blitz', 10, 1.2],
-        ['classic', 10, 1.5], ['survival', 10, 1.5], ['fusion', 10, 1.5],
-    ];
+// Production tables: every arcade mode + every sensory viewport tier (no hand-copied numbers).
+const arcadeCases = Object.entries(ARCADE_CONFIGS).map(
+    ([mode, entry]): [string, number, number] => {
+        if (entry.maxOnScreen === undefined) throw new Error(`ARCADE_CONFIGS.${mode} has no maxOnScreen`);
+        return [mode, entry.maxOnScreen, entry.distractorRatio];
+    }
+);
+const sensoryCases = SENSORY_MAX_ON_SCREEN_BY_VIEWPORT.map(
+    (maxOnScreen): [string, number, number] => [`sensory@${maxOnScreen}`, maxOnScreen, SENSORY_DISTRACTOR_RATIO]
+);
+
+describe('getYoungLearnerBubbleConfig (production configs)', () => {
+    const cases: Array<[string, number, number]> = [...sensoryCases, ...arcadeCases];
+
+    it('covers all 3 sensory tiers (8, 10, 14) and every arcade mode', () => {
+        expect([...SENSORY_MAX_ON_SCREEN_BY_VIEWPORT]).toEqual([8, 10, 14]);
+        expect(arcadeCases.length).toBe(Object.keys(ARCADE_CONFIGS).length);
+        expect(cases.length).toBe(3 + Object.keys(ARCADE_CONFIGS).length);
+    });
 
     it.each(cases)('%s keeps cap, throughput and residency invariants', (_mode, maxOnScreen, ratio) => {
         const base = makeConfig(maxOnScreen, ratio);
@@ -97,6 +113,54 @@ describe('getYoungLearnerBubbleConfig (6 production configs)', () => {
         const worstCaseFallMs = ((13 / YOUNG_LEARNER_SPEED_FACTOR) + 4) * 1000;
         expect(scaled.targetLifespanMs).toBeGreaterThan(worstCaseFallMs);
         expect(scaled.distractorLifespanMs).toBeGreaterThan(BUBBLE_ENGINE_CONFIG.DISTRACTOR_LIFESPAN_MS);
+    });
+});
+
+describe('getYoungLearnerBubbleConfig guards', () => {
+    const withPatch = (patch: Partial<GameConfig>): GameConfig => ({ ...makeConfig(10, 1.5), ...patch });
+
+    it.each<[string, number | undefined]>([
+        ['0', 0],
+        ['NaN', Number.NaN],
+        ['undefined', undefined],
+    ])('returns the input unchanged when maxOnScreen is %s (no NaN)', (_label, maxOnScreen) => {
+        const input = withPatch({ maxOnScreen });
+        const out = getYoungLearnerBubbleConfig(input);
+        expect(out).toBe(input);
+        expect(out.distractorRatio).toBe(1.5);
+        expect(Number.isNaN(out.distractorRatio)).toBe(false);
+        expect(out.targetLifespanMs).toBeUndefined();
+        expect(out.distractorLifespanMs).toBeUndefined();
+    });
+
+    it.each<[string, number | undefined]>([
+        ['NaN', Number.NaN],
+        ['negative', -2],
+        ['undefined', undefined],
+    ])('falls back to a finite ratio when distractorRatio is %s', (_label, distractorRatio) => {
+        const out = getYoungLearnerBubbleConfig(withPatch({ distractorRatio }));
+        expect(Number.isFinite(out.distractorRatio)).toBe(true);
+        expect(out.distractorRatio).toBeGreaterThan(0);
+        expect(Number.isFinite(out.maxOnScreen)).toBe(true);
+    });
+});
+
+describe('MathBehaviorStrategy receives the calibrated sensory ratio', () => {
+    it('spawns >= 42% targets over 60 draws (calibrated 0.95, not unscaled 2.0 ~33%)', () => {
+        const calibrated = getYoungLearnerBubbleConfig(makeConfig(14, SENSORY_DISTRACTOR_RATIO));
+        expect(calibrated.distractorRatio).toBe(0.95);
+
+        const strategy = new MathBehaviorStrategy();
+        strategy.initializeLevel(1, calibrated);
+        strategy.regenerateProblem(1, calibrated, 0); // rotation hands the strategy the calibrated config
+        const target = strategy.getTargetValue();
+
+        let targets = 0;
+        const draws = 60;
+        for (let i = 0; i < draws; i++) {
+            if (strategy.generateNext(calibrated).internalValue === target) targets++;
+        }
+        expect(targets / draws).toBeGreaterThanOrEqual(0.42);
     });
 });
 
@@ -115,8 +179,12 @@ describe('BubbleGameContainer gentle bubbles by age', () => {
             handlePop: vi.fn(), handleOffScreen: vi.fn(), getEffectiveSpeedMultiplier: () => 1,
             isDoublePointsActive: () => false, spawnBoss: vi.fn(), bossOnScreen: false,
             sessionLevelRefForBoss: { current: 1 }, updateBossTarget: vi.fn(),
-            fusionState: null, mergeEvents: [],
-        } as unknown as EngineReturn;
+            fusionState: {
+                fusionStreak: 0, maxFusionStreak: 0, fusionBubblesSpawned: 0,
+                totalMerges: 0, totalMergePoints: 0, fusionBubbleActive: false,
+            },
+            mergeEvents: [],
+        } satisfies EngineReturn;
     });
 
     it.each([5, 6])('age %i gets slower, calmer bubbles', (age) => {

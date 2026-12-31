@@ -11,6 +11,10 @@ import { SettingsModal } from '../SettingsModal';
 import { Director } from '../../engines/GameDirector';
 import type { UserCapabilityProfile } from '../../types/progress';
 
+/** Sensory maxOnScreen by viewport width: <400px, <600px, otherwise. */
+export const SENSORY_MAX_ON_SCREEN_BY_VIEWPORT = [8, 10, 14] as const;
+export const SENSORY_DISTRACTOR_RATIO = 2;
+
 interface BubbleGameProps {
     problem: SensoryProblem;
     onComplete: (success: boolean, correct: number, attempts: number) => void;
@@ -31,8 +35,8 @@ export const BubbleGame: React.FC<BubbleGameProps> = ({ problem, onComplete, onE
     const baseConfig: GameConfig = {
         modeName: arcadeMode ? `${arcadeMode.charAt(0).toUpperCase() + arcadeMode.slice(1)} Mode` : "Blast Off",
         spawnIntervalMs: 700, // Faster spawn rate for better pacing
-        maxOnScreen: typeof window !== 'undefined' && window.innerWidth < 400 ? 8 : typeof window !== 'undefined' && window.innerWidth < 600 ? 10 : 14,
-        distractorRatio: 2, // ~33% Targets
+        maxOnScreen: typeof window !== 'undefined' && window.innerWidth < 400 ? SENSORY_MAX_ON_SCREEN_BY_VIEWPORT[0] : typeof window !== 'undefined' && window.innerWidth < 600 ? SENSORY_MAX_ON_SCREEN_BY_VIEWPORT[1] : SENSORY_MAX_ON_SCREEN_BY_VIEWPORT[2],
+        distractorRatio: SENSORY_DISTRACTOR_RATIO, // ~33% Targets
         baseVelocity: 0.7,
         winCondition: {
             type: 'target_count',
