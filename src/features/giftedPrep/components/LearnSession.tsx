@@ -45,6 +45,8 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
     const sound = useSoundManager({ soundGardenEnabled: profile?.settings?.soundGarden ?? false });
     const [startedAt] = useState(() => Date.now());
     const ended = useRef(false);
+    // 1 retry before reveal: the first wrong tap on an item is eliminated, not recorded
+    const [retryWrong, setRetryWrong] = useState<{ readonly itemId: string; readonly index: number } | null>(null);
 
     useEffect(() => { analytics.sessionStart('learn', section, items.length); }, [analytics, section, items.length]);
     useEffect(() => {
@@ -62,6 +64,8 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
     const answered = s.currentAnswer !== undefined;
     const last = s.index === s.total - 1;
     const options = pickOptions(niqqud, item.options, item.optionsNiqqud);
+    const eliminated = retryWrong && retryWrong.itemId === item.id ? [retryWrong.index] : [];
+    const showRetryHint = !answered && eliminated.length > 0;
 
     return (
         <div className="max-w-xl mx-auto px-4 py-4 space-y-4" data-testid="prep-learn-session">
@@ -70,7 +74,7 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
                 <div aria-hidden="true" className="pointer-events-none shrink-0">
                     <Mascot
                         character={mascot}
-                        emotion={answered ? (s.currentAnswer?.correct ? 'happy' : 'encourage') : 'idle'}
+                        emotion={answered ? (s.currentAnswer?.correct ? 'happy' : 'encourage') : showRetryHint ? 'encourage' : 'idle'}
                         size="sm"
                         className="w-12! h-12!"
                     />
@@ -91,12 +95,28 @@ export function LearnSession({ section, items, onAgain, onExit }: LearnSessionPr
                 chosen={s.currentAnswer?.chosen ?? undefined}
                 reveal
                 answerIndex={item.answerIndex}
+                disabledIndices={eliminated}
                 onChoose={i => {
+                    if (i !== item.answerIndex && eliminated.length === 0) {
+                        setRetryWrong({ itemId: item.id, index: i });
+                        sound.playWrong();
+                        return;
+                    }
                     s.answer(i);
                     if (i === item.answerIndex) sound.playCorrect();
                     else sound.playWrong();
                 }}
             />
+
+            {showRetryHint && (
+                <div
+                    data-testid="prep-retry-hint"
+                    aria-live="polite"
+                    className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-center font-bold text-amber-800"
+                >
+                    💡 {t($ => $.prep.player.tryAgain)}
+                </div>
+            )}
 
             {answered && (
                 <div
