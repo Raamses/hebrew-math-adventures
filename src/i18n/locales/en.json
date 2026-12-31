@@ -1082,7 +1082,9 @@
       "home": "Back",
       "great": "Excellent work!",
       "good": "Very nice! Keep practicing",
-      "keep": "Every practice helps! Try again?"
+      "keep": "Every practice helps! Try again?",
+      "reviewMistakes": "Practice the {{count}} missed questions again",
+      "reviewMistakes_one": "Practice the missed question again"
     },
     "mock": {
       "introTitle": "Full challenge",

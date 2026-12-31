@@ -28,11 +28,25 @@ const isStageB = (section: PrepSection): section is StageBSection => STAGE_B_ORD
  */
 export function LearnRoute({ section, onAgain, onExit }: LearnRouteProps) {
     const { progress } = usePrepProgress();
-    const [items] = useState<readonly PrepItem[]>(() => {
+    const buildLearnItems = (): readonly PrepItem[] => {
         if (section === 'math') return finishOnMedium(buildAdaptiveMath(mulberry32(newSeed()), progress));
         if (isStageB(section)) return finishOnMedium(buildAdaptiveB(section, progress, mulberry32(newSeed()), LEARN_COUNT));
         const build = getSectionBuilder(section);
         return finishOnMedium(build ? build(mulberry32(newSeed()), LEARN_COUNT, new Set(progress.seenIds)) : []);
-    });
-    return <LearnSession section={section} items={items} onAgain={onAgain} onExit={onExit} />;
+    };
+    // Changing `key` remounts LearnSession: fresh session state for the "review mistakes" round, no reset effects
+    const [session, setSession] = useState<{ readonly key: number; readonly items: readonly PrepItem[] }>(() => ({
+        key: 0,
+        items: buildLearnItems(),
+    }));
+    return (
+        <LearnSession
+            key={session.key}
+            section={section}
+            items={session.items}
+            onAgain={onAgain}
+            onExit={onExit}
+            onReviewMistakes={missed => setSession(prev => ({ key: prev.key + 1, items: missed }))}
+        />
+    );
 }
