@@ -582,6 +582,13 @@
     ]
   },
   "onboarding": {
+    "parentWelcome": {
+      "toggle": "For Parents — Quick Start",
+      "private": "No sign-up, no ads — progress stays only on this device.",
+      "thinkingAcademy": "Thinking Academy: advanced thinking challenges you can turn on anytime in the Parent Zone.",
+      "weeklySummary": "Parent insights: view detailed scores and copy a weekly WhatsApp summary in the Parent Zone.",
+      "openParentZone": "Open Parent Zone"
+    },
     "title": "Welcome!",
     "selectAvatar": "Choose a Character:",
     "selectMascot": "Choose a Companion:",
