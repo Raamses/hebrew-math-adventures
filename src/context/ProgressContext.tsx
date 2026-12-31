@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { SagaProgress } from '../types/learningPath';
-import { CURRICULUM } from '../data/learningPath';
+import { getNextCurriculumNode } from '../data/learningPath';
 import { useProfile } from './ProfileContext';
 import { getInitialProgress } from '../lib/progression';
 import { STORAGE_KEYS } from '../lib/worldConfig';
@@ -97,23 +97,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 [nodeId]: { ...current, stars: newStars, isLocked: false } // Mark current completed
             };
 
-            // Unlock next node logic
-            // Simple traversal (Flatten the curriculum)
-            let found = false;
-            let nextNodeId: string | null = null;
-
-            for (const unit of CURRICULUM) {
-                for (const node of unit.nodes) {
-                    if (found) {
-                        nextNodeId = node.id;
-                        break;
-                    }
-                    if (node.id === nodeId) {
-                        found = true;
-                    }
-                }
-                if (nextNodeId) break;
-            }
+            const nextNodeId = getNextCurriculumNode(nodeId)?.id ?? null;
 
             if (nextNodeId) {
                 // Initialize next node detection
